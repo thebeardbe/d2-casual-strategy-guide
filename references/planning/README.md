@@ -15,6 +15,11 @@ Order of work agreed on 2026-11-22: **finish the map codex (Acts II-V) first**,
 then the guide shell, Basics, the pilot build, and the rest. These notes exist so
 that pause does not lose anything.
 
+Update 2026-12-27: the guide shell has started shipping alongside the map work.
+The landing page is now a version picker with a destination menu, and Runes,
+Runewords and the D2R Reign of the Warlock toggle are live before Acts V is
+finished. The order-of-work note above is kept as the original plan of record.
+
 ## Facts worth not rediscovering
 
 - The source video for the maps is "The Code to Navigate Every Diablo 2 Map" by

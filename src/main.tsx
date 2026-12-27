@@ -6,6 +6,8 @@ import '@fontsource/cinzel/900.css'
 import './styles/base.css'
 import './styles/chart.css'
 import './styles/detail.css'
+import './styles/home.css'
+import './styles/runes.css'
 import { App } from './App'
 
 const container = document.getElementById('root')

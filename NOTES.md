@@ -1,5 +1,21 @@
 # Notes: deferred work and open questions
 
+## Runes and runewords pass (2026-12-27)
+
+- The Runes page covers all 33 runes with classic upgrade recipes. The
+  Runewords page carries 24 curated runewords grouped Early, Mid and Endgame.
+- **Remaining runewords**: the site covers the 24 most common makes, not the full
+  list. Add the rest in a later pass once each one has a source and a clear place
+  in the Early, Mid or Endgame groups.
+- **Version-specific content**: the rune and runeword tables are the classic ones
+  shared by LoD and D2R. D2R's newer runewords, PD2's custom runewords and the
+  Warlock expansion's additions are not covered yet. The destination menu says
+  this in plain words.
+- **Softcore and hardcore mode**: the vision calls for a second header switcher
+  next to version, with mode-specific content rather than a filter over one text.
+- **Other destinations from the vision**: Basics, Characters and Hardcore are
+  still to build alongside the four-destination information architecture.
+
 ## Acts III to V
 
 Acts I and II are complete. Acts III to V need the same treatment:

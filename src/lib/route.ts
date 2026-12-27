@@ -1,32 +1,90 @@
 import { useCallback, useEffect, useState } from 'react'
+import { findAct } from '../data/acts'
+import {
+  isVersionId,
+  readStoredVersion,
+  writeStoredVersion,
+  type VersionId,
+} from './version'
 
 export type Route =
-  | { kind: 'act'; act: number; areaId?: string }
-  | { kind: 'guide' }
+  | { kind: 'home' }
+  | { kind: 'menu'; version: VersionId }
+  | { kind: 'act'; version: VersionId; act: number; areaId?: string }
+  | { kind: 'guide'; version: VersionId }
+  | { kind: 'runes'; version: VersionId }
+  | { kind: 'runewords'; version: VersionId }
 
-export const DEFAULT_ROUTE: Route = { kind: 'act', act: 1 }
+export const DEFAULT_ROUTE: Route = { kind: 'home' }
+
+function parseVersionedRoute(version: VersionId, parts: string[]): Route {
+  if (parts.length === 0) return { kind: 'menu', version }
+
+  const [section, ...rest] = parts
+  if (section === 'guide' && rest.length === 0) return { kind: 'guide', version }
+  if (section === 'runes' && rest.length === 0) return { kind: 'runes', version }
+  if (section === 'runewords' && rest.length === 0) return { kind: 'runewords', version }
+
+  if (section === 'act' && rest.length > 0) {
+    const act = Number(rest[0])
+    if (Number.isInteger(act) && act >= 1 && findAct(act)) {
+      const areaId = rest[1]
+      return areaId ? { kind: 'act', version, act, areaId } : { kind: 'act', version, act }
+    }
+  }
+
+  return { kind: 'menu', version }
+}
 
 /**
- * Parse `#/act/1` or `#/act/1/jail-2`. Anything unparseable falls back to the
- * first act rather than throwing, so a stale link still lands somewhere.
+ * Parse a hash into a route. Version-prefixed links update the stored version so
+ * a shared link keeps its context. Legacy `#/act/...` and `#/guide` links use the
+ * stored version. Anything unparseable lands on a sensible page, never a throw.
  */
 export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean)
-  if (parts[0] === 'guide') return { kind: 'guide' }
-  if (parts[0] !== 'act') return DEFAULT_ROUTE
-  const act = Number(parts[1])
-  if (!Number.isInteger(act) || act < 1) return DEFAULT_ROUTE
-  const areaId = parts[2]
-  return areaId ? { kind: 'act', act, areaId } : { kind: 'act', act }
+  if (parts.length === 0) return { kind: 'home' }
+
+  const [first, ...rest] = parts
+  if (isVersionId(first)) {
+    writeStoredVersion(first)
+    return parseVersionedRoute(first, rest)
+  }
+
+  const stored = readStoredVersion()
+  if (first === 'act' || first === 'guide' || first === 'runes' || first === 'runewords') {
+    return parseVersionedRoute(stored, parts)
+  }
+
+  // Unknown version segment or path: show the menu for the stored/default game.
+  return { kind: 'menu', version: stored }
+}
+
+function isActPath(hash: string): boolean {
+  return /(^|\/)act(\/|$)/.test(hash.replace(/^#\/?/, ''))
 }
 
 export function routeToHash(route: Route): string {
-  if (route.kind === 'guide') return '#/guide'
-  return route.areaId ? `#/act/${route.act}/${route.areaId}` : `#/act/${route.act}`
+  switch (route.kind) {
+    case 'home':
+      return '#/'
+    case 'menu':
+      return `#/${route.version}`
+    case 'guide':
+      return `#/${route.version}/guide`
+    case 'runes':
+      return `#/${route.version}/runes`
+    case 'runewords':
+      return `#/${route.version}/runewords`
+    case 'act':
+      return route.areaId
+        ? `#/${route.version}/act/${route.act}/${route.areaId}`
+        : `#/${route.version}/act/${route.act}`
+  }
 }
 
 /**
- * Route state backed by the URL hash, so every area has a link that can be
+ * Route state backed by the URL hash, so every page has a link that can be
  * shared or reloaded. Listens for back/forward and for hand-edited hashes.
  */
 export function useRoute(): [Route, (next: Route) => void] {
@@ -38,7 +96,16 @@ export function useRoute(): [Route, (next: Route) => void] {
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
+  useEffect(() => {
+    const hash = window.location.hash
+    const normalized = routeToHash(route)
+    if (route.kind === 'menu' && isActPath(hash) && hash !== normalized) {
+      window.history.replaceState(null, '', normalized)
+    }
+  }, [route])
+
   const navigate = useCallback((next: Route) => {
+    if ('version' in next) writeStoredVersion(next.version)
     const hash = routeToHash(next)
     if (window.location.hash !== hash) {
       window.location.hash = hash
@@ -48,3 +115,4 @@ export function useRoute(): [Route, (next: Route) => void] {
 
   return [route, navigate]
 }
+

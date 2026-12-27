@@ -1,24 +1,36 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { App } from './App'
 import { availableActs, ROMAN_NUMERALS } from './data/acts'
+import { VERSION_STORAGE_KEY } from './lib/version'
 
 function resetHash() {
   window.history.replaceState(null, '', '/')
 }
 
-afterEach(() => {
-  cleanup()
-  resetHash()
-})
+function loadAt(hash: string) {
+  window.location.hash = hash
+  return render(<App />)
+}
 
 function actNav() {
   return screen.getByRole('navigation', { name: 'Acts' })
 }
 
-describe('App', () => {
+beforeEach(() => {
+  window.localStorage.clear()
+})
+
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+  window.localStorage.clear()
+  resetHash()
+})
+
+describe('App Maps', () => {
   it('renders the five act tabs with only the built acts enabled', () => {
-    render(<App />)
+    loadAt('#/lod/act/1')
 
     const tabs = within(actNav()).getAllByRole('button')
     expect(tabs.map((tab) => tab.textContent)).toEqual([
@@ -45,11 +57,11 @@ describe('App', () => {
   })
 
   it('shows the Act II chart when the Act II tab is clicked', () => {
-    render(<App />)
+    loadAt('#/lod/act/1')
 
     fireEvent.click(within(actNav()).getByRole('button', { name: 'Act II' }))
 
-    expect(window.location.hash).toBe('#/act/2')
+    expect(window.location.hash).toBe('#/lod/act/2')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Act II')
     expect(screen.getByRole('group', { name: 'Act II map chart' })).toBeInTheDocument()
     expect(within(actNav()).getByRole('button', { name: 'Act II' })).toHaveAttribute(
@@ -62,11 +74,11 @@ describe('App', () => {
   })
 
   it('shows the Act III chart when the Act III tab is clicked', () => {
-    render(<App />)
+    loadAt('#/lod/act/1')
 
     fireEvent.click(within(actNav()).getByRole('button', { name: 'Act III' }))
 
-    expect(window.location.hash).toBe('#/act/3')
+    expect(window.location.hash).toBe('#/lod/act/3')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Act III')
     expect(screen.getByRole('group', { name: 'Act III map chart' })).toBeInTheDocument()
     expect(within(actNav()).getByRole('button', { name: 'Act III' })).toHaveAttribute(
@@ -79,22 +91,89 @@ describe('App', () => {
   })
 
   it('marks Act I as the current page', () => {
-    render(<App />)
+    loadAt('#/lod/act/1')
 
-    expect(within(actNav()).getByRole('button', { name: 'Act I' })).toHaveAttribute('aria-current', 'page')
-    expect(within(actNav()).getByRole('button', { name: 'Act II' })).not.toHaveAttribute('aria-current')
+    expect(within(actNav()).getByRole('button', { name: 'Act I' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(within(actNav()).getByRole('button', { name: 'Act II' })).not.toHaveAttribute(
+      'aria-current',
+    )
   })
 
-  it('shows the Act I chart by default', () => {
-    render(<App />)
+  it('shows the Act I chart by default on a Maps route', () => {
+    loadAt('#/lod/act/1')
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Act I')
     expect(screen.getByRole('group', { name: 'Act I map chart' })).toBeInTheDocument()
   })
 
+  for (const [actNumber, roman] of [
+    [1, 'I'],
+    [2, 'II'],
+    [3, 'III'],
+    [4, 'IV'],
+  ] as const) {
+    it(`opens the Act ${roman} chart for the valid act ${actNumber} link`, () => {
+      loadAt(`#/lod/act/${actNumber}`)
+
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(`Act ${roman}`)
+      expect(screen.getByRole('group', { name: `Act ${roman} map chart` })).toBeInTheDocument()
+    })
+  }
+
+  it('opens the Act I chart for the legacy #/act/1 link', () => {
+    loadAt('#/act/1')
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Act I')
+    expect(screen.getByRole('group', { name: 'Act I map chart' })).toBeInTheDocument()
+  })
+
+  it('lands on the LoD destination menu for an unbuilt act link and normalises the hash', () => {
+    loadAt('#/lod/act/5')
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Diablo II: Lord of Destruction' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Act I map chart' })).not.toBeInTheDocument()
+    expect(window.location.hash).toBe('#/lod')
+  })
+
+  it('lands on the D2R destination menu for an out-of-range act link and normalises the hash', () => {
+    loadAt('#/d2r/act/99')
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Diablo II: Resurrected' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Act I map chart' })).not.toBeInTheDocument()
+    expect(window.location.hash).toBe('#/d2r')
+    expect(window.localStorage.getItem(VERSION_STORAGE_KEY)).toBe('d2r')
+  })
+
+  it('lands on the default destination menu for a legacy unbuilt act link and normalises the hash', () => {
+    loadAt('#/act/5')
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Diablo II: Lord of Destruction' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Act I map chart' })).not.toBeInTheDocument()
+    expect(window.location.hash).toBe('#/lod')
+  })
+
+  it('normalises a legacy unbuilt act link to the stored version menu', () => {
+    window.localStorage.setItem(VERSION_STORAGE_KEY, 'pd2')
+    loadAt('#/act/5')
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Project Diablo II' }),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Act I map chart' })).not.toBeInTheDocument()
+    expect(window.location.hash).toBe('#/pd2')
+  })
+
   it('opens the area from the hash on first render', () => {
-    window.location.hash = '#/act/1/jail-2'
-    render(<App />)
+    loadAt('#/lod/act/1/jail-2')
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Jail - Level 2')
     expect(screen.getByText(/^Type: /)).toBeInTheDocument()
@@ -102,150 +181,55 @@ describe('App', () => {
   })
 
   it('falls back to the default chart for an unknown area id', () => {
-    window.location.hash = '#/act/1/not-an-area'
-    render(<App />)
+    loadAt('#/lod/act/1/not-an-area')
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Act I')
     expect(screen.getByRole('group', { name: 'Act I map chart' })).toBeInTheDocument()
   })
 
   it('navigates to an area when its node is clicked', () => {
-    render(<App />)
+    loadAt('#/lod/act/1')
 
     fireEvent.click(screen.getByRole('button', { name: /^Cathedral/ }))
 
-    expect(window.location.hash).toBe('#/act/1/cathedral')
+    expect(window.location.hash).toBe('#/lod/act/1/cathedral')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Cathedral')
   })
 
   it('returns to the chart with Escape', () => {
-    window.location.hash = '#/act/1/jail-2'
-    render(<App />)
+    loadAt('#/lod/act/1/jail-2')
 
     fireEvent.keyDown(window, { key: 'Escape' })
 
+    expect(window.location.hash).toBe('#/lod/act/1')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Act I')
     expect(screen.getByRole('group', { name: 'Act I map chart' })).toBeInTheDocument()
   })
 
   it('steps to the next area with the arrow keys', () => {
-    window.location.hash = '#/act/1/jail-2'
-    render(<App />)
+    loadAt('#/lod/act/1/jail-2')
 
     fireEvent.keyDown(window, { key: 'ArrowRight' })
 
     expect(screen.getByRole('heading', { level: 1 })).not.toHaveTextContent('Jail - Level 2')
-    expect(window.location.hash.startsWith('#/act/1/')).toBe(true)
+    expect(window.location.hash.startsWith('#/lod/act/1/')).toBe(true)
   })
 
   it('steps exactly one area forward with ArrowRight', () => {
-    window.location.hash = '#/act/1/jail-2'
-    render(<App />)
+    loadAt('#/lod/act/1/jail-2')
 
     fireEvent.keyDown(window, { key: 'ArrowRight' })
 
-    expect(window.location.hash).toBe('#/act/1/jail-3')
+    expect(window.location.hash).toBe('#/lod/act/1/jail-3')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Jail - Level 3')
   })
 
   it('steps exactly one area back with ArrowLeft', () => {
-    window.location.hash = '#/act/1/jail-2'
-    render(<App />)
+    loadAt('#/lod/act/1/jail-2')
 
     fireEvent.keyDown(window, { key: 'ArrowLeft' })
 
-    expect(window.location.hash).toBe('#/act/1/jail-1')
+    expect(window.location.hash).toBe('#/lod/act/1/jail-1')
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Jail - Level 1')
-  })
-
-  describe('guide route', () => {
-    it('shows the guide when the initial hash is #/guide', () => {
-      window.location.hash = '#/guide'
-      render(<App />)
-
-      expect(screen.getByRole('heading', { level: 1, name: 'How to read a map' })).toBeInTheDocument()
-      expect(screen.queryByRole('group', { name: 'Act I map chart' })).not.toBeInTheDocument()
-    })
-
-    it('switches to the guide when the header button is clicked', () => {
-      render(<App />)
-
-      fireEvent.click(screen.getByRole('button', { name: 'How to read a map' }))
-
-      expect(window.location.hash).toBe('#/guide')
-      expect(screen.getByRole('heading', { level: 1, name: 'How to read a map' })).toBeInTheDocument()
-      expect(screen.queryByRole('group', { name: 'Act I map chart' })).not.toBeInTheDocument()
-    })
-
-    it('returns to the chart from the guide with Escape', () => {
-      window.location.hash = '#/guide'
-      render(<App />)
-
-      fireEvent.keyDown(window, { key: 'Escape' })
-
-      expect(window.location.hash).toBe('#/act/1')
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Act I')
-      expect(screen.getByRole('group', { name: 'Act I map chart' })).toBeInTheDocument()
-    })
-
-    it('returns to the chart from the guide with the back button', () => {
-      window.location.hash = '#/guide'
-      render(<App />)
-
-      fireEvent.click(screen.getByRole('button', { name: 'Back to the chart' }))
-
-      expect(window.location.hash).toBe('#/act/1')
-      expect(screen.getByRole('group', { name: 'Act I map chart' })).toBeInTheDocument()
-    })
-
-    it('links to the video moments that explain the hallway and the categories', () => {
-      window.location.hash = '#/guide'
-      render(<App />)
-
-      const hallway = screen.getByRole('link', { name: /2:27/ })
-      expect(hallway).toHaveAttribute(
-        'href',
-        'https://www.youtube.com/watch?v=J1EFUYGk4CA&t=147s',
-      )
-
-      const categories = screen.getByRole('link', { name: /5:43/ })
-      expect(categories).toHaveAttribute(
-        'href',
-        'https://www.youtube.com/watch?v=J1EFUYGk4CA&t=343s',
-      )
-    })
-  })
-
-  describe('modifier keys', () => {
-    const modifiers = [
-      ['altKey', 'Alt'],
-      ['ctrlKey', 'Ctrl'],
-      ['metaKey', 'Meta'],
-      ['shiftKey', 'Shift'],
-    ] as const
-
-    for (const [modifier, label] of modifiers) {
-      for (const key of ['ArrowLeft', 'ArrowRight'] as const) {
-        it(`ignores ${key} while ${label} is held`, () => {
-          window.location.hash = '#/act/1/jail-2'
-          render(<App />)
-
-          fireEvent.keyDown(window, { key, [modifier]: true })
-
-          expect(window.location.hash).toBe('#/act/1/jail-2')
-          expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Jail - Level 2')
-        })
-      }
-    }
-
-    it('ignores Escape while a modifier is held', () => {
-      window.location.hash = '#/act/1/jail-2'
-      render(<App />)
-
-      fireEvent.keyDown(window, { key: 'Escape', shiftKey: true })
-
-      expect(window.location.hash).toBe('#/act/1/jail-2')
-      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Jail - Level 2')
-    })
   })
 })

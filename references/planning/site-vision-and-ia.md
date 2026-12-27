@@ -91,3 +91,13 @@ miss it; no walls of text; no nested bullet mazes.
 Reference style: the DeepSeek guides in `references/*.html` (style only, never
 cited). Bad style: fextralife wikis, where every page is complete and nobody
 finishes reading.
+
+## Update 2026-12-27: version-first flow and rune pages
+
+- The landing page is now a version picker, then a destination menu for that
+  version (`#/<version>`), rather than dropping straight onto the Act I chart.
+- Runewords is its own destination next to Maps and Runes.
+- The D2R card carries a preselected Reign of the Warlock toggle; choosing the
+  card selects `d2r-rotw` when checked and `d2r` when unchecked.
+- Runes and runewords use the classic tables shared by LoD and D2R for now;
+  version-specific additions are recorded as deferred work in `NOTES.md`.

@@ -1,11 +1,19 @@
-# Diablo II Map Codex
+# Diablo II Casual Player Strategy Guide
 
-An interactive version of the act flowcharts from
-[WithNoFiller's "The Code to Navigate Every Diablo 2 Map"](https://www.youtube.com/watch?v=J1EFUYGk4CA).
+A casual strategy guide for Diablo II: Lord of Destruction, Diablo II: Resurrected
+(with or without the Reign of the Warlock expansion) and Project Diablo II.
 
-Pick an act, click any area on the chart, and you get that area's card: map type,
-features (bosses, quests, super chests), where it is entered from, where it leads,
-the turn rule, and an example layout captured from the video.
+Start by picking a version. The destination menu then leads to three sections:
+
+- **Maps**: an interactive version of the act flowcharts from
+  [WithNoFiller's "The Code to Navigate Every Diablo 2 Map"](https://www.youtube.com/watch?v=J1EFUYGk4CA).
+  Pick an act, click any area on the chart, and you get that area's card: map type,
+  features (bosses, quests, super chests), where it is entered from, where it leads,
+  the turn rule, and an example layout captured from the video.
+- **Runes**: all 33 runes in order, their weapon and armor effects, and the
+  Horadric Cube recipe that upgrades each one.
+- **Runewords**: 24 curated runewords most builds use, grouped Early, Mid and
+  Endgame, with runes, bases, required level and key stats.
 
 ## Running it
 
@@ -24,8 +32,10 @@ npm run build      # static bundle in dist/
 ```
 
 `npm run build` produces a plain static site: serve `dist/` from any web server.
-Every view has its own URL (`#/act/1`, `#/act/1/jail-2`), so areas can be linked
-and reloaded.
+Every view has its own URL (`#/lod`, `#/lod/act/1`, `#/lod/act/1/jail-2`,
+`#/lod/runes`, `#/lod/runewords`), so pages can be linked and reloaded. Legacy
+links without a version prefix (`#/act/1`, `#/guide`) still work and use the
+stored version, or LoD when none is stored.
 
 ## Running it in Docker
 
@@ -48,6 +58,30 @@ read-only with a `no-new-privileges` policy, serves gzip-compressed assets,
 caches hashed bundles for a year, and exposes `/healthz` for the built-in
 healthcheck. No runtime configuration or volumes are needed.
 
+## Versions and routing
+
+The selected version persists in `localStorage` under
+`d2-strategy-guide:version`. The ids are `lod`, `d2r`, `d2r-rotw` and `pd2`.
+Opening a version-prefixed link updates the stored version so a shared link keeps
+its context. The home page (`#/`) is the version picker, where the D2R card
+includes a preselected Reign of the Warlock toggle that chooses `d2r-rotw` when
+checked and `d2r` when unchecked.
+
+Hash routes are parsed in `src/lib/route.ts`:
+
+| Hash | Page |
+| --- | --- |
+| `#/` | version selection |
+| `#/<version>` | destination menu |
+| `#/<version>/act/<n>` | act chart |
+| `#/<version>/act/<n>/<areaId>` | area detail |
+| `#/<version>/guide` | how to read a map |
+| `#/<version>/runes` | runes page |
+| `#/<version>/runewords` | runewords page |
+
+Unknown versions and paths fall back to the menu for the stored/default version;
+an empty hash lands on home.
+
 ## Keyboard
 
 | Key | Action |
@@ -69,14 +103,28 @@ src/
     act1/monastery.ts    Act I, Monastery Gate through the Catacombs
     act1/index.ts        assembles the areas and the arrows for the act
     acts.ts              which acts are available, chart order helpers
+    runes/
+      types.ts           Rune, Runeword, RuneUpgradeRecipe and Source types
+      sources.ts         source labels and URLs shared by the data and pages
+      runes.ts           all 33 runes, upgrade recipes and lookup helpers
+      runewords-early.ts early runewords
+      runewords-mid.ts   mid-game runewords
+      runewords-endgame.ts endgame runewords
+      runewords.ts       combines the stages and exports the curated list
   lib/
     layout.ts            chart geometry: node rectangles and arrow polygons
-    route.ts             hash routing (#/act/1/jail-2)
+    route.ts             version-first hash routing
+    version.ts           version ids, labels and localStorage persistence
     label.ts             label line breaking
   components/
     Flowchart.tsx        the SVG chart, nodes, arrows and legend
     AreaDetail.tsx       the framed info panel plus example map
     NavigationRule.tsx   fallback view when no example screenshot exists
+    VersionHome.tsx      home version selection cards
+    DestinationMenu.tsx  maps, runes and runewords menu for a version
+    VersionSwitcher.tsx  header version pill and destination navigation
+    Runes.tsx            runes table and upgrade notes
+    Runewords.tsx        grouped runeword cards
 ```
 
 Adding an act means adding one folder under `src/data/`, registering it in
@@ -87,6 +135,22 @@ Chart positions are stored per area as `row` (0 is the top row) and `column`
 (fractional, so the layout matches the reference chart's uneven spacing). Nothing
 is pixel-positioned by hand: `lib/layout.ts` turns the grid into rectangles and
 arrow polygons, so the chart scales to any width.
+
+## Adding runes and runewords
+
+Runes live in `src/data/runes/runes.ts`. Each entry carries its order, level
+requirement, weapon and armor effects, the upgrade recipe to the next rune and
+the source links. Add a rune there in order and give it an `id` that matches the
+`to` field of the previous recipe. The table on the Runes page reads the list
+directly, and `formatUpgradeRecipe` turns the recipe into the displayed
+`3 × Tal + chipped topaz → Amn` form.
+
+Runewords are split by stage in `src/data/runes/runewords-early.ts`,
+`runewords-mid.ts` and `runewords-endgame.ts`, then combined in
+`runewords.ts`. Each entry has its rune order, socket count, base types, required
+level, key stats, a short `why` line and source links. Add an entry to the right
+stage file and the Runewords page picks it up automatically. Every rune and
+runeword points back to its source in `src/data/runes/sources.ts`.
 
 ## Example maps
 
@@ -143,6 +207,9 @@ opening a pull request.
   [The Code to Navigate Every Diablo 2 Map](https://www.youtube.com/watch?v=J1EFUYGk4CA).
   Every card links to its timestamp.
 - Area levels: [PureDiablo's area level table](https://www.purediablo.com/diablo-2/diablo-2-area-levels).
+- Rune effects and runeword levels: [diablo2.io rune and runeword cheat sheet](https://www.diablo2.io/forums/diablo-2-runewords-runes-cheat-sheet-new-s3-incoming-t8644.html).
+- Upgrade recipes: [Maxroll Horadric Cube recipes](https://maxroll.gg/d2/resources/horadric-cube-recipes).
+- Runeword stats and bases: [Maxroll Runewords](https://maxroll.gg/d2/items/runewords).
 - Cinzel is bundled via `@fontsource/cinzel` (SIL Open Font License).
 - Diablo II and its art belong to Blizzard Entertainment. This is an unofficial
   fan reference, not affiliated with or endorsed by Blizzard. Full notice in

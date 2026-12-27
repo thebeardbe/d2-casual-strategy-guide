@@ -76,14 +76,14 @@ button {
   min-height: 100vh;
 }
 
-/* Act tab bar -------------------------------------------------------------- */
+/* Header and navigation ---------------------------------------------------- */
 
 .tabs {
-  display: grid;
-  grid-template-columns: 1fr auto auto 1fr;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
-  padding: 14px 24px 12px;
+  gap: 10px 18px;
+  padding: 12px 24px;
   border-bottom: 1px solid #1b1712;
   background: linear-gradient(180deg, #0b0908 0%, #000 100%);
   position: sticky;
@@ -91,31 +91,109 @@ button {
   z-index: 10;
 }
 
+.tabs__identity {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-right: auto;
+}
+
 .tabs__brand {
-  margin: 0;
   font-family: var(--display);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
+  color: var(--ink-soft);
+  border-bottom: none;
+  white-space: nowrap;
+}
+
+.tabs__brand:hover {
+  color: #fff;
+}
+
+.tabs__subtitle {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.06em;
   color: var(--dim);
   white-space: nowrap;
+}
+
+.switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.switcher__pill {
+  padding: 5px 11px;
+  font-family: var(--display);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: #0d0b09;
+  border: 1px solid #3d342a;
+  border-radius: 999px;
+}
+
+.switcher__pill:hover {
+  color: var(--ink);
+  border-color: var(--gold);
+}
+
+.switcher__nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.switcher__link {
+  padding: 6px 10px;
+  font-family: var(--display);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dim);
+  border-bottom: 2px solid transparent;
+}
+
+.switcher__link:hover {
+  color: var(--ink);
+}
+
+.switcher__link--active {
+  color: var(--ink);
+  border-bottom-color: var(--gold);
+}
+
+.tabs__maps {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  padding-top: 8px;
+  border-top: 1px solid #15120f;
 }
 
 .tabs__nav {
   display: flex;
   align-items: center;
   gap: 6px;
-  justify-self: center;
 }
 
 .tabs__tab {
   appearance: none;
   background: none;
   border: none;
-  padding: 8px 18px;
+  padding: 6px 16px;
   font-family: var(--display);
-  font-size: 20px;
+  font-size: 19px;
   letter-spacing: 0.06em;
   color: var(--dim);
   border-bottom: 2px solid transparent;
@@ -161,8 +239,7 @@ button {
 
 .tabs__credit {
   margin: 0;
-  justify-self: end;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--dim);
   white-space: nowrap;
 }
@@ -190,40 +267,21 @@ button {
 
 @media (max-width: 900px) {
   .tabs {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    row-gap: 6px;
+    justify-content: center;
+    padding: 10px 14px;
   }
 
-  .tabs__guide {
-  appearance: none;
-  padding: 6px 12px;
-  font-family: var(--display);
-  font-size: 13px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--dim);
-  background: none;
-  border: 1px solid #2a241c;
-  border-radius: 3px;
-}
+  .tabs__identity {
+    margin-right: 0;
+    align-items: center;
+  }
 
-.tabs__guide:hover {
-  color: var(--ink);
-  border-color: var(--gold);
-}
-
-.tabs__guide--active {
-  color: var(--ink);
-  border-color: var(--gold);
-}
-
-.tabs__credit {
-    justify-self: center;
+  .tabs__credit {
+    display: none;
   }
 
   .tabs__tab {
-    font-size: 17px;
-    padding: 6px 10px;
+    font-size: 16px;
+    padding: 5px 9px;
   }
 }
