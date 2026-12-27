@@ -1,6 +1,7 @@
 import type { ClassId, MercenaryId, Runeword, RunewordStage, RunewordUseful, Source } from './types'
 import { PD2_WIKI_SOURCE } from './sources'
-import { BASE_FIND } from './baseFind'
+import { BASE_FIND, BASE_NOTES } from './baseFind'
+import { runewordMeta } from './socketGuide'
 
 const SOURCES: Source[] = [PD2_WIKI_SOURCE]
 const PD2_VERSIONS = ['pd2'] as const
@@ -12,7 +13,7 @@ function entry(
   runes: string[],
   sockets: number,
   base: string,
-  baseDetail: string,
+  baseExamples: string[],
   level: number,
   stats: string[],
   why: string,
@@ -27,7 +28,9 @@ function entry(
     runes,
     sockets,
     base,
-    baseDetail,
+    baseExamples,
+    ...(BASE_NOTES[id] ? { baseNote: BASE_NOTES[id] } : {}),
+    ...runewordMeta(id, base),
     baseFind: BASE_FIND[id],
     level,
     classes,
@@ -43,7 +46,7 @@ function entry(
 export const pd2Runewords: Runeword[] = [
   entry(
     'deception', 'Deception', 'mid', ['Fal', 'Amn', 'Hel'], 3,
-    'helms', 'Any 3-socket helm; look for one with useful mods.', 41,
+    'helms', ['Any 3-socket helm'], 41,
     [
       '+15–20% Critical Strike Multiplier', '+5–10% Chance of Critical Strike',
       '+80–120 Defense', '+10–20 Strength', '-50 to Life',
@@ -55,7 +58,7 @@ export const pd2Runewords: Runeword[] = [
   ),
   entry(
     'finesse', 'Finesse', 'mid', ['Nef', 'Ral', 'Dol'], 3,
-    'body armor', 'Any 3-socket body armor; light armor keeps requirements low.', 31,
+    'body armor', ['Any 3-socket body armor'], 31,
     [
       '+20% Increased Attack Speed', '+25–35% Chance to Pierce',
       '+50–100% Enhanced Defense', '+30 Defense vs. Missile', 'Replenish Life +20',
@@ -67,7 +70,7 @@ export const pd2Runewords: Runeword[] = [
   ),
   entry(
     'ferocity', 'Ferocity', 'endgame', ['Zod', 'Cham', 'Shael'], 3,
-    'helms', 'Any 3-socket helm; a melee helm with useful mods is ideal.', 69,
+    'helms', ['Any 3-socket helm', 'Melee helm with useful mods'], 69,
     [
       'Indestructible', '12% Chance to cast Level 10 Taunt on Striking',
       '+20% Faster Hit Recovery', '10–12% Life Stolen per Hit', '+18 to Zeal',
@@ -80,7 +83,7 @@ export const pd2Runewords: Runeword[] = [
   ),
   entry(
     'innocence', 'Innocence', 'endgame', ['Gul', 'Lem', 'Zod', 'Hel'], 4,
-    'body armor', 'Any 4-socket body armor; an elite light armor is the usual base.', 69,
+    'body armor', ['Any 4-socket body armor', 'Elite light armor'], 69,
     [
       'Indestructible', 'Level 8–12 Blade Shield when equipped (it always hits)',
       '+2 to All Skills', '20% Chance of Crushing Blow', '+200–275% Enhanced Defense',
@@ -93,7 +96,7 @@ export const pd2Runewords: Runeword[] = [
   ),
   entry(
     'epiphany', 'Epiphany', 'endgame', ['Lo', 'Ith', 'Lo', 'Ist'], 4,
-    'shields', 'Any 4-socket shield; a low Strength base keeps it easy to wear.', 59,
+    'shields', ['Any 4-socket shield', 'Low Strength base'], 59,
     [
       '25% Chance to cast Level 27 Static Field when struck',
       'Level 18 Energy Shield when equipped', '+35% Faster Cast Rate',
@@ -108,7 +111,7 @@ export const pd2Runewords: Runeword[] = [
   ),
   entry(
     'shattered-wall', 'Shattered Wall', 'endgame', ['Zod', 'Jah', 'Ral', 'Cham'], 4,
-    'Paladin shields', 'Any 4-socket Paladin shield; a base with resistances is ideal.', 69,
+    'Paladin shields', ['Any 4-socket Paladin shield', 'Paladin shield with resistances'], 69,
     [
       'Indestructible', 'Level 16 Holy Freeze Aura when equipped',
       '+60% Faster Block Rate', 'Adds 200–250 Cold Damage', '+160–200% Enhanced Defense',
@@ -122,7 +125,7 @@ export const pd2Runewords: Runeword[] = [
   entry(
     'neophyte', 'Neophyte', 'early', ['Thul', 'Tir'], 2,
     'orbs, claws, scepters, clubs or staves',
-    'Any 2-socket orb, claw, scepter, club or staff; a staff gets the higher cast rate.', 23,
+    ['Any 2-socket orb', 'Claw', 'Scepter', 'Club', 'Staff'], 23,
     [
       '+30% Faster Cast Rate (+40% on staves)', 'Physical Damage Reduced by 2–4',
       'Half Freeze Duration', '+2 Mana after each Kill',
@@ -134,7 +137,7 @@ export const pd2Runewords: Runeword[] = [
   entry(
     'purity', 'Purity', 'early', ['Amn', 'Eth', 'Thul'], 3,
     'polearms, spears, staves, bows or crossbows',
-    'Any 3-socket polearm or spear for your Act II mercenary; the other bases work too.', 25,
+    ['Any 3-socket polearm', 'Spear'], 25,
     [
       'Level 10–12 Prayer Aura when equipped', '+45% Increased Attack Speed',
       '+110–145% Enhanced Damage', '7% Life Stolen per Hit', '-25% Target Defense',
@@ -146,7 +149,7 @@ export const pd2Runewords: Runeword[] = [
   entry(
     'rampage', 'Rampage', 'early', ['Shael', 'El', 'Ith', 'Eth'], 4,
     'polearms, spears or staves',
-    'Any 4-socket polearm or spear for your Act II mercenary; staves work too.', 29,
+    ['Any 4-socket polearm', 'Spear', 'Staff'], 29,
     [
       '+65% Increased Attack Speed', '+20% Faster Hit Recovery',
       '+120–145% Enhanced Damage', '-25% Target Defense',
@@ -158,7 +161,7 @@ export const pd2Runewords: Runeword[] = [
   entry(
     'loyalty', 'Loyalty', 'mid', ['Pul', 'Tir', 'Dol'], 3,
     'spears, bows or crossbows',
-    'Any 3-socket spear, bow or crossbow; a spear gives crushing blow, bows and crossbows give pierce.', 45,
+    ['Any 3-socket spear', 'Bow', 'Crossbow'], 45,
     [
       '+2 to Passive and Magic Skills (Amazon only)', '+60% Faster Cast Rate',
       '+200–245% Enhanced Damage',
@@ -170,7 +173,7 @@ export const pd2Runewords: Runeword[] = [
   ),
   entry(
     'dominion', 'Dominion', 'endgame', ['Cham', 'Ohm'], 2,
-    'wands', 'Any 2-socket wand; a base with useful Necromancer mods is ideal.', 67,
+    'wands', ['Any 2-socket wand'], 67,
     [
       '+2 to Necromancer Skills', '+1 to Maximum Golems', '+25% Faster Cast Rate',
       '2–3 to Golem Mastery', 'Physical Damage Reduced by 5–7',
@@ -182,7 +185,7 @@ export const pd2Runewords: Runeword[] = [
   entry(
     'asylum', 'Asylum', 'endgame', ['Gul', 'Cham', 'Hel', 'Jah', 'Dol', 'Um'], 6,
     'two-handed weapons (hammers, two-handed swords, polearms, spears, staves, bows and crossbows)',
-    'Any 6-socket two-handed weapon except axes; pick a strong elite base for your build.', 67,
+    ['Any 6-socket two-handed weapon except axes', 'Strong elite base'], 67,
     [
       'Level 17–20 Sanctuary Aura when equipped', '+4 to All Skills',
       '+285–335% Enhanced Damage', "Ignore Target's Defense",
@@ -195,7 +198,7 @@ export const pd2Runewords: Runeword[] = [
   entry(
     'zenith', 'Zenith', 'endgame', ['Jah', 'Zod', 'Ort', 'Thul', 'Ral'], 5,
     'polearms, spears, staves, bows, crossbows or two-handed swords',
-    'Any 5-socket polearm, spear, staff, bow, crossbow or two-handed sword; an elite base is the usual choice.', 69,
+    ['Any 5-socket polearm', 'Spear', 'Staff', 'Bow', 'Crossbow', 'Two-handed sword'], 69,
     [
       'Indestructible', 'Level 10–12 Salvation Aura when equipped', '+3 to All Skills',
       '+40% Increased Attack Speed', 'Adds 430–500 Fire, Lightning and Cold Damage',

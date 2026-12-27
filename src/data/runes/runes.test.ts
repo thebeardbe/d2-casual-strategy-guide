@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { findRuneById, findRuneByName, formatUpgradeRecipe, runes } from './runes'
-import { RUNE_UPGRADE_ADVICE_SOURCE } from './sources'
+import {
+  GAME_DATA_SOURCE,
+  RUNE_PAGE_SOURCES,
+  RUNE_UPGRADE_ADVICE_SOURCE,
+} from './sources'
 
 const RUNE_NAMES = [
   'El',
@@ -224,6 +228,65 @@ describe('rune ladder data', () => {
     expect(findRuneByName('Io')?.find.detail).toBe(nightmareDetail)
     expect(findRuneByName('Lum')?.find.detail).toBe(hellDetail)
     expect(findRuneByName('Ist')?.find.detail).toBe(hellDetail)
+  })
+
+  it('gives every rune its startsAt and only Tal and Ral an early Countess note', () => {
+    const expectedStartsAt: Record<string, string> = {
+      El: 'Normal Act II',
+      Eld: 'Normal Act II',
+      Tir: 'Normal Act II',
+      Nef: 'Normal Act II',
+      Eth: 'Normal Act III',
+      Ith: 'Normal Act III',
+      Tal: 'Normal Act III',
+      Ral: 'Normal Act III',
+      Ort: 'Normal Act IV',
+      Thul: 'Normal Act IV',
+      Amn: 'Normal Act IV',
+      Sol: 'Normal Act IV',
+      Shael: 'Normal Act V',
+      Dol: 'Normal Act V',
+      Hel: 'Nightmare Act I',
+      Io: 'Nightmare Act I',
+      Lum: 'Nightmare Act II',
+      Ko: 'Nightmare Act II',
+      Fal: 'Nightmare Act III',
+      Lem: 'Nightmare Act III',
+      Pul: 'Nightmare Act IV',
+      Um: 'Nightmare Act IV',
+      Mal: 'Nightmare Act V',
+      Ist: 'Nightmare Act V',
+      Gul: 'Hell Act I',
+      Vex: 'Hell Act I',
+      Ohm: 'Hell Act II',
+      Lo: 'Hell Act II',
+      Sur: 'Hell Act III',
+      Ber: 'Hell Act III',
+      Jah: 'Hell Act IV',
+      Cham: 'Hell Act IV',
+      Zod: 'Hell Act V',
+    }
+    const note = 'The Countess in Act I Normal drops Tal and Ral too.'
+
+    expect(Object.keys(expectedStartsAt)).toEqual(runes.map((rune) => rune.name))
+    for (const rune of runes) {
+      expect(rune.find.startsAt, `${rune.name} startsAt`).toBe(expectedStartsAt[rune.name])
+      if (rune.name === 'Tal' || rune.name === 'Ral') {
+        expect(rune.find.startsNote, `${rune.name} startsNote`).toBe(note)
+      } else {
+        expect(rune.find.startsNote, `${rune.name} has no startsNote`).toBeUndefined()
+      }
+    }
+    expect(findRuneByName('El')?.find.startsAt).toBe('Normal Act II')
+    expect(findRuneByName('Shael')?.find.startsAt).toBe('Normal Act V')
+    expect(findRuneByName('Hel')?.find.startsAt).toBe('Nightmare Act I')
+    expect(findRuneByName('Zod')?.find.startsAt).toBe('Hell Act V')
+  })
+
+  it('includes the blizzhackers game data source in the rune page sources', () => {
+    expect(GAME_DATA_SOURCE.url).toContain('github.com/blizzhackers/d2data')
+    expect(GAME_DATA_SOURCE.label).toMatch(/game data/i)
+    expect(RUNE_PAGE_SOURCES.some((source) => source.url === GAME_DATA_SOURCE.url)).toBe(true)
   })
 
   it('matches the Countess, Hellforge and high-level area find sources by rune tier', () => {

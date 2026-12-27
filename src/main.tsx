@@ -8,6 +8,7 @@ import './styles/chart.css'
 import './styles/detail.css'
 import './styles/home.css'
 import './styles/runes.css'
+import './styles/runewords.css'
 import './styles/runeword-detail.css'
 import { App } from './App'
 

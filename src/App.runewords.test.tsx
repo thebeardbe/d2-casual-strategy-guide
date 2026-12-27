@@ -16,6 +16,22 @@ function sectionsNav() {
   return screen.getByRole('navigation', { name: 'Guide sections' })
 }
 
+function detailsFor(prefix: string) {
+  const summary = [...document.querySelectorAll('details > summary')].find((element) =>
+    (element.textContent ?? '').startsWith(prefix),
+  )
+  const details = summary?.parentElement
+  if (!details) throw new Error(`No details section starting with ${prefix}`)
+  return details as HTMLElement
+}
+
+function listAfterHeading(container: HTMLElement, headingName: string) {
+  const heading = within(container).getByRole('heading', { level: 3, name: headingName })
+  const list = heading.nextElementSibling
+  if (!list || list.tagName !== 'UL') return []
+  return [...list.querySelectorAll('li')].map((item) => item.textContent ?? '')
+}
+
 beforeEach(() => {
   window.localStorage.clear()
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
@@ -36,10 +52,13 @@ describe('App runeword detail route', () => {
     expect(screen.getByText('Drognan, Lut Gholein, Act II')).toBeInTheDocument()
     expect(screen.getByText('Normal')).toBeInTheDocument()
     expect(screen.getByText('a white 2-socket staff with +3 to Fire Ball')).toBeInTheDocument()
-    const usefulFor = screen.getByRole('heading', { level: 2, name: 'Useful for' }).closest('section')
-    expect(usefulFor).toHaveTextContent('Assassin')
-    expect(usefulFor).toHaveTextContent('Sorceress')
-    expect(usefulFor).toHaveTextContent('Warlock')
+    const usefulFor = detailsFor('Useful for:')
+    expect(usefulFor.tagName).toBe('DETAILS')
+    expect(listAfterHeading(usefulFor, 'Useful for')).toEqual([
+      'Assassin',
+      'Sorceress',
+      'Warlock',
+    ])
     expect(
       screen.getByText('Builds that use this runeword: links coming in a later update.'),
     ).toBeInTheDocument()
@@ -86,7 +105,8 @@ describe('App runeword detail route', () => {
     const notice = screen.getByRole('note')
     expect(notice).toHaveClass('runeword-detail__notice')
     expect(notice).toHaveTextContent('This runeword is not available in LoD.')
-    expect(notice).toHaveTextContent('Works in: D2R · Reign of the Warlock.')
+    expect(notice).toHaveTextContent('Available in: D2R · Reign of the Warlock.')
+    expect(notice).not.toHaveTextContent('Works in:')
     expect(screen.getByRole('heading', { level: 1, name: 'Authority' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to the runewords' })).toHaveAttribute(
       'href',
@@ -100,7 +120,8 @@ describe('App runeword detail route', () => {
     const notice = screen.getByRole('note')
     expect(notice).toHaveClass('runeword-detail__notice')
     expect(notice).toHaveTextContent('This runeword is not available in PD2.')
-    expect(notice).toHaveTextContent('Works in: D2R, D2R · Reign of the Warlock.')
+    expect(notice).toHaveTextContent('Available in: D2R, D2R · Reign of the Warlock.')
+    expect(notice).not.toHaveTextContent('Works in:')
     expect(screen.getByRole('heading', { level: 1, name: 'Mosaic' })).toBeInTheDocument()
   })
 

@@ -1,7 +1,8 @@
 import type { VersionId } from '../../lib/version'
 import type { ClassId, MercenaryId, Runeword, RunewordUseful, Source } from './types'
 import { RUNEWORD_LEVEL_SOURCE, RUNEWORD_SOURCE } from './sources'
-import { BASE_FIND } from './baseFind'
+import { BASE_FIND, BASE_NOTES } from './baseFind'
+import { runewordMeta } from './socketGuide'
 
 const SOURCES: Source[] = [RUNEWORD_SOURCE, RUNEWORD_LEVEL_SOURCE]
 const ALL_VERSIONS: VersionId[] = ['lod', 'd2r', 'd2r-rotw', 'pd2']
@@ -12,7 +13,7 @@ function entry(
   runes: string[],
   sockets: number,
   base: string,
-  baseDetail: string,
+  baseExamples: string[],
   level: number,
   stats: string[],
   why: string,
@@ -28,7 +29,9 @@ function entry(
     runes,
     sockets,
     base,
-    baseDetail,
+    baseExamples,
+    ...(BASE_NOTES[id] ? { baseNote: BASE_NOTES[id] } : {}),
+    ...runewordMeta(id, base),
     baseFind: BASE_FIND[id],
     level,
     classes,
@@ -49,7 +52,7 @@ export const endgameRunewords: Runeword[] = [
     ['Ko', 'Vex', 'Pul', 'Thul'],
     4,
     'maces or staves',
-    'Flail is the usual base: one-handed with low requirements.',
+    ['Flail'],
     55,
     [
       '+3 to All Skills',
@@ -77,7 +80,7 @@ export const endgameRunewords: Runeword[] = [
     ['Amn', 'Ral', 'Mal', 'Ist', 'Ohm'],
     5,
     'weapons',
-    'Flail or Crystal Sword; ethereal for style.',
+    ['Flail', 'Crystal Sword'],
     57,
     [
       '+1 to All Skills',
@@ -104,7 +107,7 @@ export const endgameRunewords: Runeword[] = [
     ['Eth', 'Tir', 'Lo', 'Mal', 'Ral'],
     5,
     'swords or axes',
-    'Phase Blade is the usual base.',
+    ['Phase Blade'],
     59,
     [
       '35% Chance to cast Level 15 Venom on striking',
@@ -132,7 +135,7 @@ export const endgameRunewords: Runeword[] = [
     ['El', 'Sol', 'Dol', 'Lo'],
     4,
     'body armor or weapons',
-    'Archon Plate or Dusk Shroud for armor; a high-damage elite weapon or Phase Blade for the weapon version.',
+    ['Archon Plate', 'Dusk Shroud', 'High-damage elite weapon', 'Phase Blade'],
     59,
     [
       'Body armor: +300% Enhanced Damage (on the weapon), +200% Enhanced Defense, +15 Defense, +1-1.5 Life per Character Level, Replenish Life +7, +5% to Maximum Lightning Resist, All Resistances +25-30, Damage Reduced by 7, 12% Damage Taken Goes to Mana, +25% Faster Cast Rate, 20% Chance to cast Level 15 Chilling Armor when struck',
@@ -150,7 +153,7 @@ export const endgameRunewords: Runeword[] = [
     ['Dol', 'Um', 'Ber', 'Ist'],
     4,
     'body armor',
-    'Archon Plate or Dusk Shroud.',
+    ['Archon Plate', 'Dusk Shroud'],
     63,
     [
       '+2 to All Skills',
@@ -176,7 +179,7 @@ export const endgameRunewords: Runeword[] = [
     ['Ber', 'Mal', 'Ber', 'Ist'],
     4,
     'polearms',
-    'Ethereal elite polearms: Giant Thresher, Thresher, Matriarchal Spear or Mancatcher.',
+    ['Giant Thresher', 'Thresher', 'Matriarchal Spear', 'Mancatcher'],
     63,
     [
       '50% Chance to cast Level 20 Chain Lightning when you Kill an Enemy',
@@ -202,7 +205,7 @@ export const endgameRunewords: Runeword[] = [
     ['Vex', 'Hel', 'El', 'Eld', 'Zod', 'Eth'],
     6,
     'weapons',
-    'Ethereal Berserker Axe, Hydra Bow, War Pike or Archon Staff.',
+    ['Berserker Axe', 'Hydra Bow', 'War Pike', 'Archon Staff'],
     69,
     [
       '50% Chance to cast Level 20 Poison Nova when you Kill an Enemy',
@@ -237,7 +240,7 @@ export const endgameRunewords: Runeword[] = [
     ['Jah', 'Ith', 'Ber'],
     3,
     'body armor',
-    'Mage Plate for low Strength, or Dusk Shroud or Archon Plate for more defense.',
+    ['Mage Plate', 'Dusk Shroud', 'Archon Plate'],
     65,
     [
       '+2 to All Skills',

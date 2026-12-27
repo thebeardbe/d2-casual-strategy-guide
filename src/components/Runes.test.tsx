@@ -5,7 +5,6 @@ import { formatUpgradeRecipe, runes } from '../data/runes/runes'
 import { runewordsUsingRune } from '../data/runes/runewords'
 import {
   CUBE_RECIPE_SOURCE,
-  MAXROLL_RUNES_SOURCE,
   RUNE_LIST_SOURCE,
   RUNE_UPGRADE_ADVICE_SOURCE,
 } from '../data/runes/sources'
@@ -43,16 +42,36 @@ function bodyRows() {
 }
 
 function rowForRune(name: string) {
-  const row = bodyRows().find((candidate) => candidate.querySelectorAll('td')[1]?.textContent === name)
+  const row = bodyRows().find(
+    (candidate) => candidate.querySelector('.rune-badge')?.textContent === name,
+  )
   if (!row) throw new Error(`No table row for rune ${name}`)
   return row
 }
 
+function cellForRune(name: string, label: string) {
+  const cell = rowForRune(name).querySelector(`td[data-label="${label}"]`)
+  if (!cell) throw new Error(`No ${label} cell for rune ${name}`)
+  return cell as HTMLElement
+}
+
 describe('Runes page', () => {
-  it('renders the Runes heading and all 33 runes in ladder order', () => {
+  it('renders the Runes heading, the new columns and all 33 runes in ladder order', () => {
     render(<Runes version="lod" />)
 
     expect(screen.getByRole('heading', { level: 1, name: 'Runes' })).toBeInTheDocument()
+    const headers = within(screen.getByRole('table'))
+      .getAllByRole('columnheader')
+      .map((cell) => cell.textContent ?? '')
+    expect(headers).toEqual([
+      '#',
+      'Rune',
+      'Level',
+      'Weapon',
+      'Armor / Shield',
+      'Farm from',
+      'Used in',
+    ])
     const rows = bodyRows()
     expect(rows).toHaveLength(33)
     for (const [index, rune] of runes.entries()) {
@@ -73,24 +92,30 @@ describe('Runes page', () => {
     }
   })
 
-  it('shows the upgrade recipe to the next rune for every rune', () => {
+  it('shows the upgrade recipe under the rune name in the Rune column', () => {
     render(<Runes version="lod" />)
 
-    expect(rowForRune('El')).toHaveTextContent('3 × El → Eld')
-    expect(rowForRune('Thul')).toHaveTextContent('3 × Thul + chipped topaz → Amn')
-    expect(rowForRune('Pul')).toHaveTextContent('2 × Pul + flawed diamond → Um')
+    expect(cellForRune('El', 'Rune').querySelector('.rune-table__recipe')).toHaveTextContent(
+      '3 × El → Eld',
+    )
+    expect(cellForRune('Eld', 'Rune').querySelector('.rune-table__recipe')).toHaveTextContent(
+      '3 × Eld → Tir',
+    )
+    expect(cellForRune('Thul', 'Rune').querySelector('.rune-table__recipe')).toHaveTextContent(
+      '3 × Thul + chipped topaz → Amn',
+    )
+    expect(cellForRune('Pul', 'Rune').querySelector('.rune-table__recipe')).toHaveTextContent(
+      '2 × Pul + flawed diamond → Um',
+    )
+    expect(cellForRune('Zod', 'Rune').querySelector('.rune-table__recipe')).toHaveTextContent(
+      /Final rune, no upgrade/i,
+    )
     for (const rune of runes) {
-      expect(rowForRune(rune.name), `${rune.name} recipe`).toHaveTextContent(
-        formatUpgradeRecipe(rune),
-      )
+      expect(
+        cellForRune(rune.name, 'Rune').querySelector('.rune-table__recipe'),
+        `${rune.name} recipe`,
+      ).toHaveTextContent(formatUpgradeRecipe(rune))
     }
-  })
-
-  it('shows that Zod is final and has no upgrade', () => {
-    render(<Runes version="lod" />)
-
-    const zod = rowForRune('Zod')
-    expect(zod).toHaveTextContent(/Final rune, no upgrade/i)
   })
 
   it('shows level requirements with only Hel having no requirement', () => {
@@ -108,27 +133,50 @@ describe('Runes page', () => {
     }
   })
 
-  it('warns against upgrading 2 Ist, 2 Lo, 2 Ber and 2 Jah', () => {
+  it('shows Low, Mid and High bracket labels next to each rune name', () => {
     render(<Runes version="lod" />)
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Do not upgrade these' })).toBeInTheDocument()
-    const note = screen.getByText(/Upgrading these wastes value/)
-    expect(note).toHaveTextContent('2 × Ist → Gul')
-    expect(note).toHaveTextContent('2 × Lo → Sur')
-    expect(note).toHaveTextContent('2 × Ber → Jah')
-    expect(note).toHaveTextContent('2 × Jah → Cham')
-    expect(note).not.toHaveTextContent('2 × Gul')
-    expect(note).not.toHaveTextContent('2 × Cham')
+    const expected: Record<string, string> = { low: 'Low', mid: 'Mid', high: 'High' }
+    expect(cellForRune('El', 'Rune').querySelector('.rune-bracket')).toHaveTextContent('Low')
+    expect(cellForRune('Lem', 'Rune').querySelector('.rune-bracket')).toHaveTextContent('Mid')
+    expect(cellForRune('Vex', 'Rune').querySelector('.rune-bracket')).toHaveTextContent('High')
+    for (const rune of runes) {
+      expect(
+        cellForRune(rune.name, 'Rune').querySelector('.rune-bracket'),
+        `${rune.name} bracket`,
+      ).toHaveTextContent(expected[rune.bracket])
+    }
   })
 
-  it('shows the wasteful-upgrade note derived from the rune data', () => {
+  it('warns against upgrading 2 Ist, 2 Lo, 2 Ber and 2 Jah as a list footnote', () => {
     render(<Runes version="lod" />)
 
-    const expected = runes
-      .flatMap((rune) => (rune.wastefulUpgrade ? [rune.wastefulUpgrade] : []))
-      .join(', ')
-    expect(screen.getByText(/Upgrading these wastes value/)).toHaveTextContent(
-      `Upgrading these wastes value: ${expected}.`,
+    const heading = screen.getByRole('heading', { level: 2, name: 'Do not upgrade these' })
+    const section = heading.closest('section') as HTMLElement
+    expect(section).not.toBeNull()
+    expect(within(section).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      '2 × Ist → Gul',
+      '2 × Lo → Sur',
+      '2 × Ber → Jah',
+      '2 × Jah → Cham',
+    ])
+    expect(section).toHaveTextContent('Upgrading these wastes value:')
+    expect(section).not.toHaveTextContent('2 × Ist → Gul, 2 × Lo → Sur')
+    expect(section).not.toHaveTextContent('2 × Gul')
+    expect(section).not.toHaveTextContent('2 × Cham')
+  })
+
+  it('derives the wasteful-upgrade list from the rune data', () => {
+    render(<Runes version="lod" />)
+
+    const expected = runes.flatMap((rune) =>
+      rune.wastefulUpgrade ? [rune.wastefulUpgrade] : [],
+    )
+    const section = screen
+      .getByRole('heading', { level: 2, name: 'Do not upgrade these' })
+      .closest('section') as HTMLElement
+    expect(within(section).getAllByRole('listitem').map((item) => item.textContent)).toEqual(
+      expected,
     )
   })
 
@@ -216,34 +264,31 @@ describe('Runes page', () => {
     expect(screen.getByText(/Bold runes are used by the runewords/)).toHaveTextContent('(PD2)')
   })
 
-  it('links each used rune to the runeword detail routes for the active version', () => {
+  it('renders Used in as a list of links or a plain no-use line', () => {
     render(<Runes version="d2r-rotw" />)
 
-    const tal = rowForRune('Tal')
-    for (const word of runewordsUsingRune('Tal', 'd2r-rotw')) {
-      const link = within(tal).getByRole('link', { name: word.name })
-      expect(link, `${word.name} link`).toHaveAttribute(
+    const tal = cellForRune('Tal', 'Used in')
+    const list = within(tal).getByRole('list')
+    const expected = runewordsUsingRune('Tal', 'd2r-rotw')
+    expect(within(list).getAllByRole('listitem')).toHaveLength(expected.length)
+    for (const word of expected) {
+      const item = within(list).getByRole('link', { name: word.name }).closest('li')
+      expect(item, `${word.name} used-in item`).not.toBeNull()
+      expect(within(list).getByRole('link', { name: word.name })).toHaveAttribute(
         'href',
         `#/d2r-rotw/runewords/${word.id}`,
       )
     }
-    expect(within(tal).getByRole('link', { name: 'Stealth' })).toHaveAttribute(
-      'href',
-      '#/d2r-rotw/runewords/stealth',
-    )
-    expect(within(tal).getByRole('link', { name: 'Pattern' })).toHaveAttribute(
-      'href',
-      '#/d2r-rotw/runewords/pattern',
-    )
 
-    expect(rowForRune('Io')).toHaveTextContent('Unbending Will')
-    expect(rowForRune('Sur')).toHaveTextContent('Not used by the runewords in this guide')
-    expect(within(rowForRune('Sur')).queryAllByRole('link')).toHaveLength(0)
+    const sur = cellForRune('Sur', 'Used in')
+    expect(within(sur).queryByRole('list')).not.toBeInTheDocument()
+    expect(sur).toHaveTextContent('Not used by the runewords in this guide for this version')
+    expect(within(sur).queryAllByRole('link')).toHaveLength(0)
   })
 
   it('uses only the active version runewords for the Used in column', () => {
     const lod = render(<Runes version="lod" />)
-    const talLod = rowForRune('Tal')
+    const talLod = cellForRune('Tal', 'Used in')
     for (const name of ['Stealth', "Ancient's Pledge", 'Spirit', 'Insight']) {
       expect(within(talLod).getByRole('link', { name }), `lod Tal -> ${name}`).toHaveAttribute(
         'href',
@@ -251,22 +296,24 @@ describe('Runes page', () => {
       )
     }
     expect(within(talLod).queryByRole('link', { name: 'Pattern' })).not.toBeInTheDocument()
-    expect(rowForRune('Io')).toHaveTextContent('Not used by the runewords in this guide')
+    expect(cellForRune('Io', 'Used in')).toHaveTextContent(
+      'Not used by the runewords in this guide',
+    )
     lod.unmount()
 
     const d2r = render(<Runes version="d2r" />)
-    expect(within(rowForRune('Tal')).getByRole('link', { name: 'Pattern' })).toHaveAttribute(
+    expect(within(cellForRune('Tal', 'Used in')).getByRole('link', { name: 'Pattern' })).toHaveAttribute(
       'href',
       '#/d2r/runewords/pattern',
     )
-    expect(rowForRune('Io')).toHaveTextContent('Unbending Will')
+    expect(cellForRune('Io', 'Used in')).toHaveTextContent('Unbending Will')
     d2r.unmount()
 
     const pd2 = render(<Runes version="pd2" />)
-    const tl = within(rowForRune('Tal')).getByRole('link', { name: 'Pattern' })
+    const tl = within(cellForRune('Tal', 'Used in')).getByRole('link', { name: 'Pattern' })
     expect(tl).toHaveAttribute('href', '#/pd2/runewords/pattern-pd2')
     expect(document.querySelector('a[href="#/pd2/runewords/pattern"]')).toBeNull()
-    const io = rowForRune('Io')
+    const io = cellForRune('Io', 'Used in')
     expect(within(io).getByRole('link', { name: 'Unbending Will' })).toHaveAttribute(
       'href',
       '#/pd2/runewords/unbending-will',
@@ -310,64 +357,5 @@ describe('Runes page', () => {
     expect(screen.queryByText(/Showing /)).not.toBeInTheDocument()
     expect(document.querySelector('.rune-row--focused')).toBeNull()
     expect(scrollIntoViewMock).not.toHaveBeenCalled()
-  })
-
-  it('shows the find difficulty, source and detail for every rune', () => {
-    render(<Runes version="lod" />)
-
-    expect(rowForRune('El')).toHaveTextContent('Normal')
-    expect(rowForRune('El')).toHaveTextContent('The Countess')
-    expect(rowForRune('Zod')).toHaveTextContent('Hell')
-    expect(rowForRune('Zod')).toHaveTextContent('Hell high-level areas')
-
-    for (const rune of runes) {
-      const row = rowForRune(rune.name)
-      expect(row, `${rune.name} difficulty`).toHaveTextContent(rune.find.difficulty)
-      expect(row, `${rune.name} source`).toHaveTextContent(rune.find.source)
-      expect(row, `${rune.name} detail`).toHaveTextContent(rune.find.detail)
-    }
-
-    const nightmareDetail =
-      'Nightmare difficulty: her regular rune drop covers El to Ko, and her special rune drop goes up to Io.'
-    const hellDetail =
-      'Hell difficulty: her regular rune drop covers El to Lo, and her special rune drop goes up to Ist.'
-    expect(rowForRune('Ort')).toHaveTextContent(nightmareDetail)
-    expect(rowForRune('Io')).toHaveTextContent(nightmareDetail)
-    expect(rowForRune('Lum')).toHaveTextContent(hellDetail)
-    expect(rowForRune('Ist')).toHaveTextContent(hellDetail)
-  })
-
-  it('shows the Low, Mid and High bracket label for every rune', () => {
-    render(<Runes version="lod" />)
-
-    const expected: Record<string, string> = { low: 'Low', mid: 'Mid', high: 'High' }
-    expect(rowForRune('El').querySelectorAll('td')[2]).toHaveTextContent('Low')
-    expect(rowForRune('Lem').querySelectorAll('td')[2]).toHaveTextContent('Mid')
-    expect(rowForRune('Vex').querySelectorAll('td')[2]).toHaveTextContent('High')
-    for (const rune of runes) {
-      expect(
-        rowForRune(rune.name).querySelectorAll('td')[2],
-        `${rune.name} bracket`,
-      ).toHaveTextContent(expected[rune.bracket])
-    }
-  })
-
-  it('renders the where-runes-come-from note with the source link', () => {
-    render(<Runes version="lod" />)
-
-    const heading = screen.getByRole('heading', { level: 2, name: 'Where runes come from' })
-    const section = heading.closest('section')
-    expect(section).not.toBeNull()
-    const note = section as HTMLElement
-    expect(note).toHaveTextContent(/The Countess/)
-    expect(note).toHaveTextContent(/Hellforge/)
-    expect(note).toHaveTextContent(/high-level Hell areas/)
-    expect(note).toHaveTextContent(
-      'The Countess: Normal El to Ral; Nightmare regular El to Ko, special drop up to Io; Hell regular El to Lo, special drop up to Ist.',
-    )
-
-    const source = within(note).getByRole('link', { name: MAXROLL_RUNES_SOURCE.label })
-    expect(source).toHaveAttribute('href', MAXROLL_RUNES_SOURCE.url)
-    expect(source.getAttribute('href')).toMatch(/^https?:\/\//)
   })
 })

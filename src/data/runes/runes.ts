@@ -15,60 +15,89 @@ function bracketForOrder(order: number): RuneBracket {
   return 'high'
 }
 
+function startsAtFor(order: number): string {
+  if (order <= 4) return 'Normal Act II'
+  if (order <= 8) return 'Normal Act III'
+  if (order <= 12) return 'Normal Act IV'
+  if (order <= 14) return 'Normal Act V'
+  if (order <= 16) return 'Nightmare Act I'
+  if (order <= 18) return 'Nightmare Act II'
+  if (order <= 20) return 'Nightmare Act III'
+  if (order <= 22) return 'Nightmare Act IV'
+  if (order <= 24) return 'Nightmare Act V'
+  if (order <= 26) return 'Hell Act I'
+  if (order <= 28) return 'Hell Act II'
+  if (order <= 30) return 'Hell Act III'
+  if (order <= 32) return 'Hell Act IV'
+  return 'Hell Act V'
+}
+
+const STARTS_NOTES: Record<number, string> = {
+  7: 'The Countess in Act I Normal drops Tal and Ral too.',
+  8: 'The Countess in Act I Normal drops Tal and Ral too.',
+}
+
 function findForOrder(order: number): RuneFind {
+  const startsAt = startsAtFor(order)
+  const startsNote = STARTS_NOTES[order]
+  const withStarts = (find: Omit<RuneFind, 'startsAt' | 'startsNote'>): RuneFind => ({
+    ...find,
+    startsAt,
+    ...(startsNote ? { startsNote } : {}),
+  })
   if (order <= 8) {
-    return {
+    return withStarts({
       difficulty: 'Normal',
       source: 'The Countess (Act I)',
       detail: 'Normal difficulty: her rune table covers El to Ral.',
-    }
+    })
   }
   if (order <= 16) {
-    return {
+    return withStarts({
       difficulty: 'Nightmare',
       source: 'The Countess (Act I)',
       detail:
         'Nightmare difficulty: her regular rune drop covers El to Ko, and her special rune drop goes up to Io.',
-    }
+    })
   }
   if (order <= 24) {
-    return {
+    return withStarts({
       difficulty: 'Hell',
       source: 'The Countess (Act I)',
       detail:
         'Hell difficulty: her regular rune drop covers El to Lo, and her special rune drop goes up to Ist.',
-    }
+    })
   }
   if (order === 25) {
-    return {
+    return withStarts({
       difficulty: 'Hell',
       source: 'The Countess (very rare) or the Hellforge',
       detail:
         'Hell difficulty: very rare from the Countess, and the Hellforge in Hell drops Hel to Gul.',
-    }
+    })
   }
   if (order <= 28) {
-    return {
+    return withStarts({
       difficulty: 'Hell',
       source: 'The Countess (very rare)',
       detail:
         'Hell difficulty: very rare from the Countess. The Hellforge stops at Gul.',
-    }
+    })
   }
   if (order <= 32) {
-    return {
+    return withStarts({
       difficulty: 'Hell',
       source: 'Hell high-level areas',
       detail:
         'Not from the Countess: Lower Kurast super chests go up to Ber, Travincal up to Cham, and Arcane Sanctuary and Chaos Sanctuary ghosts up to Zod. Farm at high player count.',
-    }
+    })
   }
-  return {
+  return withStarts({
     difficulty: 'Hell',
     source: 'Hell high-level areas',
     detail:
       'Extremely rare: Arcane Sanctuary and Chaos Sanctuary ghosts can drop it. Lower Kurast chests stop at Ber and Travincal at Cham.',
-  }
+  })
 }
 
 function rune(

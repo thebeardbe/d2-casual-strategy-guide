@@ -25,9 +25,19 @@ export const RUNEWORD_LEVEL_SOURCE: Source = {
   url: 'https://www.diablo2.io/forums/diablo-2-runewords-runes-cheat-sheet-new-s3-incoming-t8644.html',
 }
 
+export const SPIRIT_SWORD_SOURCE: Source = {
+  label: 'diablo2.io Spirit sword tips',
+  url: 'https://diablo2.io/viewtopic.php/post4805.html?p=4805',
+}
+
 export const MAXROLL_RUNES_SOURCE: Source = {
   label: 'Maxroll Runes',
   url: 'https://maxroll.gg/d2/items/runes',
+}
+
+export const GAME_DATA_SOURCE: Source = {
+  label: 'Diablo II game data (TreasureClassEx)',
+  url: 'https://github.com/blizzhackers/d2data',
 }
 
 export const PD2_WIKI_SOURCE: Source = {
@@ -59,6 +69,7 @@ export const RUNE_PAGE_SOURCES: Source[] = [
   CUBE_RECIPE_SOURCE,
   RUNE_LIST_SOURCE,
   MAXROLL_RUNES_SOURCE,
+  GAME_DATA_SOURCE,
 ]
 
 export const RUNEWORD_PAGE_SOURCES: Source[] = [

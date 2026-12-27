@@ -1,0 +1,318 @@
+import { describe, expect, it } from 'vitest'
+import { CLASS_LABELS } from './classes'
+import {
+  findRunewordById,
+  runewords,
+  runewordsForVersion,
+  runewordsUsingRune,
+} from './runewords'
+import { VERSION_IDS } from '../../lib/version'
+
+const CLASSIC_IDS = [
+  'stealth',
+  'steel',
+  'nadir',
+  'leaf',
+  'malice',
+  'ancients-pledge',
+  'strength',
+  'lore',
+  'rhyme',
+  'spirit',
+  'insight',
+  'smoke',
+  'treachery',
+  'duress',
+  'oath',
+  'obedience',
+  'heart-of-the-oak',
+  'call-to-arms',
+  'grief',
+  'fortitude',
+  'chains-of-honor',
+  'infinity',
+  'breath-of-the-dying',
+  'enigma',
+]
+
+const D2R_ADDITIONS = [
+  'pattern',
+  'plague',
+  'unbending-will',
+  'wisdom',
+  'flickering-flame',
+  'mist',
+  'obsession',
+  'hustle',
+  'mosaic',
+  'metamorphosis',
+  'bulwark',
+  'cure',
+  'ground',
+  'hearth',
+  'temper',
+]
+
+const ROTW_ONLY = ['authority', 'coven', 'vigilance', 'ritual', 'void']
+
+const PD2_SHARED = [
+  'unbending-will',
+  'wisdom',
+  'flickering-flame',
+  'mist',
+  'obsession',
+  'hustle',
+]
+
+const PD2_CUSTOM = [
+  'deception',
+  'finesse',
+  'ferocity',
+  'innocence',
+  'epiphany',
+  'shattered-wall',
+  'neophyte',
+  'purity',
+  'rampage',
+  'loyalty',
+  'dominion',
+  'asylum',
+  'zenith',
+]
+
+function sortedIds(words: { id: string }[]): string[] {
+  return words.map((word) => word.id).sort()
+}
+
+describe('runeword data versions, usage and metadata', () => {
+  it('filters runewords by version across the classic, D2R, RotW and PD2 sets', () => {
+    const lod = runewordsForVersion('lod')
+    expect(lod.map((word) => word.id)).toEqual(CLASSIC_IDS)
+
+    const d2r = runewordsForVersion('d2r')
+    expect(d2r).toHaveLength(39)
+    expect(sortedIds(d2r)).toEqual([...CLASSIC_IDS, ...D2R_ADDITIONS].sort())
+    for (const id of ['authority', 'coven', 'vigilance', 'ritual', 'void']) {
+      expect(d2r.map((word) => word.id), `d2r has no ${id}`).not.toContain(id)
+    }
+    for (const id of ['pattern-pd2', 'plague-pd2', ...PD2_CUSTOM]) {
+      expect(d2r.map((word) => word.id), `d2r has no pd2-only ${id}`).not.toContain(id)
+    }
+
+    const rotw = runewordsForVersion('d2r-rotw')
+    expect(rotw).toHaveLength(44)
+    expect(sortedIds(rotw)).toEqual(
+      [...CLASSIC_IDS, ...D2R_ADDITIONS, ...ROTW_ONLY].sort(),
+    )
+    for (const id of ROTW_ONLY) {
+      expect(rotw.map((word) => word.id), `d2r-rotw has ${id}`).toContain(id)
+    }
+    for (const id of ['pattern-pd2', 'plague-pd2', ...PD2_CUSTOM]) {
+      expect(rotw.map((word) => word.id), `d2r-rotw has no pd2-only ${id}`).not.toContain(id)
+    }
+
+    const pd2 = runewordsForVersion('pd2')
+    expect(pd2).toHaveLength(45)
+    expect(sortedIds(pd2)).toEqual(
+      [
+        ...CLASSIC_IDS,
+        'pattern-pd2',
+        'plague-pd2',
+        ...PD2_SHARED,
+        ...PD2_CUSTOM,
+      ].sort(),
+    )
+    for (const id of [
+      'pattern',
+      'plague',
+      'mosaic',
+      'metamorphosis',
+      'bulwark',
+      'cure',
+      'ground',
+      'hearth',
+      'temper',
+      ...ROTW_ONLY,
+    ]) {
+      expect(pd2.map((word) => word.id), `pd2 has no d2r-only ${id}`).not.toContain(id)
+    }
+  })
+
+  it('derives the runewords that use each rune for the active version', () => {
+    expect(runewordsUsingRune('Tal', 'lod').map((word) => word.name)).toEqual([
+      'Stealth',
+      "Ancient's Pledge",
+      'Spirit',
+      'Insight',
+    ])
+    expect(runewordsUsingRune('Tal', 'lod').map((word) => word.id)).not.toContain('pattern')
+
+    const talD2r = runewordsUsingRune('Tal', 'd2r').map((word) => word.id)
+    expect(talD2r).toContain('pattern')
+    expect(talD2r).not.toContain('pattern-pd2')
+
+    const talPd2 = runewordsUsingRune('Tal', 'pd2').map((word) => word.id)
+    expect(talPd2).toContain('pattern-pd2')
+    expect(talPd2).not.toContain('pattern')
+
+    expect(runewordsUsingRune('El', 'lod').map((word) => word.name)).toEqual([
+      'Steel',
+      'Malice',
+      'Fortitude',
+      'Breath of the Dying (BotD)',
+    ])
+
+    for (const unused of ['Io', 'Gul', 'Sur', 'Cham']) {
+      expect(runewordsUsingRune(unused, 'lod'), `${unused} unused on lod`).toEqual([])
+    }
+    expect(sortedIds(runewordsUsingRune('Io', 'd2r'))).toEqual(
+      [
+        'bulwark',
+        'cure',
+        'ground',
+        'hearth',
+        'metamorphosis',
+        'obsession',
+        'temper',
+        'unbending-will',
+      ].sort(),
+    )
+    expect(sortedIds(runewordsUsingRune('Io', 'd2r-rotw'))).toEqual(
+      [
+        'bulwark',
+        'coven',
+        'cure',
+        'ground',
+        'hearth',
+        'metamorphosis',
+        'obsession',
+        'temper',
+        'unbending-will',
+      ].sort(),
+    )
+    expect(sortedIds(runewordsUsingRune('Io', 'pd2'))).toEqual(
+      ['obsession', 'unbending-will'].sort(),
+    )
+    for (const version of VERSION_IDS) {
+      expect(runewordsUsingRune('Sur', version), `Sur unused on ${version}`).toEqual([])
+    }
+
+    expect(runewordsUsingRune('tal', 'lod').map((word) => word.id)).toEqual(
+      runewordsUsingRune('Tal', 'lod').map((word) => word.id),
+    )
+  })
+
+  it('gives every runeword valid classes, mercenaries and useful-window metadata', () => {
+    const validClasses = new Set(Object.keys(CLASS_LABELS))
+    const validMercenaries = new Set(['act1', 'act2', 'act3', 'act5'])
+
+    for (const word of runewords) {
+      for (const classId of word.classes) {
+        expect(validClasses.has(classId), `${word.name} class ${classId}`).toBe(true)
+      }
+      for (const mercenaryId of word.mercenaries) {
+        expect(validMercenaries.has(mercenaryId), `${word.name} merc ${mercenaryId}`).toBe(true)
+      }
+      expect(word.useful.untilLevel, `${word.name} untilLevel >= level`).toBeGreaterThanOrEqual(
+        word.level,
+      )
+      expect(word.useful.until.trim(), `${word.name} until`).not.toBe('')
+      expect(word.useful.untilLabel.trim(), `${word.name} untilLabel`).not.toBe('')
+      if (word.useful.replacedBy !== undefined) {
+        expect(word.useful.replacedBy.trim(), `${word.name} replacedBy`).not.toBe('')
+      }
+    }
+  })
+
+  it('records PD2 notes on the rebalanced classics and the PD2-shared D2R entries only', () => {
+    const expectedClassicNotes = [
+      'stealth',
+      'nadir',
+      'lore',
+      'smoke',
+      'treachery',
+      'duress',
+      'fortitude',
+      'chains-of-honor',
+      'enigma',
+      'spirit',
+      'leaf',
+      'malice',
+      'strength',
+      'rhyme',
+      'insight',
+      'oath',
+      'obedience',
+      'heart-of-the-oak',
+      'call-to-arms',
+      'grief',
+      'breath-of-the-dying',
+      'infinity',
+    ]
+    for (const id of expectedClassicNotes) {
+      const note = findRunewordById(id)?.pd2Note
+      expect(typeof note, `${id} pd2Note type`).toBe('string')
+      expect(note!.trim(), `${id} pd2Note`).not.toBe('')
+    }
+    for (const id of PD2_SHARED) {
+      const word = findRunewordById(id)!
+      expect(word.pd2Note?.trim(), `${id} shared pd2Note`).not.toBe('')
+    }
+    expect(findRunewordById('steel')?.pd2Note).toBeUndefined()
+    expect(findRunewordById('ancients-pledge')?.pd2Note).toBeUndefined()
+    expect(findRunewordById('pattern')?.pd2Note).toBeUndefined()
+    expect(findRunewordById('pattern-pd2')?.pd2Note).toBeUndefined()
+
+    for (const word of runewords) {
+      if (word.pd2Note) {
+        expect(word.versions, `${word.name} with pd2Note includes pd2`).toContain('pd2')
+      }
+    }
+  })
+
+  it('gives only Leaf a vendor with Drognan and the Fire Ball staff', () => {
+    const withVendor = runewords.filter((word) => word.vendor !== undefined)
+    expect(withVendor.map((word) => word.id)).toEqual(['leaf'])
+
+    const vendor = findRunewordById('leaf')?.vendor
+    expect(vendor).toEqual({
+      npc: 'Drognan',
+      where: 'Lut Gholein, Act II',
+      difficulty: 'Normal',
+      what: 'a white 2-socket staff with +3 to Fire Ball',
+    })
+  })
+
+  it('tags the twelve classic Warlock runewords plus the RotW-shared entries', () => {
+    const expectedWarlockIds = [
+      'stealth',
+      'leaf',
+      'ancients-pledge',
+      'lore',
+      'rhyme',
+      'spirit',
+      'insight',
+      'heart-of-the-oak',
+      'call-to-arms',
+      'fortitude',
+      'chains-of-honor',
+      'enigma',
+      'flickering-flame',
+      'obsession',
+      'authority',
+      'coven',
+      'vigilance',
+      'ritual',
+      'void',
+    ]
+    const warlockRunewords = runewords
+      .filter((word) => word.classes.includes('warlock'))
+      .map((word) => word.id)
+
+    expect(warlockRunewords.sort()).toEqual([...expectedWarlockIds].sort())
+    expect(warlockRunewords).toHaveLength(19)
+    for (const id of expectedWarlockIds) {
+      expect(findRunewordById(id)?.classes, `${id} warlock`).toContain('warlock')
+    }
+  })
+})

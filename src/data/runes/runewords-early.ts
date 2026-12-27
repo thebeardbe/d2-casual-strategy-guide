@@ -1,7 +1,8 @@
 import type { VersionId } from '../../lib/version'
 import type { ClassId, MercenaryId, Runeword, RunewordVendor, RunewordUseful, Source } from './types'
 import { RUNEWORD_LEVEL_SOURCE, RUNEWORD_SOURCE } from './sources'
-import { BASE_FIND } from './baseFind'
+import { BASE_FIND, BASE_NOTES } from './baseFind'
+import { runewordMeta } from './socketGuide'
 
 const SOURCES: Source[] = [RUNEWORD_SOURCE, RUNEWORD_LEVEL_SOURCE]
 const ALL_VERSIONS: VersionId[] = ['lod', 'd2r', 'd2r-rotw', 'pd2']
@@ -12,7 +13,7 @@ function entry(
   runes: string[],
   sockets: number,
   base: string,
-  baseDetail: string,
+  baseExamples: string[],
   level: number,
   stats: string[],
   why: string,
@@ -29,7 +30,9 @@ function entry(
     runes,
     sockets,
     base,
-    baseDetail,
+    baseExamples,
+    ...(BASE_NOTES[id] ? { baseNote: BASE_NOTES[id] } : {}),
+    ...runewordMeta(id, base),
     baseFind: BASE_FIND[id],
     level,
     classes,
@@ -51,7 +54,7 @@ export const earlyRunewords: Runeword[] = [
     ['Tal', 'Eth'],
     2,
     'body armor',
-    'Light armors such as Quilted Armor, Leather Armor, Hard Leather Armor or Studded Leather.',
+    ['Quilted Armor', 'Leather Armor', 'Hard Leather Armor', 'Studded Leather'],
     17,
     [
       '+25% Faster Run/Walk',
@@ -80,7 +83,7 @@ export const earlyRunewords: Runeword[] = [
     ['Tir', 'El'],
     2,
     'axes, maces or swords',
-    'Flail or Scimitar.',
+    ['Flail', 'Scimitar'],
     13,
     [
       '25% Increased Attack Speed',
@@ -107,7 +110,7 @@ export const earlyRunewords: Runeword[] = [
     ['Nef', 'Tir'],
     2,
     'helms',
-    'Cap.',
+    ['Cap'],
     13,
     [
       '+50% Enhanced Defense',
@@ -131,7 +134,7 @@ export const earlyRunewords: Runeword[] = [
     ['Tir', 'Ral'],
     2,
     'staves',
-    'Short Staff; for a Sorceress, any staff with +3 to Fire Ball.',
+    ['Short Staff', 'Staff with +3 to Fire Ball (Sorceress)'],
     19,
     [
       '+3 to Fire Skills',
@@ -164,7 +167,7 @@ export const earlyRunewords: Runeword[] = [
     ['Ith', 'El', 'Eth'],
     3,
     'melee weapons',
-    'Flail.',
+    ['Flail'],
     15,
     [
       '+33% Enhanced Damage',
@@ -193,7 +196,7 @@ export const earlyRunewords: Runeword[] = [
     ['Ral', 'Ort', 'Tal'],
     3,
     'shields',
-    'Kite Shield or Large Shield.',
+    ['Kite Shield', 'Large Shield'],
     21,
     [
       '+50% Enhanced Defense',
@@ -217,7 +220,7 @@ export const earlyRunewords: Runeword[] = [
     ['Amn', 'Tir'],
     2,
     'melee weapons',
-    'Brandistock (for an Act II mercenary) or Scimitar.',
+    ['Brandistock (for an Act II mercenary)', 'Scimitar'],
     25,
     [
       '+35% Enhanced Damage',
@@ -244,7 +247,7 @@ export const earlyRunewords: Runeword[] = [
     ['Ort', 'Sol'],
     2,
     'helms',
-    'Any 2-socket helm; a Barbarian helm or Druid pelt with +skills is ideal.',
+    ['Any 2-socket helm', 'Barbarian helm with +skills', 'Druid pelt with +skills'],
     27,
     [
       '+1 to All Skills',
@@ -271,7 +274,7 @@ export const earlyRunewords: Runeword[] = [
     ['Shael', 'Eth'],
     2,
     'shields',
-    'Bone Shield, Preserved Head or Targe.',
+    ['Bone Shield', 'Preserved Head', 'Targe'],
     29,
     [
       '+40% Faster Block Rate',
@@ -299,7 +302,7 @@ export const earlyRunewords: Runeword[] = [
     ['Tal', 'Thul', 'Ort', 'Amn'],
     4,
     'swords, or shields (Paladin shields from level 25, other shields from level 54)',
-    'Crystal Sword for the sword version; Monarch for the shield version (156 Strength).',
+    ['Crystal Sword', 'Monarch'],
     25,
     [
       'Sword: +2 to All Skills, +25-35% Faster Cast Rate, +55% Faster Hit Recovery, Adds 1-50 Lightning Damage, Adds 3-14 Cold Damage, +75 Poison Damage over 5 seconds, 7% Life Stolen per Hit, +250 Defense vs. Missile, +22 Vitality, +89-112 Mana, +3-8 Magic Absorb',
@@ -322,7 +325,7 @@ export const earlyRunewords: Runeword[] = [
     ['Ral', 'Tir', 'Tal', 'Sol'],
     4,
     'polearms, staves or missile weapons',
-    'Any 4-socket polearm for the Act II mercenary; an ethereal elite polearm such as Colossus Voulge or Thresher later.',
+    ['Any 4-socket polearm', 'Colossus Voulge', 'Thresher', 'Giant Thresher'],
     27,
     [
       'Level 12-17 Meditation Aura when equipped',
@@ -354,7 +357,7 @@ export const earlyRunewords: Runeword[] = [
     ['Nef', 'Lum'],
     2,
     'body armor',
-    'Any 2-socket body armor; a Mage Plate or Dusk Shroud keeps requirements low.',
+    ['Any 2-socket body armor', 'Mage Plate', 'Dusk Shroud'],
     37,
     [
       '+20% Faster Hit Recovery',

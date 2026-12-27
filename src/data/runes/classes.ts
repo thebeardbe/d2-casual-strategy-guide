@@ -12,6 +12,17 @@ export const CLASS_LABELS: Record<ClassId, string> = {
   warlock: 'Warlock',
 }
 
+export const CLASS_SHORT_LABELS: Record<ClassId, string> = {
+  amazon: 'Ama',
+  assassin: 'Sin',
+  barbarian: 'Barb',
+  druid: 'Dru',
+  necromancer: 'Necro',
+  paladin: 'Pala',
+  sorceress: 'Sorc',
+  warlock: 'Lock',
+}
+
 export const MERCENARY_LABELS: Record<MercenaryId, string> = {
   act1: 'Act I: Rogue Scout (bow)',
   act2: 'Act II: Desert Mercenary (polearm or spear)',
@@ -20,10 +31,10 @@ export const MERCENARY_LABELS: Record<MercenaryId, string> = {
 }
 
 export const MERCENARY_SHORT_LABELS: Record<MercenaryId, string> = {
-  act1: 'Mercenary (Act I)',
-  act2: 'Mercenary (Act II)',
-  act3: 'Mercenary (Act III)',
-  act5: 'Mercenary (Act V)',
+  act1: 'Merc I',
+  act2: 'Merc II',
+  act3: 'Merc III',
+  act5: 'Merc V',
 }
 
 const CLASSIC_CLASSES: ClassId[] = [

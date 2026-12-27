@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import {
   CLASS_LABELS,
+  CLASS_SHORT_LABELS,
   MERCENARY_SHORT_LABELS,
   classesForRuneword,
   classesForVersion,
@@ -8,16 +9,20 @@ import {
 import {
   LEVEL_BANDS,
   RUNEWORD_PAGE_SOURCES,
-  RUNEWORD_STAGES,
   matchesUsefulWindow,
   runewordsForVersion,
-  withTrailingPeriod,
 } from '../data/runes/runewords'
-import { MERCENARY_SOURCE } from '../data/runes/sources'
 import type { ClassId } from '../data/runes/types'
 import { versionLabel, type VersionId } from '../lib/version'
 import { RunewordLinkedText, RunewordRuneOrder } from './RunewordShared'
 import { SourceLinks } from './SourceLinks'
+
+type ViewId = 'shortlist' | 'all'
+
+const VIEWS: { id: ViewId; label: string }[] = [
+  { id: 'shortlist', label: 'Most used' },
+  { id: 'all', label: 'All runewords' },
+]
 
 interface RunewordsProps {
   version: VersionId
@@ -26,12 +31,20 @@ interface RunewordsProps {
 export function Runewords({ version }: RunewordsProps) {
   const [classFilter, setClassFilter] = useState('')
   const [levelFilter, setLevelFilter] = useState('any')
+  const [view, setView] = useState<ViewId>('shortlist')
 
   const versionRunewords = runewordsForVersion(version)
   const availableClasses = classesForVersion(version)
   const band = LEVEL_BANDS.find((entry) => entry.id === levelFilter) ?? LEVEL_BANDS[0]
+  const shortlistWords = versionRunewords.filter((word) => word.shortlist)
+  const viewWords = view === 'shortlist' ? shortlistWords : versionRunewords
+  const activeView = VIEWS.find((entry) => entry.id === view) ?? VIEWS[0]
+  const counts: Record<ViewId, number> = {
+    shortlist: shortlistWords.length,
+    all: versionRunewords.length,
+  }
 
-  const filtered = versionRunewords.filter((word) => {
+  const filtered = viewWords.filter((word) => {
     const matchesClass =
       classFilter === ''
         ? true
@@ -44,10 +57,9 @@ export function Runewords({ version }: RunewordsProps) {
     return matchesClass && matchesLevel
   })
 
-  const stages = RUNEWORD_STAGES.map((stage) => ({
-    ...stage,
-    runewords: stage.runewords.filter((word) => filtered.includes(word)),
-  })).filter((stage) => stage.runewords.length > 0)
+  const sorted = [...filtered].sort(
+    (a, b) => a.level - b.level || a.name.localeCompare(b.name),
+  )
 
   return (
     <article className="page">
@@ -60,8 +72,8 @@ export function Runewords({ version }: RunewordsProps) {
         </p>
         <p className="page__lede">This is a curated selection, not every runeword.</p>
         <p className="page__lede">
-          Class, mercenary and 'useful until' notes are guidance to help you decide; the rune order,
-          bases, stats and level requirements are from the sources below.
+          Class and 'useful until' notes are guidance to help you decide; the rune order, bases,
+          stats and level requirements are from the sources below.
         </p>
       </header>
 
@@ -98,93 +110,104 @@ export function Runewords({ version }: RunewordsProps) {
         </div>
       </div>
 
-      <p className="runeword-filters__note">
-        Act II is the Desert Mercenary from Lut Gholein (polearm or spear). Most builds use one. Act
-        I is the Rogue Scout (bow), Act III the Iron Wolf (sword and shield) and Act V the Barbarian
-        (sword).{' '}
-        <a href={MERCENARY_SOURCE.url} target="_blank" rel="noreferrer">
-          {MERCENARY_SOURCE.label} guide
-        </a>
-        .
-      </p>
+      <div className="runeword-views" role="group" aria-label="Runeword views">
+        {VIEWS.map((entry) => (
+          <button
+            key={entry.id}
+            type="button"
+            className={`runeword-view-tab${view === entry.id ? ' runeword-view-tab--active' : ''}`}
+            aria-pressed={view === entry.id}
+            onClick={() => setView(entry.id)}
+          >
+            {entry.label} ({counts[entry.id]})
+          </button>
+        ))}
+      </div>
+      <p className="runeword-sort-note">Sorted by required level.</p>
 
       <p className="runeword-count" aria-live="polite">
-        Showing {filtered.length} of {versionRunewords.length} runewords for {versionLabel(version)}.
+        Showing {sorted.length} of {viewWords.length} runewords for {versionLabel(version)} in{' '}
+        {activeView.label}.
       </p>
 
-      {filtered.length === 0 && (
+      {sorted.length === 0 && (
         <p className="runeword-empty" aria-live="polite">
           No runewords match these filters. Try All classes or a wider level range.
         </p>
       )}
 
-      {stages.map((stage) => (
-        <section key={stage.id} className="runeword-stage" aria-labelledby={`stage-${stage.id}`}>
-          <h2 id={`stage-${stage.id}`} className="runeword-stage__title">
-            {stage.label}
-          </h2>
-          <div className="runeword-grid">
-            {stage.runewords.map((word) => {
-              const classLine = [
-                ...classesForRuneword(word, version).map((classId) => CLASS_LABELS[classId]),
-                ...word.mercenaries.map((mercenaryId) => MERCENARY_SHORT_LABELS[mercenaryId]),
-              ].join(', ')
-              return (
-                <article key={word.id} className="runeword-card">
-                  <h3 className="runeword-card__name">
-                    <a
-                      className="runeword-card__name-link"
-                      href={`#/${version}/runewords/${word.id}`}
-                    >
-                      {word.name}
-                    </a>
-                  </h3>
-                  <RunewordRuneOrder word={word} version={version} />
-                  <p className="runeword-card__base">
-                    {word.sockets}-socket {word.base}
-                  </p>
-                  {version === 'pd2' && word.pd2Note && (
-                    <p className="runeword-card__pd2">{word.pd2Note}</p>
-                  )}
-                  <p className="runeword-card__use">
-                    <span className="runeword-card__use-label">Use:</span>
-                  </p>
-                  <p className="runeword-card__level">
-                    level {word.level}–{word.useful.untilLevel}: {word.useful.untilLabel}
-                  </p>
-                  <p className="runeword-card__classes" title={classLine || 'Mercenary only'}>
-                    {classLine || 'Mercenary only'}
-                  </p>
-                  <p className="runeword-card__useful">
-                    <RunewordLinkedText
-                      text={withTrailingPeriod(word.useful.until)}
-                      words={versionRunewords}
-                      version={version}
-                    />
-                  </p>
-                  {word.useful.replacedBy && (
-                    <p className="runeword-card__replaced">
+      <div className="runeword-grid runeword-grid--page">
+        {sorted.map((word) => {
+          const classes = classesForRuneword(word, version)
+          return (
+            <article key={word.id} className="runeword-card">
+              <h3 className="runeword-card__name">
+                <a
+                  className="runeword-card__name-link"
+                  href={`#/${version}/runewords/${word.id}`}
+                >
+                  {word.name}
+                </a>
+              </h3>
+              <RunewordRuneOrder word={word} version={version} />
+              <p className="runeword-card__base">
+                {word.sockets}-socket {word.base}
+              </p>
+              {version === 'pd2' && word.pd2Note && (
+                <p className="runeword-card__pd2">{word.pd2Note}</p>
+              )}
+              <p className="runeword-card__why">{word.why}</p>
+              <ul className="runeword-card__stats">
+                {word.stats.map((stat) => (
+                  <li key={stat}>{stat}</li>
+                ))}
+              </ul>
+              <div className="runeword-card__use-block">
+                <p className="runeword-card__use">
+                  <span className="runeword-card__use-label">Use:</span>
+                </p>
+                <p className="runeword-card__level">
+                  level {word.level}–{word.useful.untilLevel}: {word.useful.untilLabel}
+                </p>
+                <p className="runeword-card__replaced">
+                  {word.useful.replacedBy ? (
+                    <>
                       Replaced by:{' '}
                       <RunewordLinkedText
                         text={word.useful.replacedBy}
                         words={versionRunewords}
                         version={version}
                       />
-                    </p>
+                    </>
+                  ) : (
+                    'Stays useful into the endgame.'
                   )}
-                  <p className="runeword-card__why">{word.why}</p>
-                  <ul className="runeword-card__stats">
-                    {word.stats.map((stat) => (
-                      <li key={stat}>{stat}</li>
+                </p>
+                {classes.length > 0 || word.mercenaries.length > 0 ? (
+                  <ul className="runeword-card__classes">
+                    {classes.map((classId) => (
+                      <li key={classId} className="runeword-card__class-chip">
+                        {CLASS_SHORT_LABELS[classId]}
+                      </li>
+                    ))}
+                    {word.mercenaries.map((mercenaryId) => (
+                      <li
+                        key={mercenaryId}
+                        className="runeword-card__class-chip runeword-card__class-chip--merc"
+                      >
+                        {MERCENARY_SHORT_LABELS[mercenaryId]}
+                      </li>
                     ))}
                   </ul>
-                  <p className="runeword-card__more">More details</p>
-                </article>
-              )
-            })}
-          </div>
-        </section>
-      ))}
+                ) : (
+                  <p className="runeword-card__classes">Mercenary only</p>
+                )}
+              </div>
+              <p className="runeword-card__more">More details</p>
+            </article>
+          )
+        })}
+      </div>
 
       <SourceLinks sources={RUNEWORD_PAGE_SOURCES} />
     </article>

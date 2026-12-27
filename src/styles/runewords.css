@@ -1,0 +1,166 @@
+/* Runeword overview: views, cards, chips and stats. */
+
+.runeword-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.runeword-view-tab {
+  padding: 7px 14px;
+  font-family: var(--display);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  background: #0d0b09;
+  border: 1px solid #3d342a;
+  border-radius: 3px;
+}
+
+.runeword-view-tab:hover {
+  color: var(--ink);
+  border-color: var(--gold);
+}
+
+.runeword-view-tab--active {
+  color: #fff;
+  border-color: var(--gold);
+  background: #17120b;
+}
+
+.runeword-sort-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.runeword-grid--page {
+  margin-top: 20px;
+}
+
+.runeword-stage {
+  margin-top: 34px;
+}
+
+.runeword-stage__title {
+  margin: 0;
+  padding-bottom: 7px;
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fff;
+  border-bottom: 1px solid #2a241c;
+}
+
+.runeword-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.runeword-card {
+  position: relative;
+  padding: 18px 18px 16px;
+  cursor: pointer;
+  border: 1px solid #241f18;
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg, rgba(36, 31, 26, 0.45) 0%, rgba(7, 6, 6, 0.95) 55%),
+    #070606;
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.75);
+}
+
+.runeword-card__name {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #fff;
+}
+
+.runeword-card__runes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 2px;
+  margin: 10px 0 8px;
+}
+
+.runeword-card__arrow {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--gold);
+  white-space: pre;
+}
+
+.runeword-card__base {
+  margin: 0 0 4px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.runeword-card__pd2 {
+  margin: 8px 0 0;
+  padding: 7px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--gold);
+  background: #120f0c;
+  border-left: 2px solid var(--gold);
+  border-radius: 2px;
+}
+
+.runeword-card__level {
+  margin: 2px 0 0;
+  font-family: var(--sans);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+}
+
+.runeword-card__stats {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.runeword-card__stats li + li {
+  margin-top: 2px;
+}
+
+.runeword-card__why {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid #241f18;
+  font-size: 14.5px;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.runeword-card__more {
+  margin: 12px 0 0;
+  font-size: 13.5px;
+  color: var(--gold);
+  text-decoration: underline;
+  text-decoration-color: rgba(201, 164, 92, 0.4);
+  text-underline-offset: 3px;
+}
+
+.runeword-card:hover .runeword-card__more {
+  color: #e6c987;
+}
+
+
+@media (max-width: 760px) {
+  .runeword-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -32,6 +32,10 @@ export interface RuneFind {
   difficulty: 'Normal' | 'Nightmare' | 'Hell'
   source: string
   detail: string
+  /** Earliest difficulty and act where the rune starts dropping naturally. */
+  startsAt: string
+  /** Optional note for runes with an early exceptional source. */
+  startsNote?: string
 }
 
 export interface Rune {
@@ -52,6 +56,15 @@ export interface Rune {
 }
 
 export type RunewordStage = 'early' | 'mid' | 'endgame'
+
+export type RunewordBaseKind =
+  | 'sword'
+  | 'polearm'
+  | 'shield'
+  | 'staff'
+  | 'helm'
+  | 'armor'
+  | 'other'
 
 export interface RunewordVendor {
   npc: string
@@ -77,10 +90,16 @@ export interface Runeword {
   sockets: number
   /** Short base item types shown on overview cards. */
   base: string
-  /** Base examples and notes shown on the detail page. */
-  baseDetail: string
+  /** Concrete base examples shown as a list on the detail page. */
+  baseExamples: string[]
+  /** Optional note about the base examples. */
+  baseNote?: string
   /** Short where-to-find note for the base item on the detail page. */
   baseFind?: string
+  /** The runewords most builds actually make. */
+  shortlist: boolean
+  /** Base families used to pick concrete socketing examples. */
+  baseKinds?: RunewordBaseKind[]
   level: number
   classes: ClassId[]
   mercenaries: MercenaryId[]

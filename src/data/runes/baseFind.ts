@@ -1,3 +1,39 @@
+/** Optional per-runeword notes shown under the base examples. */
+export const BASE_NOTES: Record<string, string> = {
+  leaf: 'For a Sorceress, any staff with +3 to Fire Ball.',
+  lore: 'A Barbarian helm or Druid pelt with +skills is ideal.',
+  spirit: 'The shield version needs 156 Strength.',
+  insight: 'An ethereal elite polearm is ideal for the mercenary later.',
+  duress: 'Or a heavier armor if you have the Strength.',
+  oath: 'Ethereal is fine because Oath is Indestructible.',
+  obedience: 'Ethereal elite polearms are ideal.',
+  'heart-of-the-oak': 'One-handed with low requirements.',
+  'call-to-arms': 'Ethereal for style.',
+  fortitude:
+    'Archon Plate and Dusk Shroud are for the armor version; elite weapons and Phase Blade are for the weapon version.',
+  infinity: 'Ethereal elite polearms are the usual choice.',
+  'breath-of-the-dying': 'Ethereal bases are the usual choice.',
+  enigma:
+    'Mage Plate keeps Strength low; Dusk Shroud and Archon Plate give more defense.',
+  pattern: 'Look for +skills claws for your build.',
+  'pattern-pd2': 'Look for +skills claws for your build.',
+  plague: 'Any 3-socket base works; a fast one-handed base works best.',
+  'plague-pd2': 'Use a fast base for the Poison Nova proc.',
+  'flickering-flame': 'Look for one with fire skills or useful mods.',
+  mist: 'A fast elite bow is the usual choice.',
+  obsession: 'Pick a base with useful staff mods for your build.',
+  mosaic: 'One claw per hand is the usual setup.',
+  authority: 'Light armor keeps Strength requirements low.',
+  deception: 'Look for one with useful mods.',
+  finesse: 'Light armor keeps requirements low.',
+  neophyte: 'A staff gets the higher cast rate.',
+  purity: 'Polearm or spear is for your Act II mercenary; the other bases work too.',
+  rampage: 'Polearm or spear is for your Act II mercenary.',
+  loyalty: 'A spear gives crushing blow; bows and crossbows give pierce.',
+  dominion: 'A base with useful Necromancer mods is ideal.',
+  zenith: 'An elite base is the usual choice.',
+}
+
 /** Per-runeword where-to-find notes for the base item, keyed by runeword id. */
 export const BASE_FIND: Record<string, string> = {
   stealth:

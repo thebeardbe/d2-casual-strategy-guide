@@ -1,7 +1,8 @@
 import type { VersionId } from '../../lib/version'
 import type { ClassId, MercenaryId, Runeword, RunewordUseful, Source } from './types'
 import { RUNEWORD_LEVEL_SOURCE, RUNEWORD_SOURCE } from './sources'
-import { BASE_FIND } from './baseFind'
+import { BASE_FIND, BASE_NOTES } from './baseFind'
+import { runewordMeta } from './socketGuide'
 
 const SOURCES: Source[] = [RUNEWORD_SOURCE, RUNEWORD_LEVEL_SOURCE]
 const ALL_VERSIONS: VersionId[] = ['lod', 'd2r', 'd2r-rotw', 'pd2']
@@ -12,7 +13,7 @@ function entry(
   runes: string[],
   sockets: number,
   base: string,
-  baseDetail: string,
+  baseExamples: string[],
   level: number,
   stats: string[],
   why: string,
@@ -28,7 +29,9 @@ function entry(
     runes,
     sockets,
     base,
-    baseDetail,
+    baseExamples,
+    ...(BASE_NOTES[id] ? { baseNote: BASE_NOTES[id] } : {}),
+    ...runewordMeta(id, base),
     baseFind: BASE_FIND[id],
     level,
     classes,
@@ -49,7 +52,7 @@ export const midRunewords: Runeword[] = [
     ['Shael', 'Thul', 'Lem'],
     3,
     'body armor',
-    'Mage Plate for yourself, an ethereal Mage Plate for the mercenary.',
+    ['Mage Plate', 'Ethereal Mage Plate (mercenary)'],
     43,
     [
       '5% Chance to cast Level 15 Fade when struck',
@@ -77,7 +80,7 @@ export const midRunewords: Runeword[] = [
     ['Shael', 'Um', 'Thul'],
     3,
     'body armor',
-    'Mage Plate, or a heavier armor if you have the Strength.',
+    ['Mage Plate'],
     47,
     [
       '+40% Faster Hit Recovery',
@@ -107,7 +110,7 @@ export const midRunewords: Runeword[] = [
     ['Shael', 'Pul', 'Mal', 'Lum'],
     4,
     'swords, axes or maces',
-    'Balrog Blade or another elite 4-socket base; ethereal is fine because Oath is Indestructible.',
+    ['Balrog Blade', 'Another elite 4-socket base'],
     49,
     [
       '30% Chance to cast Level 20 Bone Spirit on striking',
@@ -139,7 +142,7 @@ export const midRunewords: Runeword[] = [
     ['Hel', 'Ko', 'Thul', 'Eth', 'Fal'],
     5,
     'polearms',
-    'Ethereal elite polearms such as Giant Thresher, Thresher, Matriarchal Spear or Mancatcher.',
+    ['Giant Thresher', 'Thresher', 'Matriarchal Spear', 'Mancatcher'],
     41,
     [
       '30% Chance to cast Level 21 Enchant when you Kill an Enemy',

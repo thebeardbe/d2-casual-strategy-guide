@@ -2,9 +2,18 @@
 
 ## Runes and runewords pass (2026-12-27)
 
-- The Runes page covers all 33 runes with classic upgrade recipes. The Runewords
-  page carries 59 curated entries across LoD, D2R (including Reign of the
-  Warlock) and PD2, grouped Early, Mid and Endgame by each entry's `stage` field.
+- The Runes page covers all 33 runes with classic upgrade recipes, with each
+  rune's upgrade under its name, a Farm from column using `startsAt` from game
+  data plus the existing source/detail, a Used in list, and the upgrade and
+  drop notes moved to footnotes at the bottom. The Runewords page carries 59
+  curated entries across LoD, D2R (including Reign of the Warlock) and PD2 in
+  two sorted views: Most used (the 48-entry `shortlist`) and All runewords. The
+  detail page puts Why use it first, collapses Useful for and Base, and moves
+  the PD2 note into Stats under PD2 extra; Base carries `baseExamples`,
+  optional `baseNote`, vendor tips and Socketing it with per-base-kind Larzuk
+  examples from `socketGuide.ts`. The old Early/Mid/Endgame grouping is no
+  longer shown on the overview; `stage` stays in the data for the detail meta
+  line.
 - **Version coverage**: each runeword carries a `versions` list. The classic 24
   work in all four version ids (`lod`, `d2r`, `d2r-rotw`, `pd2`), the 15 D2R
   additions list the D2R ids (the six shared in PD2 also list `pd2`), the two
@@ -18,8 +27,7 @@
   checked against the PD2 wiki Before/After tables.
 - **Remaining runewords**: the site now covers the runewords most builds use
   across the three games, not every runeword. Other non-curated runewords can be
-  added later once each has a source and a clear place in the Early, Mid or
-  Endgame groups.
+  added later once each has a source and a clear place in the sorted list.
 - **Quiver runewords**: PD2's quiver runewords (Ancient's Scripture, Ancient's
   Foresight and Echo) are deferred because the guide has no quiver base or
   quiver crafting guidance yet.
@@ -28,6 +36,12 @@
 - **PD2 drop tables**: the rune find-from notes and the Countess/Hellforge
   ranges still describe classic LoD and D2R. PD2 has different drop tables, so
   those notes need a PD2-specific pass before they claim to cover PD2.
+- **Mercenaries page**: the overview no longer carries the Act II Desert
+  Mercenary explanation note. A separate mercenaries page is deferred: which
+  mercenary to pick (Act I Rogue Scout, Act II Desert Mercenary, Act III Iron
+  Wolf, Act V Barbarian) and when, with the full mechanic and gear guidance
+  from the Maxroll source. The card tags keep Merc I, Merc II, Merc III and Merc
+  V as short reminders until that page exists.
 - **Builds pages**: runeword detail pages carry a placeholder for "Builds that
   use this runeword". The Characters destination and build pages from the vision
   are still deferred.

@@ -6,9 +6,15 @@ import {
   withTrailingPeriod,
 } from '../data/runes/runewords'
 import { PD2_WIKI_SOURCE } from '../data/runes/sources'
+import {
+  SOCKET_CUBE_RECIPES,
+  SOCKET_GUIDE_SOURCES,
+  SOCKET_RULES,
+  socketExamplesFor,
+} from '../data/runes/socketGuide'
 import type { RunewordStage } from '../data/runes/types'
 import { VERSION_LABELS, type VersionId } from '../lib/version'
-import { BaseGuide, RunewordLinkedText, RunewordRuneOrder } from './RunewordShared'
+import { RunewordLinkedText, RunewordRuneOrder } from './RunewordShared'
 import { SourceLinks } from './SourceLinks'
 
 const STAGE_LABELS: Record<RunewordStage, string> = {
@@ -17,19 +23,49 @@ const STAGE_LABELS: Record<RunewordStage, string> = {
   endgame: 'Endgame',
 }
 
-function worksInLabel(versions: VersionId[]): string {
-  const parts: string[] = []
-  for (const version of versions) {
-    for (const label of VERSION_LABELS[version].split(' · ')) {
-      if (!parts.includes(label)) parts.push(label)
-    }
-  }
-  return parts.join(' · ')
-}
-
 interface RunewordDetailProps {
   version: VersionId
   runewordId: string
+}
+
+function SocketingGuide({ word }: { word: NonNullable<ReturnType<typeof findRunewordById>> }) {
+  const examples = socketExamplesFor(word).filter((example) => example !== SOCKET_RULES.larzuk)
+  return (
+    <>
+      <h3 className="runeword-detail__subheading">Socketing it</h3>
+      <p className="runeword-detail__text">{SOCKET_RULES.larzuk}</p>
+      {examples.length > 0 && (
+        <ul className="runeword-detail__list">
+          {examples.map((example) => (
+            <li key={example}>{example}</li>
+          ))}
+        </ul>
+      )}
+      <p className="runeword-detail__text">
+        <strong>Horadric Cube socket recipes:</strong>
+      </p>
+      <ul className="runeword-detail__list">
+        {SOCKET_CUBE_RECIPES.map((recipe) => (
+          <li key={recipe}>{recipe}</li>
+        ))}
+      </ul>
+      <p className="runeword-detail__text">{SOCKET_RULES.cubeNote}</p>
+      <p className="runeword-detail__text">{SOCKET_RULES.onlyWhiteOrGrey}</p>
+      <p className="runeword-detail__text">{SOCKET_RULES.removeRunes}</p>
+      <p className="runeword-detail__source">
+        Sources:{' '}
+        {SOCKET_GUIDE_SOURCES.map((source, index) => (
+          <span key={source.url}>
+            {index > 0 && (index === SOCKET_GUIDE_SOURCES.length - 1 ? ' and ' : ', ')}
+            <a href={source.url} target="_blank" rel="noreferrer">
+              {source.label}
+            </a>
+          </span>
+        ))}
+        .
+      </p>
+    </>
+  )
 }
 
 export function RunewordDetail({ version, runewordId }: RunewordDetailProps) {
@@ -63,118 +99,71 @@ export function RunewordDetail({ version, runewordId }: RunewordDetailProps) {
 
       {!word.versions.includes(version) && (
         <p className="runeword-detail__notice" role="note">
-          This runeword is not available in {VERSION_LABELS[version]}. Works in:{' '}
+          This runeword is not available in {VERSION_LABELS[version]}. Available in:{' '}
           {word.versions.map((versionId) => VERSION_LABELS[versionId]).join(', ')}.
         </p>
       )}
 
       <header className="page__header">
-        <p className="runeword-detail__stage">{STAGE_LABELS[word.stage]}</p>
         <h1 className="page__title">{word.name}</h1>
-        <RunewordRuneOrder word={word} version={version} />
-        <p className="runeword-card__level">Required level {word.level}</p>
-        <p className="runeword-detail__works-in">Works in: {worksInLabel(word.versions)}</p>
+        <p className="runeword-detail__meta">
+          <span className="runeword-detail__stage">{STAGE_LABELS[word.stage]}</span>
+          <span className="runeword-card__level">Required level {word.level}</span>
+        </p>
       </header>
 
-      {version === 'pd2' && word.pd2Note && (
-        <section className="pd2-note" aria-labelledby="pd2-note-heading">
-          <h2 id="pd2-note-heading" className="pd2-note__title">
-            Project Diablo II
-          </h2>
-          <p className="pd2-note__text">{word.pd2Note}</p>
-          <p className="pd2-note__source">
-            Source:{' '}
-            <a href={PD2_WIKI_SOURCE.url} target="_blank" rel="noreferrer">
-              {PD2_WIKI_SOURCE.label}
-            </a>
-            .
-          </p>
-        </section>
-      )}
+      <div className="runeword-detail__runes">
+        <RunewordRuneOrder word={word} version={version} />
+      </div>
 
       <section className="runeword-detail__section">
-        <h2 className="runeword-detail__heading">Base</h2>
-        <p className="runeword-detail__text">
-          {word.sockets}-socket {word.base}
-        </p>
-        <p className="runeword-detail__text">{word.baseDetail}</p>
-        {word.baseFind && (
-          <p className="runeword-detail__find">
-            <span className="runeword-detail__find-label">Where to find it:</span>{' '}
-            {word.baseFind}
-          </p>
-        )}
+        <h2 className="runeword-detail__heading">Why use it</h2>
+        <p className="runeword-detail__lede">{word.why}</p>
       </section>
 
-      <BaseGuide />
-
-      <section className="runeword-detail__section">
-        <h2 className="runeword-detail__heading">Useful for</h2>
-        {classes.length > 0 ? (
-          <ul className="runeword-detail__list">
-            {classes.map((classId) => (
-              <li key={classId}>{CLASS_LABELS[classId]}</li>
-            ))}
-          </ul>
-        ) : (
-          <p className="runeword-detail__text">Mercenary item</p>
-        )}
-        {word.mercenaries.length > 0 && (
-          <>
-            <h3 className="runeword-detail__subheading">On a mercenary</h3>
-            <ul className="runeword-detail__list">
-              {word.mercenaries.map((mercenaryId) => (
-                <li key={mercenaryId}>{MERCENARY_LABELS[mercenaryId]}</li>
-              ))}
-            </ul>
-          </>
-        )}
-      </section>
-
-      <section className="runeword-detail__section">
-        <h2 className="runeword-detail__heading">How long it stays useful</h2>
-        <p className="runeword-detail__text">
-          Use: from level {word.level} to about level {word.useful.untilLevel}.
-        </p>
-        <p className="runeword-detail__text">
-          <RunewordLinkedText text={untilText} words={versionRunewords} version={version} />
-        </p>
-        <p className="runeword-detail__text">
+      <details className="runeword-detail__details">
+        <summary className="runeword-detail__summary">
+          Useful for: level {word.level}–{word.useful.untilLevel}, {word.useful.untilLabel}
+        </summary>
+        <div className="runeword-detail__details-body">
+          <p className="runeword-detail__text">
+            Use from level {word.level} to about level {word.useful.untilLevel}.{' '}
+            <RunewordLinkedText text={untilText} words={versionRunewords} version={version} />
+          </p>
           {word.useful.replacedBy ? (
-            <>
+            <p className="runeword-detail__text">
               Replaced by:{' '}
               <RunewordLinkedText
                 text={word.useful.replacedBy}
                 words={versionRunewords}
                 version={version}
               />
-            </>
+            </p>
           ) : (
-            'It stays useful into the endgame.'
+            <p className="runeword-detail__text">Stays useful into the endgame.</p>
           )}
-        </p>
-      </section>
-
-      {word.vendor && (
-        <section className="note-box runeword-vendor">
-          <dl className="runeword-vendor__list">
-            <div className="runeword-vendor__row">
-              <dt>Where to buy</dt>
-              <dd>
-                {word.vendor.npc}, {word.vendor.where}
-              </dd>
-            </div>
-            <div className="runeword-vendor__row">
-              <dt>What to buy</dt>
-              <dd>{word.vendor.what}</dd>
-            </div>
-            <div className="runeword-vendor__row">
-              <dt>Difficulty</dt>
-              <dd>{word.vendor.difficulty}</dd>
-            </div>
-          </dl>
-        </section>
-      )}
+          <h3 className="runeword-detail__subheading">Useful for</h3>
+          {classes.length > 0 ? (
+            <ul className="runeword-detail__list">
+              {classes.map((classId) => (
+                <li key={classId}>{CLASS_LABELS[classId]}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="runeword-detail__text">Mercenary item</p>
+          )}
+          {word.mercenaries.length > 0 && (
+            <>
+              <h3 className="runeword-detail__subheading">On a mercenary</h3>
+              <ul className="runeword-detail__list">
+                {word.mercenaries.map((mercenaryId) => (
+                  <li key={mercenaryId}>{MERCENARY_LABELS[mercenaryId]}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      </details>
 
       <section className="runeword-detail__section">
         <h2 className="runeword-detail__heading">Stats</h2>
@@ -183,12 +172,63 @@ export function RunewordDetail({ version, runewordId }: RunewordDetailProps) {
             <li key={stat}>{stat}</li>
           ))}
         </ul>
+        {version === 'pd2' && word.pd2Note && (
+          <div className="runeword-detail__pd2">
+            <h3 className="runeword-detail__subheading">PD2 extra</h3>
+            <p className="runeword-detail__text">{word.pd2Note}</p>
+            <p className="runeword-detail__source">
+              Source:{' '}
+              <a href={PD2_WIKI_SOURCE.url} target="_blank" rel="noreferrer">
+                {PD2_WIKI_SOURCE.label}
+              </a>
+              .
+            </p>
+          </div>
+        )}
       </section>
 
-      <section className="runeword-detail__section">
-        <h2 className="runeword-detail__heading">Why use it</h2>
-        <p className="runeword-card__why">{word.why}</p>
-      </section>
+      <details className="runeword-detail__details">
+        <summary className="runeword-detail__summary">
+          Base: {word.sockets}-socket {word.base}
+        </summary>
+        <div className="runeword-detail__details-body">
+          <p className="runeword-detail__base-short">
+            {word.sockets}-socket {word.base}
+          </p>
+          <ul className="runeword-detail__list">
+            {word.baseExamples.map((example) => (
+              <li key={example}>{example}</li>
+            ))}
+          </ul>
+          {word.baseNote && <p className="runeword-detail__text">{word.baseNote}</p>}
+          {word.baseFind && (
+            <p className="runeword-detail__find">
+              <span className="runeword-detail__find-label">Where to get it:</span> {word.baseFind}
+            </p>
+          )}
+          {word.vendor && (
+            <section className="note-box runeword-vendor">
+              <dl className="runeword-vendor__list">
+                <div className="runeword-vendor__row">
+                  <dt>Where to buy</dt>
+                  <dd>
+                    {word.vendor.npc}, {word.vendor.where}
+                  </dd>
+                </div>
+                <div className="runeword-vendor__row">
+                  <dt>What to buy</dt>
+                  <dd>{word.vendor.what}</dd>
+                </div>
+                <div className="runeword-vendor__row">
+                  <dt>Difficulty</dt>
+                  <dd>{word.vendor.difficulty}</dd>
+                </div>
+              </dl>
+            </section>
+          )}
+          <SocketingGuide word={word} />
+        </div>
+      </details>
 
       <p className="runeword-detail__placeholder">
         Builds that use this runeword: links coming in a later update.

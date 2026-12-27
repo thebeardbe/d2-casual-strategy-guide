@@ -112,7 +112,7 @@ describe('App rune focus route', () => {
 
 function rowForRune(name: string) {
   const row = bodyRows().find(
-    (candidate) => candidate.querySelectorAll('td')[1]?.textContent === name,
+    (candidate) => candidate.querySelector('.rune-badge')?.textContent === name,
   )
   if (!row) throw new Error(`No table row for rune ${name}`)
   return row
