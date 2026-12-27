@@ -8,9 +8,10 @@ import type {
   Source,
 } from './types'
 import { D2R_ADDED_SOURCE, PD2_WIKI_SOURCE, RUNEWORD_SOURCE } from './sources'
-import { BASE_FIND, BASE_NOTES } from './baseFind'
+import { BASE_NOTES } from './baseFind'
 import { runewordMeta } from './socketGuide'
 import { PD2_STATS } from './pd2Stats'
+import { STATS_BY_ITEM } from './statsByItem'
 
 const SOURCES: Source[] = [RUNEWORD_SOURCE, D2R_ADDED_SOURCE]
 const SOURCES_WITH_PD2: Source[] = [RUNEWORD_SOURCE, D2R_ADDED_SOURCE, PD2_WIKI_SOURCE]
@@ -42,12 +43,12 @@ function entry(
     baseExamples,
     ...(BASE_NOTES[id] ? { baseNote: BASE_NOTES[id] } : {}),
     ...runewordMeta(id, base),
-    baseFind: BASE_FIND[id],
     level,
     classes,
     mercenaries,
     useful,
     versions,
+    ...(STATS_BY_ITEM[id] ? { statsByItem: STATS_BY_ITEM[id] } : {}),
     ...(PD2_STATS[id] ? { pd2Stats: PD2_STATS[id] } : {}),
     stats,
     why,
@@ -184,16 +185,7 @@ export const d2rRunewords: Runeword[] = [
   entry(
     'hustle', 'Hustle', 'mid', ['Shael', 'Ko', 'Eld'], 3,
     'weapons or body armor', ['Any 3-socket weapon (weapon form)', 'Any 3-socket body armor (armor form)'], 39,
-    [
-      'Weapon: Level 1 Fanaticism Aura when equipped',
-      'Weapon: 5% Chance to cast Level 1 Burst of Speed on striking',
-      'Weapon: +30% Increased Attack Speed', 'Weapon: +180–200% Enhanced Damage',
-      'Weapon: +75% Damage to Undead', 'Weapon: +50 Attack Rating against Undead',
-      'Weapon: +10 Dexterity',
-      'Armor: +65% Faster Run/Walk', 'Armor: +40% Increased Attack Speed',
-      'Armor: +20% Faster Hit Recovery', 'Armor: +6 to Evade', 'Armor: +10 Dexterity',
-      'Armor: All Resistances +10', 'Armor: 50% Slower Stamina Drain',
-    ],
+    [],
     'Cheap attack or run speed that bridges the gap until the real armor.',
     ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress'], ['act2', 'act5'],
     { untilLevel: 60, untilLabel: 'Hell', until: 'Hell, or once you can make Treachery or Duress', replacedBy: 'Treachery or Duress' },

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CLASS_LABELS } from './classes'
 import {
   findRunewordById,
+  runewordStatsFor,
   runewords,
   runewordsForVersion,
   runewordsUsingRune,
@@ -224,7 +225,7 @@ describe('runeword data versions, usage and metadata', () => {
     }
   })
 
-  it('records pd2Stats on every rebalanced classic and PD2-shared D2R entry, with no old pd2Note', () => {
+  it('records pd2 stats on every rebalanced classic and PD2-shared D2R entry, with no old pd2Note', () => {
     const expectedClassicStats = [
       'stealth',
       'nadir',
@@ -253,14 +254,42 @@ describe('runeword data versions, usage and metadata', () => {
 
     for (const id of expectedIds) {
       const word = findRunewordById(id)!
-      expect(Array.isArray(word.pd2Stats), `${id} pd2Stats array`).toBe(true)
-      expect(word.pd2Stats!.length, `${id} pd2Stats length`).toBeGreaterThan(0)
-      for (const stat of word.pd2Stats!) {
-        expect(stat.trim(), `${id} pd2Stats line`).not.toBe('')
+      const hasFlat = Array.isArray(word.pd2Stats)
+      const hasByItem = Array.isArray(word.pd2StatsByItem)
+      expect(hasFlat || hasByItem, `${id} pd2 stats`).toBe(true)
+      if (hasFlat) {
+        expect(word.pd2Stats!.length, `${id} pd2Stats length`).toBeGreaterThan(0)
+        for (const stat of word.pd2Stats!) {
+          expect(stat.trim(), `${id} pd2Stats line`).not.toBe('')
+        }
       }
-      expect(word.pd2Stats, `${id} PD2 stats differ from classic stats`).not.toEqual(word.stats)
+      if (hasByItem) {
+        expect(word.pd2StatsByItem!.length, `${id} pd2StatsByItem length`).toBeGreaterThan(1)
+        for (const entry of word.pd2StatsByItem!) {
+          expect(entry.item.trim(), `${id} pd2 item`).not.toBe('')
+          expect(entry.stats.length, `${id} ${entry.item} pd2 stats`).toBeGreaterThan(0)
+          for (const stat of entry.stats) {
+            expect(stat.trim(), `${id} pd2StatsByItem line`).not.toBe('')
+          }
+        }
+      }
+      expect(runewordStatsFor(word, 'pd2'), `${id} PD2 stats differ from classic stats`).not.toEqual(
+        runewordStatsFor(word, 'lod'),
+      )
       expect(word.versions, `${id} with pd2Stats includes pd2`).toContain('pd2')
     }
+
+    for (const id of ['spirit', 'fortitude']) {
+      const word = findRunewordById(id)!
+      expect(Array.isArray(word.pd2StatsByItem), `${id} pd2StatsByItem array`).toBe(true)
+      expect(word.pd2Stats, `${id} has no flat pd2Stats`).toBeUndefined()
+    }
+    const hustle = findRunewordById('hustle')!
+    expect(Array.isArray(hustle.pd2Stats), 'hustle pd2Stats array').toBe(true)
+    expect(hustle.pd2StatsByItem, 'hustle pd2StatsByItem').toBeUndefined()
+    expect(hustle.pd2Stats!.join('\n'), 'hustle PD2 flat armor list').not.toMatch(
+      /Fanaticism|Enhanced Damage/,
+    )
 
     expect(findRunewordById('steel')?.pd2Stats).toBeUndefined()
     expect(findRunewordById('ancients-pledge')?.pd2Stats).toBeUndefined()
@@ -268,7 +297,17 @@ describe('runeword data versions, usage and metadata', () => {
     for (const id of ['pattern-pd2', 'plague-pd2', ...PD2_CUSTOM]) {
       const word = findRunewordById(id)!
       expect(word.pd2Stats, `${id} relies on its main stats`).toBeUndefined()
-      expect(word.stats.length, `${id} main stats`).toBeGreaterThan(0)
+      expect(word.pd2StatsByItem, `${id} has no PD2 by-item table`).toBeUndefined()
+      const statsCount =
+        word.stats.length +
+        (word.statsByItem?.reduce((total, entry) => total + entry.stats.length, 0) ?? 0)
+      expect(statsCount, `${id} main stats`).toBeGreaterThan(0)
+    }
+    for (const id of ['neophyte', 'loyalty']) {
+      const word = findRunewordById(id)!
+      expect(word.stats, `${id} flat stats`).toEqual([])
+      expect(word.statsByItem, `${id} uses statsByItem`).toBeDefined()
+      expect(word.statsByItem!.length, `${id} by-item tables`).toBeGreaterThan(1)
     }
 
     for (const word of runewords) {

@@ -1,7 +1,8 @@
 import type { ClassId, MercenaryId, Runeword, RunewordStage, RunewordUseful, Source } from './types'
 import { PD2_WIKI_SOURCE } from './sources'
-import { BASE_FIND, BASE_NOTES } from './baseFind'
+import { BASE_NOTES } from './baseFind'
 import { runewordMeta } from './socketGuide'
+import { STATS_BY_ITEM } from './statsByItem'
 
 const SOURCES: Source[] = [PD2_WIKI_SOURCE]
 const PD2_VERSIONS = ['pd2'] as const
@@ -31,7 +32,7 @@ function entry(
     baseExamples,
     ...(BASE_NOTES[id] ? { baseNote: BASE_NOTES[id] } : {}),
     ...runewordMeta(id, base),
-    baseFind: BASE_FIND[id],
+    ...(STATS_BY_ITEM[id] ? { statsByItem: STATS_BY_ITEM[id] } : {}),
     level,
     classes,
     mercenaries,
@@ -126,10 +127,7 @@ export const pd2Runewords: Runeword[] = [
     'neophyte', 'Neophyte', 'early', ['Thul', 'Tir'], 2,
     'orbs, claws, scepters, clubs or staves',
     ['Any 2-socket orb', 'Claw', 'Scepter', 'Club', 'Staff'], 23,
-    [
-      '+30% Faster Cast Rate (+40% on staves)', 'Physical Damage Reduced by 2–4',
-      'Half Freeze Duration', '+2 Mana after each Kill',
-    ],
+    [],
     'A cheap cast rate weapon for the early game.',
     ['assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress'], [],
     { untilLevel: 35, untilLabel: 'Act III Normal', until: 'Act III Normal, or once you have Lore or Spirit', replacedBy: 'Lore or Spirit' },
@@ -162,11 +160,7 @@ export const pd2Runewords: Runeword[] = [
     'loyalty', 'Loyalty', 'mid', ['Pul', 'Tir', 'Dol'], 3,
     'spears, bows or crossbows',
     ['Any 3-socket spear', 'Bow', 'Crossbow'], 45,
-    [
-      '+2 to Passive and Magic Skills (Amazon only)', '+60% Faster Cast Rate',
-      '+200–245% Enhanced Damage',
-      '20% Chance of Crushing Blow (spears) or 20% Chance of Pierce (bows and crossbows)',
-    ],
+    [],
     'A mid-game Amazon weapon with skills and crushing blow or pierce.',
     ['amazon'], ['act1'],
     { untilLevel: 80, untilLabel: 'Hell', until: 'Hell, or once you have Faith or a good rare bow' },

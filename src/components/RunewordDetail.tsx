@@ -3,12 +3,15 @@ import {
   RUNEWORD_PAGE_SOURCES,
   findRunewordById,
   runewordsForVersion,
+  runewordStatsFor,
   withTrailingPeriod,
 } from '../data/runes/runewords'
 import {
-  SOCKET_CUBE_RECIPES,
   SOCKET_GUIDE_SOURCES,
   SOCKET_RULES,
+  areaLinkLabel,
+  areaLinksFor,
+  cubeRecipesFor,
   socketExamplesFor,
 } from '../data/runes/socketGuide'
 import type { RunewordStage } from '../data/runes/types'
@@ -27,52 +30,53 @@ interface RunewordDetailProps {
   runewordId: string
 }
 
-function SocketingGuide({
+function BaseSocketGuide({
   word,
   version,
 }: {
   word: NonNullable<ReturnType<typeof findRunewordById>>
   version: VersionId
 }) {
-  const examples = socketExamplesFor(word).filter(
-    (example) => example.text !== SOCKET_RULES.larzuk,
-  )
+  const examples = socketExamplesFor(word)
+  const recipes = cubeRecipesFor(word)
   return (
     <>
-      <h3 className="runeword-detail__subheading">Socketing it</h3>
-      <p className="runeword-detail__text">{SOCKET_RULES.larzuk}</p>
-      <p className="runeword-detail__text">{SOCKET_RULES.itemLevel}</p>
-      {examples.length > 0 && (
-        <ul className="runeword-detail__list">
-          {examples.map((example) => (
+      <h3 className="runeword-detail__subheading">What to get and where</h3>
+      <ul className="runeword-detail__list">
+        {examples.map((example) => {
+          const links = areaLinksFor(example)
+          return (
             <li key={example.text}>
               {example.text}
-              {example.areas && (
-                <>
-                  {' '}
+              {links.map((area, index) => (
+                <span key={`${area.difficulty}-${area.min}-${area.max}`}>
+                  {index === 0 ? ' ' : ' and '}
                   <a
-                    href={`#/${version}/areas/${example.areas.difficulty}/${example.areas.min}-${example.areas.max}`}
+                    href={`#/${version}/areas/${area.difficulty}/${area.min}-${area.max}`}
                   >
-                    Show {example.areas.difficulty.charAt(0).toUpperCase()}
-                    {example.areas.difficulty.slice(1)} areas level {example.areas.min}–
-                    {example.areas.max}
+                    {areaLinkLabel(area)}
                   </a>
-                </>
-              )}
+                </span>
+              ))}
             </li>
-          ))}
-        </ul>
-      )}
-      <p className="runeword-detail__text">
-        <strong>Horadric Cube socket recipes:</strong>
-      </p>
-      <ul className="runeword-detail__list">
-        {SOCKET_CUBE_RECIPES.map((recipe) => (
-          <li key={recipe}>{recipe}</li>
-        ))}
+          )
+        })}
       </ul>
-      <p className="runeword-detail__text">{SOCKET_RULES.cubeNote}</p>
-      <p className="runeword-detail__text">{SOCKET_RULES.onlyWhiteOrGrey}</p>
+      <h3 className="runeword-detail__subheading">Sockets: the rules</h3>
+      <ul className="runeword-detail__list">
+        <li>{SOCKET_RULES.itemLevel}</li>
+        <li>{SOCKET_RULES.larzuk}</li>
+        <li>
+          {SOCKET_RULES.cubeIntro}
+          <ul className="runeword-detail__list runeword-detail__list--nested">
+            {recipes.map((recipe) => (
+              <li key={recipe}>{recipe}</li>
+            ))}
+          </ul>
+          <span>{SOCKET_RULES.cubeNote}</span>
+        </li>
+        <li>{SOCKET_RULES.onlyWhiteOrGrey}</li>
+      </ul>
       <p className="runeword-detail__source">
         Sources:{' '}
         {SOCKET_GUIDE_SOURCES.map((source, index) => (
@@ -105,7 +109,7 @@ export function RunewordDetail({ version, runewordId }: RunewordDetailProps) {
   }
 
   const classes = classesForRuneword(word, version)
-  const stats = version === 'pd2' ? (word.pd2Stats ?? word.stats) : word.stats
+  const statsView = runewordStatsFor(word, version)
   const untilText = withTrailingPeriod(word.useful.until)
   const versionRunewords = runewordsForVersion(version)
   const sources = [...word.sources]
@@ -189,11 +193,38 @@ export function RunewordDetail({ version, runewordId }: RunewordDetailProps) {
 
       <section className="runeword-detail__section">
         <h2 className="runeword-detail__heading">Stats</h2>
-        <ul className="runeword-card__stats">
-          {stats.map((stat) => (
-            <li key={stat}>{stat}</li>
-          ))}
-        </ul>
+        {statsView.byItem ? (
+          <table className="runeword-stats-table">
+            <thead>
+              <tr>
+                {statsView.byItem.map((entry) => (
+                  <th scope="col" key={entry.item}>
+                    {entry.item}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                {statsView.byItem.map((entry) => (
+                  <td key={entry.item}>
+                    <ul className="runeword-card__stats">
+                      {entry.stats.map((stat) => (
+                        <li key={stat}>{stat}</li>
+                      ))}
+                    </ul>
+                  </td>
+                ))}
+              </tr>
+            </tbody>
+          </table>
+        ) : (
+          <ul className="runeword-card__stats">
+            {statsView.stats.map((stat) => (
+              <li key={stat}>{stat}</li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <details className="runeword-detail__details">
@@ -210,11 +241,6 @@ export function RunewordDetail({ version, runewordId }: RunewordDetailProps) {
             ))}
           </ul>
           {word.baseNote && <p className="runeword-detail__text">{word.baseNote}</p>}
-          {word.baseFind && (
-            <p className="runeword-detail__find">
-              <span className="runeword-detail__find-label">Where to get it:</span> {word.baseFind}
-            </p>
-          )}
           {word.vendor && (
             <section className="note-box runeword-vendor">
               <dl className="runeword-vendor__list">
@@ -235,7 +261,7 @@ export function RunewordDetail({ version, runewordId }: RunewordDetailProps) {
               </dl>
             </section>
           )}
-          <SocketingGuide word={word} version={version} />
+          <BaseSocketGuide word={word} version={version} />
         </div>
       </details>
 

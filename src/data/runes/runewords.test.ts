@@ -20,6 +20,7 @@ import {
 } from './runewords'
 import { VERSION_IDS } from '../../lib/version'
 import { D2R_ADDED_SOURCE } from './sources'
+import * as baseFindModule from './baseFind'
 
 const EXPECTED_NAMES = {
   early: [
@@ -185,7 +186,7 @@ describe('runeword data', () => {
     }
   })
 
-  it('gives every runeword base examples, an optional note, a version shortlist list, base find, why and stats', () => {
+  it('gives every runeword base examples, an optional note, a version shortlist list, why and stats', () => {
     for (const word of runewords) {
       expect(word.base.trim(), `${word.name} base`).not.toBe('')
       expect(Array.isArray(word.baseExamples), `${word.name} baseExamples array`).toBe(true)
@@ -200,14 +201,31 @@ describe('runeword data', () => {
       for (const version of word.shortlist) {
         expect(VERSION_IDS, `${word.name} shortlist version ${version}`).toContain(version)
       }
-      expect(typeof word.baseFind, `${word.name} baseFind type`).toBe('string')
-      expect(word.baseFind!.trim(), `${word.name} baseFind`).not.toBe('')
       expect(word.why.trim(), `${word.name} why`).not.toBe('')
       expect(word.sockets, `${word.name} sockets`).toBeGreaterThanOrEqual(2)
       expect(Number.isInteger(word.level), `${word.name} level is an integer`).toBe(true)
       expect(word.level, `${word.name} level`).toBeGreaterThan(0)
-      expect(word.stats.length, `${word.name} stats`).toBeGreaterThan(0)
+      const statsCount =
+        word.stats.length + (word.statsByItem?.reduce((total, entry) => total + entry.stats.length, 0) ?? 0)
+      expect(statsCount, `${word.name} stats`).toBeGreaterThan(0)
     }
+  })
+
+  it('attaches BASE_NOTES to runewords and exposes no BASE_FIND map', () => {
+    expect('BASE_FIND' in baseFindModule).toBe(false)
+    expect(Object.keys(baseFindModule)).toEqual(['BASE_NOTES'])
+    const notes = baseFindModule.BASE_NOTES
+    for (const [id, note] of Object.entries(notes)) {
+      const word = findRunewordById(id)
+      expect(word, `${id} runeword exists`).toBeDefined()
+      expect(word!.baseNote, `${id} baseNote`).toBe(note)
+      expect(note.trim(), `${id} BASE_NOTES value`).not.toBe('')
+    }
+    expect(
+      runewords.filter((word) => word.baseNote !== undefined),
+      'every baseNote comes from BASE_NOTES',
+    ).toHaveLength(Object.keys(notes).length)
+    expect(findRunewordById('spirit')!.baseNote).toBe('The shield version needs 156 Strength.')
   })
 
   it('shortlists exactly the specified runewords for each version', () => {

@@ -124,6 +124,13 @@
   margin-top: 2px;
 }
 
+.runeword-card__stats-note {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
 .runeword-card__why {
   margin: 12px 0 0;
   padding-top: 10px;

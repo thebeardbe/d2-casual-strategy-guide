@@ -44,26 +44,33 @@ Start by picking a version. The destination menu then leads to three sections:
   `Showing 8 of 27 runewords for D2R in Most used`). Cards show the title, linked
   rune badges, short base, why line, stats, then a Use block with the level range
   and phase, the upgrade path (`Replaced by:` or `Stays useful into the
-  endgame.`) and compact class chips. On PD2, cards and the detail page show
-  `pd2Stats ?? stats`, so PD2 values replace the classic list rather than
-  appearing as a note. Classes are never truncated: each class is a short chip
-  (Ama, Sin, Barb, Dru, Necro, Pala, Sorc, Lock), with mercenary tags too
-  (Merc I, Merc II, Merc III, Merc V); the detail page keeps full class and
-  mercenary names. Each whole card is clickable through a stretched title link
-  with a More details hint, while inner rune badges and linked runeword names
-  stay clickable above it. The detail page has the back link, runeword name and
-  small stage/meta line, then the linked rune row. Why use it is the first
-  content block as a lede. Useful for is a collapsible details section whose
-  summary carries the level range and phase; inside are the use-from line with
-  linked until text, the replacement or endgame line, the full class list (or
-  Mercenary item), and the mercenary labels. Stats is a plain list (the PD2
-  lines on PD2). Base is a collapsible details section with the short base,
-  `baseExamples` as a list, an optional `baseNote`, `baseFind` as Where to get
-  it, vendor tips where they apply, and Socketing it. Socketing it carries the
-  Larzuk rules, the item-level explanation, per-base-kind and socket-count
-  examples from `socketGuide.ts` with optional Show Normal areas level 26–40
-  links to Areas by level, the Horadric Cube recipes, the white/grey rule and
-  its sources. The Hel + Town Portal rune-removal advice is deferred to a
+  endgame.`) and compact class chips. Multi-item words whose mods differ by base
+  use per-item stat tables; cards show a short `Stats differ by base: see the
+  Sword and Shield table.` line instead of a merged list. On PD2, cards and the
+  detail page resolve `pd2StatsByItem ?? pd2Stats ?? (statsByItem ?? stats)`, so
+  PD2 values replace the classic list rather than appearing as a note. Classes
+  are never truncated: each class is a short chip (Ama, Sin, Barb, Dru, Necro,
+  Pala, Sorc, Lock), with mercenary tags too (Merc I, Merc II, Merc III, Merc V);
+  the detail page keeps full class and mercenary names. Each whole card is
+  clickable through a stretched title link with a More details hint, while inner
+  rune badges and linked runeword names stay clickable above it. The detail page
+  has the back link, runeword name and small stage/meta line, then the linked
+  rune row. Why use it is the first content block as a lede. Useful for is a
+  collapsible details section whose summary carries the level range and phase;
+  inside are the use-from line with linked until text, the replacement or
+  endgame line, the full class list (or Mercenary item), and the mercenary
+  labels. Stats renders an HTML table with one column per item for by-item words
+  (a header row plus one body row of stat lists) and a plain list otherwise. Base
+  is a collapsible section with the short base, `baseExamples` as a list, an
+  optional `baseNote`, vendor tips where they apply, **What to get and where**
+  (per-base-kind and socket-count examples from `socketGuide.ts` with optional
+  Show Normal areas level 26–40 and other area links), then **Sockets: the
+  rules** (item level, Larzuk, cube recipes filtered to the runeword's usable
+  item kinds, the white/superior rule and sources). Corrected base facts use the
+  verified item-level caps: Mage Plate 60+ (3 sockets), Dusk Shroud 65+ (4),
+  Archon Plate 84+ (4), Monarch 72+ (4, level 54 to wear), Sacred Targe 63+ (4,
+  level 47 to wear), and elite bases such as Colossus Blade and Berserker Axe
+  from area level 85. The Hel + Town Portal rune-removal advice is deferred to a
   separate sockets page (see NOTES.md). The builds placeholder and source links
   sit at the bottom. Filter by class (including the Warlock in Reign of the
   Warlock) or by character level. A separate mercenaries page (which merc to
@@ -186,9 +193,10 @@ src/
       runewords-rotw.ts  Reign of the Warlock runewords
       runewords-pd2.ts   PD2 custom runewords
       runewords.ts       composes all entries, version filters and level-band helpers
-      baseFind.ts        per-runeword where-to-find notes and baseNote text
+      baseFind.ts        baseNote text keyed by runeword id
       pd2Stats.ts        PD2 stat lines and version-aware shortlist versions, keyed by runeword id
-      socketGuide.ts     per-base-kind and socket-count examples with area links, socket rules and sources
+      statsByItem.ts     per-item classic and PD2 stat tables for words whose mods differ by base
+      socketGuide.ts     per-kind/socket examples, item kinds, filtered cube recipes, rules and sources
   lib/
     layout.ts            chart geometry: node rectangles and arrow polygons
     route.ts             version-first hash routing
@@ -240,31 +248,39 @@ PD2 custom runewords in `runewords-pd2.ts`. `runewords.ts` composes them all and
 filters by version with `runewordsForVersion`; the overview views sort by
 required level and name instead of grouping by stage. Each entry has its rune
 order, socket count, a short `base`, `baseExamples` (a list of concrete base
-examples shown under Base), an optional `baseNote`, a short `baseFind`
-where-to-find note, a version-aware `shortlist` list of `VersionId`s (the
-versions where the word belongs in Most used), a `baseKinds` marker used to pick
-socketing examples, required level, class and mercenary tags, a useful-until
-window with `untilLevel`, short `untilLabel` and full `until`/`replacedBy` text,
-optional vendor advice, key `stats`, an optional `pd2Stats` list of the full PD2
-stat lines, a short `why` line, `versions` and source links.
-`baseFind` strings and `baseNote` text live in `src/data/runes/baseFind.ts`,
-keyed by runeword id. `src/data/runes/socketGuide.ts` maps each base kind and socket count to its
-concrete examples (each optionally carrying an area-level range link) and
-exports the shared socketing rules, cube recipes, shortlist helper and sources.
-`src/data/runes/pd2Stats.ts` holds the PD2 stat lines and the shortlist versions
-keyed by runeword id. The detail page renders base examples and notes
-inside the collapsible Base section together with baseFind, vendor tips and
-Socketing it.
+examples shown under Base), an optional `baseNote`, a version-aware `shortlist`
+list of `VersionId`s (the versions where the word belongs in Most used), a
+`baseKinds` marker used to pick socketing examples, `itemKinds`
+(weapon/armor/helm/shield) used to filter cube recipes, required level, class
+and mercenary tags, a useful-until window with `untilLevel`, short `untilLabel`
+and full `until`/`replacedBy` text, optional vendor advice, key `stats`, optional
+`statsByItem` / `pd2Stats` / `pd2StatsByItem` tables, a short `why` line,
+`versions` and source links. `baseNote` text lives in
+`src/data/runes/baseFind.ts`, keyed by runeword id.
+`src/data/runes/socketGuide.ts` maps each base kind and socket count to concrete
+examples (each optionally carrying area-level links), derives item kinds for
+filtered cube recipes, and exports the shared socketing rules and sources.
+`src/data/runes/pd2Stats.ts` holds the PD2 stat lines and shortlist versions
+keyed by runeword id; `src/data/runes/statsByItem.ts` holds the per-item classic
+and PD2 tables. The detail page renders base examples and notes inside the
+collapsible Base section together with vendor tips, What to get and where, and
+Sockets: the rules.
 
 PD2 changes many classic runewords without changing their rune order or base.
 For those entries the `stats` field keeps the classic LoD and D2R values, and
 `pd2Stats` in `src/data/runes/pd2Stats.ts` holds the full PD2 key stat lines from
-the After column of the PD2 wiki All Runewords tables. When PD2 is the active
-version, overview cards and the detail Stats section render `pd2Stats ?? stats`
-directly; there is no separate PD2 note or extra box. Entries unchanged in PD2
-(such as Steel and Ancient's Pledge) need no `pd2Stats`. Pattern and Plague have
-separate PD2 entries because their runes and stats differ, so their ids are
-`pattern-pd2` and `plague-pd2`.
+the After column of the PD2 wiki All Runewords tables. For words whose mods
+differ by base, `statsByItem` holds per-item arrays; on PD2 `pd2StatsByItem`
+takes precedence where the PD2 mods also differ by item (Spirit and Fortitude),
+while Hustle's PD2 version stays a single `pd2Stats` armor-only list. When PD2
+is active, overview cards and the detail Stats section render
+`pd2StatsByItem ?? pd2Stats ?? (statsByItem ?? stats)`; there is no separate PD2
+note or extra box. Flat-list words whose mods are shared across bases (such as
+Insight, Call to Arms, Oath, Heart of the Oak and Plague) keep `stats`, and
+detail pages for by-item words render a stacked table instead of a merged list.
+Entries unchanged in PD2 (such as Steel and Ancient's Pledge) need no `pd2Stats`.
+Pattern and Plague have separate PD2 entries because their runes and stats
+differ, so their ids are `pattern-pd2` and `plague-pd2`.
 
 Add an entry to the matching version file and both the Runewords list and the
 runeword detail page pick it up automatically. Runeword names in `until` and

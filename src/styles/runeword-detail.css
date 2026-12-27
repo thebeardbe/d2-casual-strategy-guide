@@ -278,35 +278,39 @@
   color: var(--ink-soft);
 }
 
-.runeword-detail__find {
-  margin: 10px 0 0;
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--ink-soft);
+.runeword-detail__list--nested {
+  margin-top: 4px;
 }
 
-.runeword-detail__find-label {
+.runeword-stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.runeword-stats-table th {
+  padding: 6px 10px;
   font-family: var(--display);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.06em;
+  text-align: left;
   color: var(--gold);
+  border-bottom: 1px solid #2a241c;
 }
 
-.base-guide {
-  margin-top: 26px;
+.runeword-stats-table td {
+  padding: 8px 10px 0;
+  vertical-align: top;
+  border-right: 1px solid #241f18;
 }
 
-.base-guide__list {
-  margin: 0 0 8px;
-  padding-left: 20px;
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: var(--ink-soft);
+.runeword-stats-table td:last-child {
+  border-right: none;
 }
 
-.base-guide__list li + li {
-  margin-top: 4px;
+.runeword-stats-table .runeword-card__stats {
+  margin-top: 0;
 }
 
 .runeword-detail__subheading {

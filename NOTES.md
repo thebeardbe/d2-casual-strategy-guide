@@ -2,15 +2,22 @@
 
 ## Pre-launch adjustment pass (2026-12-27)
 
-- **PD2 stats**: runewords now carry `pd2Stats` (full PD2 key stat lines from the
-  After column of the PD2 wiki All Runewords tables) instead of `pd2Note`. Cards
-  and the detail Stats section render `pd2Stats ?? stats` when PD2 is active, so
-  the PD2 extra box and card note are gone. Entries whose PD2 values are
-  unchanged (Steel and Ancient's Pledge) keep classic `stats` only. The wiki's
-  Stealth After column says +10% Faster Run/Walk, +20% Faster Cast Rate, +20%
-  Faster Hit Recovery, +6 Dexterity, Regenerate Mana 20%, +15 Maximum Stamina,
-  Poison Resist +30% and Magic Damage Taken Reduced by 3 (the owner's 35% FRW
-  figure is not what the wiki lists).
+- **PD2 stats**: runewords carry `pd2Stats` (full PD2 key stat lines from the
+  After column of the PD2 wiki All Runewords tables) or `pd2StatsByItem` where
+  PD2 mods differ by item (Spirit and Fortitude, from the wiki sword/shield and
+  armor/weapon tables). Classic by-item words use `statsByItem` (Spirit,
+  Fortitude, Hustle, plus Neophyte and Loyalty where the conditional mod differs
+  per base); flat-list words such as Insight, Call to Arms, Oath, Heart of the
+  Oak and Plague keep `stats`. Hustle's PD2 version is armor-only and keeps a
+  single `pd2Stats`. Cards and the detail Stats section resolve
+  `pd2StatsByItem ?? pd2Stats ?? (statsByItem ?? stats)`, showing an HTML table
+  with one column per item for by-item words; cards show a short `Stats differ
+  by base: see the ... table.` line instead of a merged list. Entries whose PD2
+  values are unchanged (Steel and Ancient's Pledge) keep classic `stats` only.
+  The wiki's Stealth After column says +10% Faster Run/Walk, +20% Faster Cast
+  Rate, +20% Faster Hit Recovery, +6 Dexterity, Regenerate Mana 20%, +15 Maximum
+  Stamina, Poison Resist +30% and Magic Damage Taken Reduced by 3 (the owner's
+  35% FRW figure is not what the wiki lists).
 - **Version-aware shortlist**: `shortlist` is now a `VersionId[]` list in
   `src/data/runes/pd2Stats.ts` (`SHORTLIST_VERSIONS`). Expected Most used / All
   counts are LoD 20/24, D2R 27/39, RotW 30/44 and PD2 26/45. The PD2 custom
@@ -22,11 +29,17 @@
   Legacy `#/areas/...` resolves via the stored version; unknown difficulty or
   range falls back to the unfiltered page. Act V areas are still missing from
   the map codex, so the page notes that and only lists Acts I to IV.
-- **Socketing guidance**: `socketGuide.ts` examples are concrete item/area-level
-  advice with optional links to Areas by level, plus an item-level explanation.
-  The Hel + Town Portal rune-removal line was removed from runeword pages. A
-  separate sockets page is deferred to cover rune removal and Larzuk versus the
-  cube in general.
+- **Socketing guidance**: the collapsible Base section now runs base line,
+  base examples, optional `baseNote`, vendor tips, **What to get and where** and
+  **Sockets: the rules** (then sources). `socketGuide.ts` derives usable
+  `itemKinds` (weapon/armor/helm/shield) from the base and filters the cube
+  recipe lines to those kinds only. Examples are concrete item/area-level advice
+  with optional links to Areas by level; verified caps used include Monarch 72+
+  (character level 54), Sacred Targe 63+ (level 47), Mage Plate 60+ (caps 3),
+  Dusk Shroud 65+ (caps 4), Archon Plate 84+ (caps 4), and Colossus Blade and
+  Berserker Axe from area level 85. The Hel + Town Portal rune-removal line was
+  removed from runeword pages. A separate sockets page is deferred to cover rune
+  removal and Larzuk versus the cube in general.
 - **Runes page**: the recipe under each rune name is derived from the previous
   rune's upgrade data and shows only the ingredients; weapon and armor effects
   are `string[]` lists. Found from now starts at Normal Act I for El to Ral,
@@ -47,8 +60,9 @@
   two sorted views: Most used (now a version-aware `shortlist`) and All runewords.
   The detail page puts Why use it first, collapses Useful for and Base, and shows
   PD2 stat lines directly in Stats; Base carries `baseExamples`, optional
-  `baseNote`, vendor tips and Socketing it with per-base-kind examples from
-  `socketGuide.ts`. The old Early/Mid/Endgame grouping is no
+  `baseNote`, vendor tips, What to get and where, and Sockets: the rules with
+  per-base-kind examples from `socketGuide.ts`. The old Early/Mid/Endgame
+  grouping is no
   longer shown on the overview; `stage` stays in the data for the detail meta
   line.
 - **Version coverage**: each runeword carries a `versions` list. The classic 24

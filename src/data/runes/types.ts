@@ -60,7 +60,15 @@ export type RunewordBaseKind =
   | 'staff'
   | 'helm'
   | 'armor'
+  | 'weapon'
   | 'other'
+
+export type RunewordItemKind = 'weapon' | 'armor' | 'helm' | 'shield'
+
+export interface RunewordStatsByItem {
+  item: string
+  stats: string[]
+}
 
 export interface RunewordVendor {
   npc: string
@@ -90,12 +98,12 @@ export interface Runeword {
   baseExamples: string[]
   /** Optional note about the base examples. */
   baseNote?: string
-  /** Short where-to-find note for the base item on the detail page. */
-  baseFind?: string
   /** Versions where this runeword belongs in the Most used view. */
   shortlist: VersionId[]
   /** Base families used to pick concrete socketing examples. */
   baseKinds?: RunewordBaseKind[]
+  /** Item kinds this runeword can be made in, used for cube recipes. */
+  itemKinds?: RunewordItemKind[]
   level: number
   classes: ClassId[]
   mercenaries: MercenaryId[]
@@ -103,8 +111,12 @@ export interface Runeword {
   vendor?: RunewordVendor
   /** Versions where this runeword can be made. */
   versions: VersionId[]
+  /** Per-item classic stats for runewords whose mods differ by base. */
+  statsByItem?: RunewordStatsByItem[]
   /** Project Diablo II stat lines, replacing stats when PD2 is active. */
   pd2Stats?: string[]
+  /** Per-item PD2 stats when the PD2 mods also differ by base. */
+  pd2StatsByItem?: RunewordStatsByItem[]
   stats: string[]
   why: string
   sources: Source[]

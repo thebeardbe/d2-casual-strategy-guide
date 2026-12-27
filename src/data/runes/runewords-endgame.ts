@@ -1,9 +1,10 @@
 import type { VersionId } from '../../lib/version'
 import type { ClassId, MercenaryId, Runeword, RunewordUseful, Source } from './types'
 import { RUNEWORD_LEVEL_SOURCE, RUNEWORD_SOURCE } from './sources'
-import { BASE_FIND, BASE_NOTES } from './baseFind'
+import { BASE_NOTES } from './baseFind'
 import { runewordMeta } from './socketGuide'
 import { PD2_STATS } from './pd2Stats'
+import { PD2_STATS_BY_ITEM, STATS_BY_ITEM } from './statsByItem'
 
 const SOURCES: Source[] = [RUNEWORD_SOURCE, RUNEWORD_LEVEL_SOURCE]
 const ALL_VERSIONS: VersionId[] = ['lod', 'd2r', 'd2r-rotw', 'pd2']
@@ -32,13 +33,14 @@ function entry(
     baseExamples,
     ...(BASE_NOTES[id] ? { baseNote: BASE_NOTES[id] } : {}),
     ...runewordMeta(id, base),
-    baseFind: BASE_FIND[id],
     level,
     classes,
     mercenaries,
     useful,
     versions: [...ALL_VERSIONS],
+    ...(STATS_BY_ITEM[id] ? { statsByItem: STATS_BY_ITEM[id] } : {}),
     ...(PD2_STATS[id] ? { pd2Stats: PD2_STATS[id] } : {}),
+    ...(PD2_STATS_BY_ITEM[id] ? { pd2StatsByItem: PD2_STATS_BY_ITEM[id] } : {}),
     stats,
     why,
     sources: SOURCES,
@@ -134,10 +136,7 @@ export const endgameRunewords: Runeword[] = [
     'body armor or weapons',
     ['Archon Plate', 'Dusk Shroud', 'High-damage elite weapon', 'Phase Blade'],
     59,
-    [
-      'Body armor: +300% Enhanced Damage (on the weapon), +200% Enhanced Defense, +15 Defense, +1-1.5 Life per Character Level, Replenish Life +7, +5% to Maximum Lightning Resist, All Resistances +25-30, Damage Reduced by 7, 12% Damage Taken Goes to Mana, +25% Faster Cast Rate, 20% Chance to cast Level 15 Chilling Armor when struck',
-      'Weapon: adds +300% Enhanced Damage plus the same life, resist, damage-reduction and cast-rate mods',
-    ],
+    [],
     '300% enhanced damage on the weapon or 200% defense and resistances on the armor. Both versions are common in the endgame.',
     ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
     ['act2', 'act5'],

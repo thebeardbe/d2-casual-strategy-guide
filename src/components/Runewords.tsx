@@ -11,6 +11,7 @@ import {
   RUNEWORD_PAGE_SOURCES,
   matchesUsefulWindow,
   runewordsForVersion,
+  runewordStatsFor,
 } from '../data/runes/runewords'
 import type { ClassId } from '../data/runes/types'
 import { versionLabel, type VersionId } from '../lib/version'
@@ -26,6 +27,13 @@ const VIEWS: { id: ViewId; label: string }[] = [
 
 interface RunewordsProps {
   version: VersionId
+}
+
+function statsByItemNote(entries: { item: string }[]): string {
+  const items = entries.map((entry) => entry.item)
+  const names =
+    items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
+  return `Stats differ by base: see the ${names} table.`
 }
 
 export function Runewords({ version }: RunewordsProps) {
@@ -139,7 +147,7 @@ export function Runewords({ version }: RunewordsProps) {
       <div className="runeword-grid runeword-grid--page">
         {sorted.map((word) => {
           const classes = classesForRuneword(word, version)
-          const stats = version === 'pd2' ? (word.pd2Stats ?? word.stats) : word.stats
+          const statsView = runewordStatsFor(word, version)
           return (
             <article key={word.id} className="runeword-card">
               <h3 className="runeword-card__name">
@@ -155,11 +163,17 @@ export function Runewords({ version }: RunewordsProps) {
                 {word.sockets}-socket {word.base}
               </p>
               <p className="runeword-card__why">{word.why}</p>
-              <ul className="runeword-card__stats">
-                {stats.map((stat) => (
-                  <li key={stat}>{stat}</li>
-                ))}
-              </ul>
+              {statsView.byItem ? (
+                <p className="runeword-card__stats-note">
+                  {statsByItemNote(statsView.byItem)}
+                </p>
+              ) : (
+                <ul className="runeword-card__stats">
+                  {statsView.stats.map((stat) => (
+                    <li key={stat}>{stat}</li>
+                  ))}
+                </ul>
+              )}
               <div className="runeword-card__use-block">
                 <p className="runeword-card__use">
                   <span className="runeword-card__use-label">Use:</span>

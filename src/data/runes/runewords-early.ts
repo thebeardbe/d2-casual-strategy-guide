@@ -1,9 +1,10 @@
 import type { VersionId } from '../../lib/version'
 import type { ClassId, MercenaryId, Runeword, RunewordVendor, RunewordUseful, Source } from './types'
 import { RUNEWORD_LEVEL_SOURCE, RUNEWORD_SOURCE } from './sources'
-import { BASE_FIND, BASE_NOTES } from './baseFind'
+import { BASE_NOTES } from './baseFind'
 import { runewordMeta } from './socketGuide'
 import { PD2_STATS } from './pd2Stats'
+import { PD2_STATS_BY_ITEM, STATS_BY_ITEM } from './statsByItem'
 
 const SOURCES: Source[] = [RUNEWORD_SOURCE, RUNEWORD_LEVEL_SOURCE]
 const ALL_VERSIONS: VersionId[] = ['lod', 'd2r', 'd2r-rotw', 'pd2']
@@ -33,13 +34,14 @@ function entry(
     baseExamples,
     ...(BASE_NOTES[id] ? { baseNote: BASE_NOTES[id] } : {}),
     ...runewordMeta(id, base),
-    baseFind: BASE_FIND[id],
     level,
     classes,
     mercenaries,
     useful,
     versions: [...ALL_VERSIONS],
+    ...(STATS_BY_ITEM[id] ? { statsByItem: STATS_BY_ITEM[id] } : {}),
     ...(PD2_STATS[id] ? { pd2Stats: PD2_STATS[id] } : {}),
+    ...(PD2_STATS_BY_ITEM[id] ? { pd2StatsByItem: PD2_STATS_BY_ITEM[id] } : {}),
     ...(vendor ? { vendor } : {}),
     stats,
     why,
@@ -297,10 +299,7 @@ export const earlyRunewords: Runeword[] = [
     'swords, or shields (Paladin shields from level 25, other shields from level 54)',
     ['Crystal Sword', 'Monarch'],
     25,
-    [
-      'Sword: +2 to All Skills, +25-35% Faster Cast Rate, +55% Faster Hit Recovery, Adds 1-50 Lightning Damage, Adds 3-14 Cold Damage, +75 Poison Damage over 5 seconds, 7% Life Stolen per Hit, +250 Defense vs. Missile, +22 Vitality, +89-112 Mana, +3-8 Magic Absorb',
-      'Shield: same skills, cast rate, hit recovery, defense vs. missile, vitality, mana and absorb, plus Cold, Lightning and Poison Resist +35% and Attacker Takes Damage of 14',
-    ],
+    [],
     'The best value runeword in the game: skills, cast rate, hit recovery, life and mana. A 4-socket sword in Normal or a Monarch shield in Hell covers most builds.',
     ['assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
     [],

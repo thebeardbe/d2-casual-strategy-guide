@@ -1,5 +1,5 @@
 import type { VersionId } from '../../lib/version'
-import type { Runeword, RunewordStage } from './types'
+import type { Runeword, RunewordStage, RunewordStatsByItem } from './types'
 import { earlyRunewords } from './runewords-early'
 import { midRunewords } from './runewords-mid'
 import { endgameRunewords } from './runewords-endgame'
@@ -70,6 +70,27 @@ export const LEVEL_BANDS: { id: string; label: string; from: number; to: number 
 
 export function matchesUsefulWindow(word: Runeword, from: number, to: number): boolean {
   return word.level <= to && word.useful.untilLevel >= from
+}
+
+export interface RunewordStatsView {
+  byItem?: RunewordStatsByItem[]
+  stats: string[]
+}
+
+/** Effective stats for the active version, preferring per-item tables. */
+export function runewordStatsFor(word: Runeword, version: VersionId): RunewordStatsView {
+  if (version === 'pd2') {
+    if (word.pd2StatsByItem && word.pd2StatsByItem.length > 0) {
+      return { byItem: word.pd2StatsByItem, stats: [] }
+    }
+    if (word.pd2Stats && word.pd2Stats.length > 0) {
+      return { stats: word.pd2Stats }
+    }
+  }
+  if (word.statsByItem && word.statsByItem.length > 0) {
+    return { byItem: word.statsByItem, stats: [] }
+  }
+  return { stats: word.stats }
 }
 
 /** Ensures useful-window text ends with exactly one trailing period. */

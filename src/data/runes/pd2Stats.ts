@@ -72,14 +72,6 @@ export const PD2_STATS: Record<string, string[]> = {
     '50% Extra Gold from Monsters',
     '25% Better Chance of Getting Magic Items',
   ],
-  spirit: [
-    'Sword: +1 to All Skills, +25–35% Faster Cast Rate, +25% Faster Hit Recovery',
-    'Sword: Adds 1-50 Lightning Damage, Adds 3-14 Cold Damage, +75 Poison Damage over 5 seconds',
-    'Sword: 7% Life Stolen per Hit, +11–22 Vitality, +59–82 Mana, +3–8 Magic Absorb, Requirements -15%',
-    'Shield: +1 to All Skills, +25–35% Faster Cast Rate, +25% Faster Hit Recovery',
-    'Shield: Cold, Lightning and Poison Resist +35%, +3–8 Magic Absorb, Attacker Takes Damage of 24',
-    'Shield: +11–22 Vitality, +59–82 Mana, Requirements -15%',
-  ],
   insight: [
     'Level 12–17 Meditation Aura when equipped',
     '+35% Faster Cast Rate',
@@ -187,14 +179,6 @@ export const PD2_STATS: Record<string, string[]> = {
     'Prevent Monster Heal',
     '+2 Mana after each Kill',
     '+10–15 Life after each Kill',
-  ],
-  fortitude: [
-    'Body armor: +250–300% Enhanced Damage, +200% Enhanced Defense, +15 Defense, Replenish Life +20',
-    'Body armor: +1–1.5 Life per Character Level, +4% to Maximum Lightning Resist, All Resistances +25–30',
-    'Body armor: Damage Reduced by 7, 12% Damage Taken Goes to Mana, +25% Faster Cast Rate, no Chilling Armor proc',
-    'Weapon: +325–375% Enhanced Damage, +9 to Minimum Damage, +50 Attack Rating, +20% Deadly Strike',
-    'Weapon: +200% Enhanced Defense, +1–1.5 Life per Character Level, All Resistances +25–30',
-    'Weapon: 12% Damage Taken Goes to Mana, +25% Faster Cast Rate, no Chilling Armor proc',
   ],
   'chains-of-honor': [
     '+2 to All Skills',

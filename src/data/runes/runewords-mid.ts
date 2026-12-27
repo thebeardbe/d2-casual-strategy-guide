@@ -1,7 +1,7 @@
 import type { VersionId } from '../../lib/version'
 import type { ClassId, MercenaryId, Runeword, RunewordUseful, Source } from './types'
 import { RUNEWORD_LEVEL_SOURCE, RUNEWORD_SOURCE } from './sources'
-import { BASE_FIND, BASE_NOTES } from './baseFind'
+import { BASE_NOTES } from './baseFind'
 import { runewordMeta } from './socketGuide'
 import { PD2_STATS } from './pd2Stats'
 
@@ -32,7 +32,6 @@ function entry(
     baseExamples,
     ...(BASE_NOTES[id] ? { baseNote: BASE_NOTES[id] } : {}),
     ...runewordMeta(id, base),
-    baseFind: BASE_FIND[id],
     level,
     classes,
     mercenaries,

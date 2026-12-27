@@ -112,8 +112,13 @@ describe('Runeword detail page', () => {
     )
     expect(base).toHaveTextContent('2-socket staves')
     expect(base).toHaveTextContent(leaf.baseNote!)
-    expect(base).toHaveTextContent(leaf.baseFind!)
-    expect(base).toHaveTextContent('Where to get it:')
+    expect(base.querySelector('.runeword-detail__find')).toBeNull()
+    expect(base).not.toHaveTextContent('Where to get it:')
+    expect(base).toHaveTextContent('What to get and where')
+    expect(base).toHaveTextContent(
+      'Buy a 2-socket staff from Akara in Act I Normal or Drognan in Act II Normal.',
+    )
+    expect(base).toHaveTextContent('Sockets: the rules')
 
     expect(screen.getByText('Builds that use this runeword: links coming in a later update.')).toBeInTheDocument()
     for (const source of RUNEWORD_PAGE_SOURCES) {

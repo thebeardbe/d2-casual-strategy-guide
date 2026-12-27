@@ -1,6 +1,6 @@
 import type { ClassId, MercenaryId, Runeword, RunewordStage, RunewordUseful, Source } from './types'
 import { D2R_ADDED_SOURCE } from './sources'
-import { BASE_FIND, BASE_NOTES } from './baseFind'
+import { BASE_NOTES } from './baseFind'
 import { runewordMeta } from './socketGuide'
 
 const SOURCES: Source[] = [D2R_ADDED_SOURCE]
@@ -31,7 +31,6 @@ function entry(
     baseExamples,
     ...(BASE_NOTES[id] ? { baseNote: BASE_NOTES[id] } : {}),
     ...runewordMeta(id, base),
-    baseFind: BASE_FIND[id],
     level,
     classes,
     mercenaries,
