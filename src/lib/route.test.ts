@@ -178,6 +178,49 @@ describe('parseRoute', () => {
     expect(DEFAULT_ROUTE).toEqual({ kind: 'home' })
   })
 
+  it('parses a versioned rune focus route', () => {
+    for (const version of VERSION_IDS) {
+      expect(parseRoute(`#/${version}/runes/tal`), `${version} Tal focus`).toEqual({
+        kind: 'rune',
+        version,
+        runeId: 'tal',
+      })
+    }
+    expect(parseRoute('#/lod/runes/TAL')).toEqual({
+      kind: 'rune',
+      version: 'lod',
+      runeId: 'tal',
+    })
+  })
+
+  it('falls back to the plain runes page for an unknown rune id', () => {
+    for (const version of VERSION_IDS) {
+      expect(parseRoute(`#/${version}/runes/not-a-rune`), `${version} unknown rune`).toEqual({
+        kind: 'runes',
+        version,
+      })
+    }
+  })
+
+  it('resolves legacy rune focus links using the stored version', () => {
+    expect(parseRoute('#/runes/tal')).toEqual({
+      kind: 'rune',
+      version: 'lod',
+      runeId: 'tal',
+    })
+
+    window.localStorage.setItem(VERSION_STORAGE_KEY, 'pd2')
+    expect(parseRoute('#/runes/tal')).toEqual({
+      kind: 'rune',
+      version: 'pd2',
+      runeId: 'tal',
+    })
+    expect(parseRoute('#/runes/not-a-rune')).toEqual({
+      kind: 'runes',
+      version: 'pd2',
+    })
+  })
+
   it('parses a versioned runeword detail route and round-trips it', () => {
     for (const version of VERSION_IDS) {
       const route: Route = { kind: 'runeword', version, runewordId: 'stealth' }
@@ -249,6 +292,15 @@ describe('routeToHash', () => {
     }
   })
 
+  it('writes a rune focus route and round-trips through parseRoute', () => {
+    for (const version of VERSION_IDS) {
+      const route: Route = { kind: 'rune', version, runeId: 'tal' }
+      const hash = routeToHash(route)
+      expect(hash, `${version} hash`).toBe(`#/${version}/runes/tal`)
+      expect(parseRoute(hash), `${version} parse`).toEqual(route)
+    }
+  })
+
   it('writes a guide route and round-trips through parseRoute', () => {
     const route: Route = { kind: 'guide', version: 'lod' }
     const hash = routeToHash(route)
@@ -314,6 +366,20 @@ describe('useRoute', () => {
     expect(window.location.hash).toBe('#/d2r-rotw/runewords')
     expect(result.current[0]).toEqual({ kind: 'runewords', version: 'd2r-rotw' })
     expect(window.localStorage.getItem(VERSION_STORAGE_KEY)).toBe('d2r-rotw')
+  })
+
+  it('navigates to a rune focus route and writes its hash', () => {
+    const { result } = renderHook(() => useRoute())
+
+    act(() => result.current[1]({ kind: 'rune', version: 'd2r', runeId: 'tal' }))
+
+    expect(window.location.hash).toBe('#/d2r/runes/tal')
+    expect(result.current[0]).toEqual({
+      kind: 'rune',
+      version: 'd2r',
+      runeId: 'tal',
+    })
+    expect(window.localStorage.getItem(VERSION_STORAGE_KEY)).toBe('d2r')
   })
 
   it('navigates to a runeword detail route and writes its hash', () => {

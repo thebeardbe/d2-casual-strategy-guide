@@ -16,7 +16,7 @@ describe('VersionHome', () => {
     render(<VersionHome onChoose={() => {}} />)
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Diablo II Casual Player Strategy Guide' }),
+      screen.getByRole('heading', { level: 1, name: 'Diablo II Casual Strategy Guide' }),
     ).toBeInTheDocument()
     expect(versionButton('LoD')).toBeInTheDocument()
     expect(versionButton('D2R')).toBeInTheDocument()

@@ -1,4 +1,4 @@
-# Diablo II Casual Player Strategy Guide
+# Diablo II Casual Strategy Guide
 
 A casual strategy guide for Diablo II: Lord of Destruction, Diablo II: Resurrected
 (with or without the Reign of the Warlock expansion) and Project Diablo II.
@@ -11,14 +11,23 @@ Start by picking a version. The destination menu then leads to three sections:
   features (bosses, quests, super chests), where it is entered from, where it leads,
   the turn rule, and an example layout captured from the video.
 - **Runes**: all 33 runes in order with their bracket (Low, Mid, High), weapon
-  and armor effects, where to find each one, which curated runewords use it, and
-  the Horadric Cube recipe that upgrades each one. Runes used by the curated
-  runewords are emphasised in bold; unused runes are plain.
-- **Runewords**: 24 curated runewords most builds use, grouped Early, Mid and
-  Endgame, with runes, bases, required level and key stats. Filter by class
-  (including the Warlock in Reign of the Warlock) or by character level, and
-  open any runeword for its own page with mercenary advice, a useful-until
-  window and vendor tips where they apply.
+  and armor effects, where to find each one, which curated runewords for the
+  active version use it, and the Horadric Cube recipe that upgrades each one.
+  Runes used by the active version's runewords are emphasised in bold; unused
+  runes are plain. Each rune has a focus link (`#/<version>/runes/<runeId>`)
+  that scrolls to and highlights its row.
+- **Runewords**: 59 curated entries across LoD, D2R (including Reign of the
+  Warlock) and PD2, grouped Early, Mid and Endgame and filtered by the selected
+  version. Each card shows linked rune badges, a short base, a `Use:` block with
+  the level range and short until label, a clamped class and mercenary line, the
+  why line and key stats. Each whole card is clickable through a stretched title
+  link with a More details hint, while inner rune badges and linked runeword
+  names stay clickable above it. The detail page carries the full base notes and
+  a per-runeword where-to-find note (`baseFind`), a shared Getting the base box
+  with socketing and cube advice, class and mercenary lists, useful-until
+  guidance with linked runeword names, a Works in line, a Project Diablo II note
+  when the version is PD2, vendor tips where they apply and source links. Filter
+  by class (including the Warlock in Reign of the Warlock) or by character level.
 
 ## Running it
 
@@ -38,9 +47,12 @@ npm run build      # static bundle in dist/
 
 `npm run build` produces a plain static site: serve `dist/` from any web server.
 Every view has its own URL (`#/lod`, `#/lod/act/1`, `#/lod/act/1/jail-2`,
-`#/lod/runes`, `#/lod/runewords`), so pages can be linked and reloaded. Legacy
-links without a version prefix (`#/act/1`, `#/guide`) still work and use the
-stored version, or LoD when none is stored.
+`#/lod/runes`, `#/lod/runes/tal`, `#/lod/runewords`, `#/lod/runewords/leaf`), so
+pages can be linked and reloaded. Links to a specific rune focus that row on
+the Runes page; an unknown rune id falls back to the plain Runes page. Legacy
+links without a version prefix (`#/act/1`, `#/guide`, `#/runes/tal`) still work
+and use the stored version, or LoD when none is stored. Every route change
+scrolls back to the top of the page.
 
 ## Running it in Docker
 
@@ -67,6 +79,14 @@ healthcheck. No runtime configuration or volumes are needed.
 
 The selected version persists in `localStorage` under
 `d2-strategy-guide:version`. The ids are `lod`, `d2r`, `d2r-rotw` and `pd2`.
+
+Version coverage is driven by the `versions` field on each runeword. Classic
+runewords list all four ids; D2R pairs list `d2r` and `d2r-rotw`; Reign of the
+Warlock runewords list `d2r-rotw` only; PD2 custom runewords list `pd2` only. Two
+display names exist twice on purpose: Pattern and Plague have separate D2R and
+PD2 entries with different ids and runes. The Runewords and Runes pages filter
+through `runewordsForVersion` and `runewordsUsingRune`, so a player only sees
+what they can make in the selected game.
 Opening a version-prefixed link updates the stored version so a shared link keeps
 its context. The home page (`#/`) is the version picker, where the D2R card
 includes a preselected Reign of the Warlock toggle that chooses `d2r-rotw` when
@@ -82,6 +102,7 @@ Hash routes are parsed in `src/lib/route.ts`:
 | `#/<version>/act/<n>/<areaId>` | area detail |
 | `#/<version>/guide` | how to read a map |
 | `#/<version>/runes` | runes page |
+| `#/<version>/runes/<runeId>` | runes page focused on one rune (for example `#/lod/runes/tal`) |
 | `#/<version>/runewords` | runewords page with class and level filters |
 | `#/<version>/runewords/<id>` | runeword detail page (for example `#/lod/runewords/leaf`) |
 
@@ -93,7 +114,7 @@ an empty hash lands on home.
 | Key | Action |
 | --- | --- |
 | `Left` / `Right` | previous / next area in the act |
-| `Esc` | back to the chart, or from a runeword detail page back to the runewords list |
+| `Esc` | back to the chart, a rune focus page back to the runes list, or a runeword detail page back to the runewords list |
 | `Enter` / `Space` | open the focused chart node |
 | `Tab` | move between chart nodes and tabs |
 
@@ -114,10 +135,15 @@ src/
       classes.ts         class and mercenary labels, version-gated class list
       sources.ts         source labels and URLs shared by the data and pages
       runes.ts           all 33 runes, brackets, find sources, upgrade recipes and lookup helpers
-      runewords-early.ts early runewords
-      runewords-mid.ts   mid-game runewords
-      runewords-endgame.ts endgame runewords
-      runewords.ts       combines the stages and exports the curated list
+      runewords-early.ts classic early runewords
+      runewords-mid.ts   classic mid-game runewords
+      runewords-endgame.ts classic endgame runewords
+      runewords-d2r.ts   D2R additions and PD2 variants of Pattern and Plague
+      runewords-rotw.ts  Reign of the Warlock runewords
+      runewords-pd2.ts   PD2 custom runewords
+      runewords.ts       composes all entries, version filters and stage groups
+      baseFind.ts        per-runeword where-to-find notes for base items
+      baseGuide.ts       shared Getting the base box points and sources
   lib/
     layout.ts            chart geometry: node rectangles and arrow polygons
     route.ts             version-first hash routing
@@ -155,14 +181,36 @@ recipe. The table on the Runes page reads the list directly, and
 `3 × Tal + chipped topaz → Amn` form. Rune usage emphasis and the "Used in"
 column are derived from the curated runewords through `runewordsUsingRune`.
 
-Runewords are split by stage in `src/data/runes/runewords-early.ts`,
-`runewords-mid.ts` and `runewords-endgame.ts`, then combined in
-`runewords.ts`. Each entry has its rune order, socket count, base types, required
-level, class and mercenary tags, a useful-until window, optional vendor advice,
-key stats, a short `why` line and source links. Add an entry to the right stage
-file and both the Runewords list and the runeword detail page pick it up
-automatically. Every rune and runeword points back to its source in
-`src/data/runes/sources.ts`.
+Runewords live in version-stage source files: classic early, mid and endgame
+entries in `runewords-early.ts`, `runewords-mid.ts` and `runewords-endgame.ts`,
+D2R additions in `runewords-d2r.ts`, Reign of the Warlock additions in
+`runewords-rotw.ts` and PD2 custom runewords in `runewords-pd2.ts`. `runewords.ts`
+composes them all, filters by version with `runewordsForVersion`, and derives the
+Early, Mid and Endgame groups from each entry's `stage` field rather than from
+file membership. Each entry has its rune order, socket count, a short `base` plus
+`baseDetail` examples, a short `baseFind` where-to-find note, required level,
+class and mercenary tags, a useful-until window with `untilLevel`, short
+`untilLabel` and full `until`/`replacedBy` text, optional vendor advice, key
+stats, a short `why` line, `versions`, an optional `pd2Note` and source links.
+`baseFind` strings live in `src/data/runes/baseFind.ts`, keyed by runeword id,
+and the shared Getting the base advice lives in `src/data/runes/baseGuide.ts`.
+The detail page shows the base notes and `baseFind` under Base, then the shared
+Getting the base box.
+
+PD2 changes many classic runewords without changing their rune order or base.
+For those entries the stats fields keep the classic LoD and D2R values, and
+`pd2Note` holds a short sentence describing the PD2 difference. The note shows
+on overview cards and as a styled Project Diablo II box on the detail page only
+when PD2 is the active version, with a link to the Project Diablo II wiki source.
+Pattern and Plague have separate PD2 entries because their runes and stats
+differ, so their ids are `pattern-pd2` and `plague-pd2`.
+
+Add an entry to the matching version file and both the Runewords list and the
+runeword detail page pick it up automatically. Runeword names in `until` and
+`replacedBy` are linked through the pure `linkifyRunewords(text, words, version)`
+helper over the version-filtered list, matched case-insensitively on word
+boundaries with the longest name first. Every rune and runeword points back to
+its source in `src/data/runes/sources.ts`.
 
 Class, mercenary and 'useful until' notes are guidance to help you decide; the
 rune order, bases, stats and level requirements are from the sources below.
@@ -200,8 +248,8 @@ and the recipe for finishing Acts II-V. Two rules that matter more than style:
 
 1. **Every fact needs a source.** Area data links to the video timestamp it came
    from; build pages link to the guide or video. A number with no source is a bug.
-2. **Say when something is not covered.** `"not covered"` is a valid answer;
-   filling gaps from memory is not.
+2. **Say what is deferred.** If something is not in the guide yet, record it in
+   `NOTES.md` and be honest about it; filling gaps from memory is not.
 
 Run `npm run typecheck && npm run lint && npm run test && npm run build` before
 opening a pull request.
@@ -225,7 +273,11 @@ opening a pull request.
 - Rune effects and runeword levels: [diablo2.io rune and runeword cheat sheet](https://www.diablo2.io/forums/diablo-2-runewords-runes-cheat-sheet-new-s3-incoming-t8644.html).
 - Rune brackets and find sources: [Maxroll Runes](https://maxroll.gg/d2/items/runes).
 - Upgrade recipes: [Maxroll Horadric Cube recipes](https://maxroll.gg/d2/resources/horadric-cube-recipes).
+- Wasteful upgrade advice: [diablo2.io rune upgrade recipes](https://diablo2.io/forums/diablo-2-a-list-of-all-runes-and-their-upgrade-recipes-t494625.html).
 - Runeword stats and bases: [Maxroll Runewords](https://maxroll.gg/d2/items/runewords).
+- D2R runeword additions: [D2Runewizard All Diablo 2 Resurrected Runewords](https://d2runewizard.com/runewords).
+- Reign of the Warlock runewords: [D2Runewizard's runeword list](https://d2runewizard.com/runewords).
+- PD2 runewords and changes: [Project Diablo 2 wiki: All Runewords](https://wiki.projectdiablo2.com/wiki/All_Runewords).
 - Mercenary types and mechanics: [Maxroll Mercenary mechanics](https://maxroll.gg/d2/resources/mercenary-mechanics).
 - Warlock class guidance: [Maxroll Fire Warlock build guide](https://maxroll.gg/d2/guides/fire-warlock-guide) and [Maxroll Echoing Strike Warlock build guide](https://maxroll.gg/d2/guides/echoing-strike-warlock-guide).
 - Cinzel is bundled via `@fontsource/cinzel` (SIL Open Font License).

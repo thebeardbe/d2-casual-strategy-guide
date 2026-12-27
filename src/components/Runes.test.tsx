@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { Runes } from './Runes'
 import { formatUpgradeRecipe, runes } from '../data/runes/runes'
@@ -9,10 +9,32 @@ import {
   RUNE_LIST_SOURCE,
   RUNE_UPGRADE_ADVICE_SOURCE,
 } from '../data/runes/sources'
+import { VERSION_IDS } from '../lib/version'
+
+let scrollIntoViewMock: ReturnType<typeof vi.fn>
+let originalScrollIntoView: PropertyDescriptor | undefined
+
+beforeEach(() => {
+  originalScrollIntoView = Object.getOwnPropertyDescriptor(
+    Element.prototype,
+    'scrollIntoView',
+  )
+  scrollIntoViewMock = vi.fn()
+  Object.defineProperty(Element.prototype, 'scrollIntoView', {
+    configurable: true,
+    writable: true,
+    value: scrollIntoViewMock,
+  })
+})
 
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+  if (originalScrollIntoView) {
+    Object.defineProperty(Element.prototype, 'scrollIntoView', originalScrollIntoView)
+  } else {
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+  }
 })
 
 function bodyRows() {
@@ -135,41 +157,70 @@ describe('Runes page', () => {
     expect(cube.getAttribute('href')).toMatch(/^https?:\/\//)
   })
 
-  it('emphasises runes used by curated runewords and leaves unused runes plain', () => {
-    render(<Runes version="lod" />)
-
-    for (const rune of runes) {
-      const badge = rowForRune(rune.name).querySelector('.rune-badge')
-      expect(badge, `${rune.name} badge`).not.toBeNull()
-      const usedBy = runewordsUsingRune(rune.name)
-      if (usedBy.length > 0) {
-        expect(badge, `${rune.name} is used`).toHaveClass('rune-badge--used')
-      } else {
-        expect(badge, `${rune.name} is unused`).not.toHaveClass('rune-badge--used')
+  it('emphasises runes used by the active version runewords and leaves unused runes plain', () => {
+    for (const version of VERSION_IDS) {
+      const { unmount } = render(<Runes version={version} />)
+      for (const rune of runes) {
+        const badge = rowForRune(rune.name).querySelector('.rune-badge')
+        expect(badge, `${version} ${rune.name} badge`).not.toBeNull()
+        const usedBy = runewordsUsingRune(rune.name, version)
+        if (usedBy.length > 0) {
+          expect(badge, `${version} ${rune.name} is used`).toHaveClass('rune-badge--used')
+        } else {
+          expect(badge, `${version} ${rune.name} is unused`).not.toHaveClass(
+            'rune-badge--used',
+          )
+        }
       }
+      unmount()
     }
 
+    const { unmount } = render(<Runes version="lod" />)
     for (const unused of ['Io', 'Gul', 'Sur', 'Cham']) {
       expect(rowForRune(unused).querySelector('.rune-badge'), `${unused} plain`).not.toHaveClass(
         'rune-badge--used',
       )
     }
     expect(rowForRune('Tal').querySelector('.rune-badge')).toHaveClass('rune-badge--used')
+    unmount()
+
+    const d2r = render(<Runes version="d2r" />)
+    expect(rowForRune('Io').querySelector('.rune-badge')).toHaveClass('rune-badge--used')
+    expect(rowForRune('Gul').querySelector('.rune-badge')).toHaveClass('rune-badge--used')
+    expect(rowForRune('Cham').querySelector('.rune-badge')).toHaveClass('rune-badge--used')
+    expect(rowForRune('Sur').querySelector('.rune-badge')).not.toHaveClass('rune-badge--used')
+    d2r.unmount()
+
+    const pd2 = render(<Runes version="pd2" />)
+    expect(rowForRune('Io').querySelector('.rune-badge')).toHaveClass('rune-badge--used')
+    expect(rowForRune('Gul').querySelector('.rune-badge')).toHaveClass('rune-badge--used')
+    expect(rowForRune('Cham').querySelector('.rune-badge')).toHaveClass('rune-badge--used')
+    expect(rowForRune('Sur').querySelector('.rune-badge')).not.toHaveClass('rune-badge--used')
+    pd2.unmount()
   })
 
-  it('explains bold versus plain runes in a legend', () => {
-    render(<Runes version="lod" />)
+  it('explains bold versus plain runes in a legend for the active version', () => {
+    for (const version of VERSION_IDS) {
+      const { unmount } = render(<Runes version={version} />)
+      const legend = screen.getByText(/Bold runes are used by the runewords/)
+      expect(legend).toHaveTextContent(/Plain runes are not used by those runewords/)
+      expect(legend).toHaveTextContent(/cubing them up is usually the better move/)
+      expect(legend).toHaveTextContent(/for the active version/)
+      unmount()
+    }
 
-    const legend = screen.getByText(/Bold runes are used by the runewords/)
-    expect(legend).toHaveTextContent(/Plain runes are not used/)
-    expect(legend).toHaveTextContent(/not used in these runewords yet/)
+    const { unmount } = render(<Runes version="lod" />)
+    expect(screen.getByText(/Bold runes are used by the runewords/)).toHaveTextContent('(LoD)')
+    unmount()
+    render(<Runes version="pd2" />)
+    expect(screen.getByText(/Bold runes are used by the runewords/)).toHaveTextContent('(PD2)')
   })
 
   it('links each used rune to the runeword detail routes for the active version', () => {
     render(<Runes version="d2r-rotw" />)
 
     const tal = rowForRune('Tal')
-    for (const word of runewordsUsingRune('Tal')) {
+    for (const word of runewordsUsingRune('Tal', 'd2r-rotw')) {
       const link = within(tal).getByRole('link', { name: word.name })
       expect(link, `${word.name} link`).toHaveAttribute(
         'href',
@@ -180,12 +231,85 @@ describe('Runes page', () => {
       'href',
       '#/d2r-rotw/runewords/stealth',
     )
+    expect(within(tal).getByRole('link', { name: 'Pattern' })).toHaveAttribute(
+      'href',
+      '#/d2r-rotw/runewords/pattern',
+    )
 
-    for (const unused of ['Io', 'Gul', 'Sur', 'Cham']) {
-      const row = rowForRune(unused)
-      expect(row).toHaveTextContent('Not used by the runewords in this guide')
-      expect(within(row).queryAllByRole('link'), `${unused} has no links`).toHaveLength(0)
+    expect(rowForRune('Io')).toHaveTextContent('Unbending Will')
+    expect(rowForRune('Sur')).toHaveTextContent('Not used by the runewords in this guide')
+    expect(within(rowForRune('Sur')).queryAllByRole('link')).toHaveLength(0)
+  })
+
+  it('uses only the active version runewords for the Used in column', () => {
+    const lod = render(<Runes version="lod" />)
+    const talLod = rowForRune('Tal')
+    for (const name of ['Stealth', "Ancient's Pledge", 'Spirit', 'Insight']) {
+      expect(within(talLod).getByRole('link', { name }), `lod Tal -> ${name}`).toHaveAttribute(
+        'href',
+        `#/lod/runewords/${runewordsUsingRune('Tal', 'lod').find((word) => word.name === name)?.id}`,
+      )
     }
+    expect(within(talLod).queryByRole('link', { name: 'Pattern' })).not.toBeInTheDocument()
+    expect(rowForRune('Io')).toHaveTextContent('Not used by the runewords in this guide')
+    lod.unmount()
+
+    const d2r = render(<Runes version="d2r" />)
+    expect(within(rowForRune('Tal')).getByRole('link', { name: 'Pattern' })).toHaveAttribute(
+      'href',
+      '#/d2r/runewords/pattern',
+    )
+    expect(rowForRune('Io')).toHaveTextContent('Unbending Will')
+    d2r.unmount()
+
+    const pd2 = render(<Runes version="pd2" />)
+    const tl = within(rowForRune('Tal')).getByRole('link', { name: 'Pattern' })
+    expect(tl).toHaveAttribute('href', '#/pd2/runewords/pattern-pd2')
+    expect(document.querySelector('a[href="#/pd2/runewords/pattern"]')).toBeNull()
+    const io = rowForRune('Io')
+    expect(within(io).getByRole('link', { name: 'Unbending Will' })).toHaveAttribute(
+      'href',
+      '#/pd2/runewords/unbending-will',
+    )
+    expect(within(io).getByRole('link', { name: 'Obsession' })).toHaveAttribute(
+      'href',
+      '#/pd2/runewords/obsession',
+    )
+    pd2.unmount()
+  })
+
+  it('highlights the focused rune row, labels it and scrolls it into view', () => {
+    render(<Runes version="lod" focusedRuneId="tal" />)
+
+    expect(screen.getByText('Showing Tal')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Show all runes' })).toHaveAttribute(
+      'href',
+      '#/lod/runes',
+    )
+    expect(rowForRune('Tal')).toHaveClass('rune-row--focused')
+    expect(rowForRune('Eth')).not.toHaveClass('rune-row--focused')
+    expect(scrollIntoViewMock).toHaveBeenCalledWith({ block: 'center' })
+    expect(scrollIntoViewMock.mock.instances[0]).toBe(rowForRune('Tal'))
+  })
+
+  it('uses the active version in the focus link and prefix of the focused rune page', () => {
+    render(<Runes version="pd2" focusedRuneId="tal" />)
+
+    expect(screen.getByText('Showing Tal')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Show all runes' })).toHaveAttribute(
+      'href',
+      '#/pd2/runes',
+    )
+    expect(rowForRune('Tal')).toHaveClass('rune-row--focused')
+    expect(scrollIntoViewMock).toHaveBeenCalledWith({ block: 'center' })
+  })
+
+  it('renders the plain page and does not scroll for an unknown focused rune id', () => {
+    render(<Runes version="lod" focusedRuneId="not-a-rune" />)
+
+    expect(screen.queryByText(/Showing /)).not.toBeInTheDocument()
+    expect(document.querySelector('.rune-row--focused')).toBeNull()
+    expect(scrollIntoViewMock).not.toHaveBeenCalled()
   })
 
   it('shows the find difficulty, source and detail for every rune', () => {

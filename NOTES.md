@@ -2,26 +2,35 @@
 
 ## Runes and runewords pass (2026-12-27)
 
-- The Runes page covers all 33 runes with classic upgrade recipes. The
-  Runewords page carries 24 curated runewords grouped Early, Mid and Endgame.
-- **Remaining runewords**: the site covers the 24 most common makes, not the full
-  list. Add the rest in a later pass once each one has a source and a clear place
-  in the Early, Mid or Endgame groups.
-- **Warlock-only runewords**: the class filter exposes the Warlock for
-  `d2r-rotw`, but Warlock-only runewords such as Authority are not in the curated
-  list yet. Add them once each has a rune order, base and stat source.
+- The Runes page covers all 33 runes with classic upgrade recipes. The Runewords
+  page carries 59 curated entries across LoD, D2R (including Reign of the
+  Warlock) and PD2, grouped Early, Mid and Endgame by each entry's `stage` field.
+- **Version coverage**: each runeword carries a `versions` list. The classic 24
+  work in all four version ids (`lod`, `d2r`, `d2r-rotw`, `pd2`), the 15 D2R
+  additions list the D2R ids (the six shared in PD2 also list `pd2`), the two
+  PD2 variants Pattern (`pattern-pd2`) and Plague (`plague-pd2`) plus the 13 PD2
+  custom runewords list `pd2` only, and the five Reign of the Warlock runewords
+  list `d2r-rotw` only. The Runewords list, Rune usage links and linked runeword
+  names in guidance text all filter by the active version.
+- **PD2 note approach**: classic stats stay at their LoD and D2R values. Where
+  PD2 changes a runeword, `pd2Note` records the difference and the detail page
+  shows it as a Project Diablo II box with a link to the PD2 wiki. The notes were
+  checked against the PD2 wiki Before/After tables.
+- **Remaining runewords**: the site now covers the runewords most builds use
+  across the three games, not every runeword. Other non-curated runewords can be
+  added later once each has a source and a clear place in the Early, Mid or
+  Endgame groups.
+- **Quiver runewords**: PD2's quiver runewords (Ancient's Scripture, Ancient's
+  Foresight and Echo) are deferred because the guide has no quiver base or
+  quiver crafting guidance yet.
+- **PD2-only bases**: the guide lists standard runeword bases; PD2-only base
+  items and base-rule differences are deferred.
 - **PD2 drop tables**: the rune find-from notes and the Countess/Hellforge
-  ranges describe classic LoD and D2R. PD2 has different drop tables and
-  runeword rules, so those notes need a PD2-specific pass before they claim to
-  cover PD2.
+  ranges still describe classic LoD and D2R. PD2 has different drop tables, so
+  those notes need a PD2-specific pass before they claim to cover PD2.
 - **Builds pages**: runeword detail pages carry a placeholder for "Builds that
   use this runeword". The Characters destination and build pages from the vision
   are still deferred.
-- **Version-specific content**: the rune and runeword tables are the classic ones
-  shared by LoD and D2R. The Warlock class is selectable in `d2r-rotw` filters
-  and the Leaf entry mentions the Warlock, but D2R's newer runewords, PD2's
-  custom runewords and Warlock-only runewords are not covered yet. The
-  destination menu says this in plain words.
 - **Softcore and hardcore mode**: the vision calls for a second header switcher
   next to version, with mode-specific content rather than a filter over one text.
 - **Other destinations from the vision**: Basics, Characters and Hardcore are

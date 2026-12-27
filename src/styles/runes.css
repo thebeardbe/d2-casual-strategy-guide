@@ -68,6 +68,30 @@
   background: #0b0908;
 }
 
+.rune-table tbody tr.rune-row--focused {
+  background: #17120b;
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.rune-focus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin-top: 18px;
+}
+
+.rune-focus__note {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.rune-focus__all {
+  font-size: 13px;
+}
+
 .rune-table__recipe {
   color: var(--gold) !important;
 }
@@ -91,6 +115,16 @@
   color: #fff;
   background: #1a1510;
   border-color: #6b5a3e;
+}
+
+.rune-badge--link {
+  border-bottom: 1px solid #6b5a3e;
+}
+
+.rune-badge--link:hover {
+  color: #fff;
+  border-color: var(--gold);
+  text-decoration: underline;
 }
 
 .rune-bracket {
@@ -155,7 +189,9 @@
 }
 
 .runeword-card {
+  position: relative;
   padding: 18px 18px 16px;
+  cursor: pointer;
   border: 1px solid #241f18;
   border-radius: 4px;
   background:
@@ -195,8 +231,19 @@
   color: var(--ink-soft);
 }
 
+.runeword-card__pd2 {
+  margin: 8px 0 0;
+  padding: 7px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--gold);
+  background: #120f0c;
+  border-left: 2px solid var(--gold);
+  border-radius: 2px;
+}
+
 .runeword-card__level {
-  margin: 0;
+  margin: 2px 0 0;
   font-family: var(--sans);
   font-size: 12.5px;
   letter-spacing: 0.04em;
@@ -223,6 +270,19 @@
   font-style: italic;
   line-height: 1.5;
   color: var(--ink-soft);
+}
+
+.runeword-card__more {
+  margin: 12px 0 0;
+  font-size: 13.5px;
+  color: var(--gold);
+  text-decoration: underline;
+  text-decoration-color: rgba(201, 164, 92, 0.4);
+  text-underline-offset: 3px;
+}
+
+.runeword-card:hover .runeword-card__more {
+  color: #e6c987;
 }
 
 /* Sources ------------------------------------------------------------------ */

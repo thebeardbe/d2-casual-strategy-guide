@@ -13,6 +13,7 @@ function loadAt(hash: string) {
 
 beforeEach(() => {
   window.localStorage.clear()
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
 
 afterEach(() => {

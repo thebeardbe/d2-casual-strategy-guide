@@ -2,21 +2,21 @@ import { useState } from 'react'
 import {
   CLASS_LABELS,
   MERCENARY_SHORT_LABELS,
+  classesForRuneword,
   classesForVersion,
-  runewordClassText,
 } from '../data/runes/classes'
 import {
   LEVEL_BANDS,
   RUNEWORD_PAGE_SOURCES,
   RUNEWORD_STAGES,
   matchesUsefulWindow,
-  runewords,
+  runewordsForVersion,
   withTrailingPeriod,
 } from '../data/runes/runewords'
 import { MERCENARY_SOURCE } from '../data/runes/sources'
 import type { ClassId } from '../data/runes/types'
-import type { VersionId } from '../lib/version'
-import { RunewordRuneOrder } from './RunewordShared'
+import { versionLabel, type VersionId } from '../lib/version'
+import { RunewordLinkedText, RunewordRuneOrder } from './RunewordShared'
 import { SourceLinks } from './SourceLinks'
 
 interface RunewordsProps {
@@ -27,10 +27,11 @@ export function Runewords({ version }: RunewordsProps) {
   const [classFilter, setClassFilter] = useState('')
   const [levelFilter, setLevelFilter] = useState('any')
 
+  const versionRunewords = runewordsForVersion(version)
   const availableClasses = classesForVersion(version)
   const band = LEVEL_BANDS.find((entry) => entry.id === levelFilter) ?? LEVEL_BANDS[0]
 
-  const filtered = runewords.filter((word) => {
+  const filtered = versionRunewords.filter((word) => {
     const matchesClass =
       classFilter === ''
         ? true
@@ -108,7 +109,7 @@ export function Runewords({ version }: RunewordsProps) {
       </p>
 
       <p className="runeword-count" aria-live="polite">
-        Showing {filtered.length} of {runewords.length} runewords
+        Showing {filtered.length} of {versionRunewords.length} runewords for {versionLabel(version)}.
       </p>
 
       {filtered.length === 0 && (
@@ -124,10 +125,10 @@ export function Runewords({ version }: RunewordsProps) {
           </h2>
           <div className="runeword-grid">
             {stage.runewords.map((word) => {
-              const classText = runewordClassText(word, version)
-              const mercText = word.mercenaries
-                .map((mercenaryId) => MERCENARY_SHORT_LABELS[mercenaryId])
-                .join(', ')
+              const classLine = [
+                ...classesForRuneword(word, version).map((classId) => CLASS_LABELS[classId]),
+                ...word.mercenaries.map((mercenaryId) => MERCENARY_SHORT_LABELS[mercenaryId]),
+              ].join(', ')
               return (
                 <article key={word.id} className="runeword-card">
                   <h3 className="runeword-card__name">
@@ -138,25 +139,46 @@ export function Runewords({ version }: RunewordsProps) {
                       {word.name}
                     </a>
                   </h3>
-                  <RunewordRuneOrder word={word} />
+                  <RunewordRuneOrder word={word} version={version} />
                   <p className="runeword-card__base">
                     {word.sockets}-socket {word.base}
                   </p>
-                  <p className="runeword-card__level">Required level {word.level}</p>
-                  <p className="runeword-card__classes">
-                    {classText}
-                    {mercText && ` · ${mercText}`}
+                  {version === 'pd2' && word.pd2Note && (
+                    <p className="runeword-card__pd2">{word.pd2Note}</p>
+                  )}
+                  <p className="runeword-card__use">
+                    <span className="runeword-card__use-label">Use:</span>
+                  </p>
+                  <p className="runeword-card__level">
+                    level {word.level}–{word.useful.untilLevel}: {word.useful.untilLabel}
+                  </p>
+                  <p className="runeword-card__classes" title={classLine || 'Mercenary only'}>
+                    {classLine || 'Mercenary only'}
                   </p>
                   <p className="runeword-card__useful">
-                    Useful from level {word.level} until level {word.useful.untilLevel}:{' '}
-                    {withTrailingPeriod(word.useful.until)}
+                    <RunewordLinkedText
+                      text={withTrailingPeriod(word.useful.until)}
+                      words={versionRunewords}
+                      version={version}
+                    />
                   </p>
+                  {word.useful.replacedBy && (
+                    <p className="runeword-card__replaced">
+                      Replaced by:{' '}
+                      <RunewordLinkedText
+                        text={word.useful.replacedBy}
+                        words={versionRunewords}
+                        version={version}
+                      />
+                    </p>
+                  )}
+                  <p className="runeword-card__why">{word.why}</p>
                   <ul className="runeword-card__stats">
                     {word.stats.map((stat) => (
                       <li key={stat}>{stat}</li>
                     ))}
                   </ul>
-                  <p className="runeword-card__why">{word.why}</p>
+                  <p className="runeword-card__more">More details</p>
                 </article>
               )
             })}

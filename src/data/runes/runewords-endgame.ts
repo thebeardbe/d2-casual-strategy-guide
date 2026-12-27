@@ -1,7 +1,10 @@
+import type { VersionId } from '../../lib/version'
 import type { ClassId, MercenaryId, Runeword, RunewordUseful, Source } from './types'
 import { RUNEWORD_LEVEL_SOURCE, RUNEWORD_SOURCE } from './sources'
+import { BASE_FIND } from './baseFind'
 
 const SOURCES: Source[] = [RUNEWORD_SOURCE, RUNEWORD_LEVEL_SOURCE]
+const ALL_VERSIONS: VersionId[] = ['lod', 'd2r', 'd2r-rotw', 'pd2']
 
 function entry(
   id: string,
@@ -9,12 +12,14 @@ function entry(
   runes: string[],
   sockets: number,
   base: string,
+  baseDetail: string,
   level: number,
   stats: string[],
   why: string,
   classes: ClassId[],
   mercenaries: MercenaryId[],
   useful: RunewordUseful,
+  pd2Note?: string,
 ): Runeword {
   return {
     id,
@@ -23,10 +28,14 @@ function entry(
     runes,
     sockets,
     base,
+    baseDetail,
+    baseFind: BASE_FIND[id],
     level,
     classes,
     mercenaries,
     useful,
+    versions: [...ALL_VERSIONS],
+    ...(pd2Note ? { pd2Note } : {}),
     stats,
     why,
     sources: SOURCES,
@@ -39,7 +48,8 @@ export const endgameRunewords: Runeword[] = [
     'Heart of the Oak (HotO)',
     ['Ko', 'Vex', 'Pul', 'Thul'],
     4,
-    'maces or staves (Flail is the usual base)',
+    'maces or staves',
+    'Flail is the usual base: one-handed with low requirements.',
     55,
     [
       '+3 to All Skills',
@@ -58,7 +68,8 @@ export const endgameRunewords: Runeword[] = [
     'The standard caster weapon once you have a Vex. +3 skills, 40% cast rate and resists in one hand.',
     ['assassin', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
     [],
-    { untilLevel: 99, until: 'endgame caster weapon' },
+    { untilLevel: 99, untilLabel: 'Endgame', until: 'endgame caster weapon' },
+    'PD2: +30% Faster Cast Rate instead of +40%, and All Resistances +20–30 instead of +30–40.',
   ),
   entry(
     'call-to-arms',
@@ -66,6 +77,7 @@ export const endgameRunewords: Runeword[] = [
     ['Amn', 'Ral', 'Mal', 'Ist', 'Ohm'],
     5,
     'weapons',
+    'Flail or Crystal Sword; ethereal for style.',
     57,
     [
       '+1 to All Skills',
@@ -83,14 +95,16 @@ export const endgameRunewords: Runeword[] = [
     'Everyone keeps it on the weapon swap for the Battle Orders boost. Not only for Barbarians.',
     ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
     [],
-    { untilLevel: 99, until: 'endgame on the weapon swap' },
+    { untilLevel: 99, untilLabel: 'Endgame (swap)', until: 'endgame on the weapon swap' },
+    'PD2: +245–285% Enhanced Damage, +2–6 to Battle Orders and +1–3 to Battle Cry.',
   ),
   entry(
     'grief',
     'Grief',
     ['Eth', 'Tir', 'Lo', 'Mal', 'Ral'],
     5,
-    'swords or axes (Phase Blade is the usual base)',
+    'swords or axes',
+    'Phase Blade is the usual base.',
     59,
     [
       '35% Chance to cast Level 15 Venom on striking',
@@ -109,7 +123,8 @@ export const endgameRunewords: Runeword[] = [
     'The flat 340-400 damage is what makes it the standard melee weapon. Makers put it in a Phase Blade for base speed.',
     ['amazon', 'assassin', 'barbarian', 'druid', 'paladin'],
     [],
-    { untilLevel: 99, until: 'endgame melee weapon' },
+    { untilLevel: 99, untilLabel: 'Endgame', until: 'endgame melee weapon' },
+    "PD2: adds 280 to 320–360 damage instead of Damage +340–400, no Ignore Target's Defense and -15–20% to Enemy Poison Resistance.",
   ),
   entry(
     'fortitude',
@@ -117,6 +132,7 @@ export const endgameRunewords: Runeword[] = [
     ['El', 'Sol', 'Dol', 'Lo'],
     4,
     'body armor or weapons',
+    'Archon Plate or Dusk Shroud for armor; a high-damage elite weapon or Phase Blade for the weapon version.',
     59,
     [
       'Body armor: +300% Enhanced Damage (on the weapon), +200% Enhanced Defense, +15 Defense, +1-1.5 Life per Character Level, Replenish Life +7, +5% to Maximum Lightning Resist, All Resistances +25-30, Damage Reduced by 7, 12% Damage Taken Goes to Mana, +25% Faster Cast Rate, 20% Chance to cast Level 15 Chilling Armor when struck',
@@ -125,7 +141,8 @@ export const endgameRunewords: Runeword[] = [
     '300% enhanced damage on the weapon or 200% defense and resistances on the armor. Both versions are common in the endgame.',
     ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
     ['act2', 'act5'],
-    { untilLevel: 99, until: 'endgame armor, or endgame mercenary armor' },
+    { untilLevel: 99, untilLabel: 'Endgame', until: 'endgame armor, or endgame mercenary armor' },
+    'PD2: no Chilling Armor proc, +250–300% Enhanced Damage, Replenish Life +20 and +4% Maximum Lightning Resistance.',
   ),
   entry(
     'chains-of-honor',
@@ -133,6 +150,7 @@ export const endgameRunewords: Runeword[] = [
     ['Dol', 'Um', 'Ber', 'Ist'],
     4,
     'body armor',
+    'Archon Plate or Dusk Shroud.',
     63,
     [
       '+2 to All Skills',
@@ -149,7 +167,8 @@ export const endgameRunewords: Runeword[] = [
     '+2 skills, life steal and +65 all resists on one armor. The safe pick for a Ber.',
     ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
     ['act2'],
-    { untilLevel: 99, until: 'endgame armor' },
+    { untilLevel: 99, untilLabel: 'Endgame', until: 'endgame armor' },
+    'PD2: +200% Damage to Undead, 8–12% Life Stolen, Replenish Life +20, All Resistances +50–60, 6% Physical Damage Reduction and 30% Better Chance of Getting Magic Items.',
   ),
   entry(
     'infinity',
@@ -157,6 +176,7 @@ export const endgameRunewords: Runeword[] = [
     ['Ber', 'Mal', 'Ber', 'Ist'],
     4,
     'polearms',
+    'Ethereal elite polearms: Giant Thresher, Thresher, Matriarchal Spear or Mancatcher.',
     63,
     [
       '50% Chance to cast Level 20 Chain Lightning when you Kill an Enemy',
@@ -173,7 +193,8 @@ export const endgameRunewords: Runeword[] = [
     'The Conviction aura breaks lightning immunity and multiplies elemental damage for the whole party. An Act II mercenary weapon for elemental builds.',
     [],
     ['act2'],
-    { untilLevel: 99, until: 'endgame on the Act II mercenary' },
+    { untilLevel: 99, untilLabel: 'Endgame on the merc', until: 'endgame on the Act II mercenary' },
+    'PD2: 25% chance to cast Level 20 Chain Lightning on striking instead of on kill, -40–50% to Enemy Lightning Resistance and +3 to Cyclone Armor on non-staff bases.',
   ),
   entry(
     'breath-of-the-dying',
@@ -181,6 +202,7 @@ export const endgameRunewords: Runeword[] = [
     ['Vex', 'Hel', 'El', 'Eld', 'Zod', 'Eth'],
     6,
     'weapons',
+    'Ethereal Berserker Axe, Hydra Bow, War Pike or Archon Staff.',
     69,
     [
       '50% Chance to cast Level 20 Poison Nova when you Kill an Enemy',
@@ -203,9 +225,11 @@ export const endgameRunewords: Runeword[] = [
     [],
     {
       untilLevel: 99,
+      untilLabel: 'Endgame',
       until: 'endgame, though Grief or a good rare often wins',
       replacedBy: 'Grief or a good rare weapon',
     },
+    'PD2: 35% chance to cast Level 40 Poison Nova on striking instead of 50% on kill, and 8–12% Life Stolen per Hit instead of 12–15%.',
   ),
   entry(
     'enigma',
@@ -213,6 +237,7 @@ export const endgameRunewords: Runeword[] = [
     ['Jah', 'Ith', 'Ber'],
     3,
     'body armor',
+    'Mage Plate for low Strength, or Dusk Shroud or Archon Plate for more defense.',
     65,
     [
       '+2 to All Skills',
@@ -229,6 +254,7 @@ export const endgameRunewords: Runeword[] = [
     'Teleport on any class changes how you farm. The reason the Jah and Ber are worth saving.',
     ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
     [],
-    { untilLevel: 99, until: 'endgame' },
+    { untilLevel: 99, untilLabel: 'Endgame', until: 'endgame' },
+    'PD2: level 1 Blink (5 charges) instead of Teleport, +25% Faster Run/Walk, no Life after each Kill and 0.5–0.75% Better Chance of Getting Magic Items per level.',
   ),
 ]

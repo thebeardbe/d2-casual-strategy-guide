@@ -1,7 +1,10 @@
+import type { VersionId } from '../../lib/version'
 import type { ClassId, MercenaryId, Runeword, RunewordVendor, RunewordUseful, Source } from './types'
 import { RUNEWORD_LEVEL_SOURCE, RUNEWORD_SOURCE } from './sources'
+import { BASE_FIND } from './baseFind'
 
 const SOURCES: Source[] = [RUNEWORD_SOURCE, RUNEWORD_LEVEL_SOURCE]
+const ALL_VERSIONS: VersionId[] = ['lod', 'd2r', 'd2r-rotw', 'pd2']
 
 function entry(
   id: string,
@@ -9,12 +12,14 @@ function entry(
   runes: string[],
   sockets: number,
   base: string,
+  baseDetail: string,
   level: number,
   stats: string[],
   why: string,
   classes: ClassId[],
   mercenaries: MercenaryId[],
   useful: RunewordUseful,
+  pd2Note?: string,
   vendor?: RunewordVendor,
 ): Runeword {
   return {
@@ -24,10 +29,14 @@ function entry(
     runes,
     sockets,
     base,
+    baseDetail,
+    baseFind: BASE_FIND[id],
     level,
     classes,
     mercenaries,
     useful,
+    versions: [...ALL_VERSIONS],
+    ...(pd2Note ? { pd2Note } : {}),
     ...(vendor ? { vendor } : {}),
     stats,
     why,
@@ -41,7 +50,8 @@ export const earlyRunewords: Runeword[] = [
     'Stealth',
     ['Tal', 'Eth'],
     2,
-    'body armor (light armors such as Quilted, Leather, Hard Leather, Studded Leather)',
+    'body armor',
+    'Light armors such as Quilted Armor, Leather Armor, Hard Leather Armor or Studded Leather.',
     17,
     [
       '+25% Faster Run/Walk',
@@ -58,16 +68,19 @@ export const earlyRunewords: Runeword[] = [
     ['act1', 'act2', 'act3', 'act5'],
     {
       untilLevel: 45,
+      untilLabel: 'Nightmare',
       until: 'Nightmare, or once you can make Treachery or Duress',
       replacedBy: 'Treachery or Duress',
     },
+    'PD2: +10% Faster Run/Walk, +20% Faster Cast Rate, +20% Faster Hit Recovery and Regenerate Mana 20%.',
   ),
   entry(
     'steel',
     'Steel',
     ['Tir', 'El'],
     2,
-    'axes, maces or swords (Flail, Scimitar)',
+    'axes, maces or swords',
+    'Flail or Scimitar.',
     13,
     [
       '25% Increased Attack Speed',
@@ -83,6 +96,7 @@ export const earlyRunewords: Runeword[] = [
     ['act5'],
     {
       untilLevel: 30,
+      untilLabel: 'Act III Normal',
       until: 'Act III Normal, or once a better weapon drops',
       replacedBy: 'Strength or Spirit',
     },
@@ -92,7 +106,8 @@ export const earlyRunewords: Runeword[] = [
     'Nadir',
     ['Nef', 'Tir'],
     2,
-    'helms (Cap)',
+    'helms',
+    'Cap.',
     13,
     [
       '+50% Enhanced Defense',
@@ -107,7 +122,8 @@ export const earlyRunewords: Runeword[] = [
     'The cheapest helm worth making early. Its Cloak of Shadows gets you out of trouble.',
     ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress'],
     [],
-    { untilLevel: 27, until: 'Lore at level 27', replacedBy: 'Lore' },
+    { untilLevel: 27, untilLabel: 'Lore', until: 'Lore at level 27', replacedBy: 'Lore' },
+    'PD2: +4–6 Mana after each Kill instead of +2.',
   ),
   entry(
     'leaf',
@@ -115,6 +131,7 @@ export const earlyRunewords: Runeword[] = [
     ['Tir', 'Ral'],
     2,
     'staves',
+    'Short Staff; for a Sorceress, any staff with +3 to Fire Ball.',
     19,
     [
       '+3 to Fire Skills',
@@ -129,9 +146,11 @@ export const earlyRunewords: Runeword[] = [
     [],
     {
       untilLevel: 45,
+      untilLabel: 'Nightmare',
       until: 'Nightmare, or once you have a Spirit sword',
       replacedBy: 'Spirit or Heart of the Oak',
     },
+    'PD2: +1–2 to Inferno (Sorceress only) instead of +3.',
     {
       npc: 'Drognan',
       where: 'Lut Gholein, Act II',
@@ -145,6 +164,7 @@ export const earlyRunewords: Runeword[] = [
     ['Ith', 'El', 'Eth'],
     3,
     'melee weapons',
+    'Flail.',
     15,
     [
       '+33% Enhanced Damage',
@@ -161,9 +181,11 @@ export const earlyRunewords: Runeword[] = [
     ['act5'],
     {
       untilLevel: 35,
+      untilLabel: 'Act V Normal',
       until: 'Act V Normal, or once its life drain gets dangerous',
       replacedBy: 'Strength or Oath',
     },
+    'PD2: adds +6 Open Wounds damage per second.',
   ),
   entry(
     'ancients-pledge',
@@ -171,6 +193,7 @@ export const earlyRunewords: Runeword[] = [
     ['Ral', 'Ort', 'Tal'],
     3,
     'shields',
+    'Kite Shield or Large Shield.',
     21,
     [
       '+50% Enhanced Defense',
@@ -183,6 +206,7 @@ export const earlyRunewords: Runeword[] = [
     [],
     {
       untilLevel: 60,
+      untilLabel: 'Hell',
       until: 'Hell, or once resists come from better gear',
       replacedBy: 'Rhyme, Spirit or a good rare shield',
     },
@@ -193,6 +217,7 @@ export const earlyRunewords: Runeword[] = [
     ['Amn', 'Tir'],
     2,
     'melee weapons',
+    'Brandistock (for an Act II mercenary) or Scimitar.',
     25,
     [
       '+35% Enhanced Damage',
@@ -207,9 +232,11 @@ export const earlyRunewords: Runeword[] = [
     ['act2'],
     {
       untilLevel: 45,
+      untilLabel: 'Nightmare',
       until: 'Nightmare, or once you can make Oath',
       replacedBy: 'Oath',
     },
+    'PD2: +65–95% Enhanced Damage instead of +35%.',
   ),
   entry(
     'lore',
@@ -217,6 +244,7 @@ export const earlyRunewords: Runeword[] = [
     ['Ort', 'Sol'],
     2,
     'helms',
+    'Any 2-socket helm; a Barbarian helm or Druid pelt with +skills is ideal.',
     27,
     [
       '+1 to All Skills',
@@ -231,9 +259,11 @@ export const earlyRunewords: Runeword[] = [
     [],
     {
       untilLevel: 70,
+      untilLabel: 'Hell',
       until: 'Hell, or a unique or set helm with skills',
       replacedBy: 'a unique or set helm with skills',
     },
+    'PD2: +5–10 Energy and +1–2 Mana after each Kill.',
   ),
   entry(
     'rhyme',
@@ -241,6 +271,7 @@ export const earlyRunewords: Runeword[] = [
     ['Shael', 'Eth'],
     2,
     'shields',
+    'Bone Shield, Preserved Head or Targe.',
     29,
     [
       '+40% Faster Block Rate',
@@ -256,16 +287,19 @@ export const earlyRunewords: Runeword[] = [
     [],
     {
       untilLevel: 55,
+      untilLabel: 'Hell',
       until: 'Hell, or once you have Spirit or a class shield',
       replacedBy: 'Spirit or a good rare shield',
     },
+    'PD2: Regenerate Mana 20% instead of 15%.',
   ),
   entry(
     'spirit',
     'Spirit',
     ['Tal', 'Thul', 'Ort', 'Amn'],
     4,
-    'swords, or shields (Paladin shields can be used at level 25; other shields need level 54; Monarch is the usual endgame shield base)',
+    'swords, or shields (Paladin shields from level 25, other shields from level 54)',
+    'Crystal Sword for the sword version; Monarch for the shield version (156 Strength).',
     25,
     [
       'Sword: +2 to All Skills, +25-35% Faster Cast Rate, +55% Faster Hit Recovery, Adds 1-50 Lightning Damage, Adds 3-14 Cold Damage, +75 Poison Damage over 5 seconds, 7% Life Stolen per Hit, +250 Defense vs. Missile, +22 Vitality, +89-112 Mana, +3-8 Magic Absorb',
@@ -276,9 +310,11 @@ export const earlyRunewords: Runeword[] = [
     [],
     {
       untilLevel: 99,
+      untilLabel: 'Endgame',
       until:
         'endgame: sword for casters, shield for Paladins and casters who can wear a Monarch',
     },
+    'PD2: +1 to All Skills, +25% Faster Hit Recovery, +11–22 Vitality, +59–82 Mana, Attacker Takes Damage of 24 and Requirements -15%.',
   ),
   entry(
     'insight',
@@ -286,6 +322,7 @@ export const earlyRunewords: Runeword[] = [
     ['Ral', 'Tir', 'Tal', 'Sol'],
     4,
     'polearms, staves or missile weapons',
+    'Any 4-socket polearm for the Act II mercenary; an ethereal elite polearm such as Colossus Voulge or Thresher later.',
     27,
     [
       'Level 12-17 Meditation Aura when equipped',
@@ -305,9 +342,11 @@ export const earlyRunewords: Runeword[] = [
     ['act2'],
     {
       untilLevel: 99,
+      untilLabel: 'Endgame on the merc',
       until: 'endgame on the Act II mercenary, until you can make Infinity',
       replacedBy: 'Infinity on the mercenary',
     },
+    'PD2: +180–240% Enhanced Damage, +15–25% Chance of Critical Strike and +10–20 to All Attributes.',
   ),
   entry(
     'smoke',
@@ -315,6 +354,7 @@ export const earlyRunewords: Runeword[] = [
     ['Nef', 'Lum'],
     2,
     'body armor',
+    'Any 2-socket body armor; a Mage Plate or Dusk Shroud keeps requirements low.',
     37,
     [
       '+20% Faster Hit Recovery',
@@ -330,8 +370,10 @@ export const earlyRunewords: Runeword[] = [
     ['act2'],
     {
       untilLevel: 70,
+      untilLabel: 'Hell',
       until: 'Hell, or once resistances come from better armor',
       replacedBy: 'Duress, Treachery or Fortitude',
     },
+    'PD2: All Resistances +30–50 instead of +50.',
   ),
 ]

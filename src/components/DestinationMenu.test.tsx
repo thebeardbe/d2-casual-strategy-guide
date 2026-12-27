@@ -59,6 +59,23 @@ describe('DestinationMenu', () => {
     expect(onNavigate).toHaveBeenCalledWith({ kind: 'runewords', version: 'lod' })
   })
 
+  it('states the active version and that the list shows what you can make in it', () => {
+    for (const version of VERSION_IDS) {
+      const { unmount } = render(<DestinationMenu version={version} onNavigate={() => {}} />)
+      const note = screen.getByText(/You are viewing/)
+      expect(note, `${version} active version`).toHaveTextContent(
+        `You are viewing ${versionName(version)}.`,
+      )
+      expect(note, `${version} makeable`).toHaveTextContent(
+        'the list shows what you can make in this version',
+      )
+      expect(document.body.textContent ?? '', `${version} no not covered`).not.toMatch(
+        /not covered/i,
+      )
+      unmount()
+    }
+  })
+
   it('offers a change-version link back to the home route', () => {
     const onNavigate = vi.fn()
     render(<DestinationMenu version="d2r" onNavigate={onNavigate} />)

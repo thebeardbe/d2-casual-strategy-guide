@@ -1,5 +1,5 @@
-import { Fragment } from 'react'
-import { formatUpgradeRecipe, runes } from '../data/runes/runes'
+import { Fragment, useEffect, useRef } from 'react'
+import { findRuneById, formatUpgradeRecipe, runes } from '../data/runes/runes'
 import { runewordsUsingRune } from '../data/runes/runewords'
 import {
   MAXROLL_RUNES_SOURCE,
@@ -7,7 +7,7 @@ import {
   RUNE_UPGRADE_ADVICE_SOURCE,
 } from '../data/runes/sources'
 import type { RuneBracket } from '../data/runes/types'
-import type { VersionId } from '../lib/version'
+import { versionLabel, type VersionId } from '../lib/version'
 import { SourceLinks } from './SourceLinks'
 
 const BRACKET_LABELS: Record<RuneBracket, string> = {
@@ -18,12 +18,33 @@ const BRACKET_LABELS: Record<RuneBracket, string> = {
 
 interface RunesProps {
   version: VersionId
+  focusedRuneId?: string
 }
 
-export function Runes({ version }: RunesProps) {
+export function Runes({ version, focusedRuneId }: RunesProps) {
+  const focusedRune = focusedRuneId ? findRuneById(focusedRuneId) : undefined
+  const focusedRowRef = useRef<HTMLTableRowElement | null>(null)
   const wastefulUpgrades = runes.flatMap((rune) =>
     rune.wastefulUpgrade ? [rune.wastefulUpgrade] : [],
   )
+
+  useEffect(() => {
+    const row = focusedRowRef.current
+    if (!focusedRune || !row) return
+    const scroll = () => {
+      if (typeof row.scrollIntoView === 'function') {
+        row.scrollIntoView({ block: 'center' })
+      }
+    }
+    scroll()
+    const frame =
+      typeof window.requestAnimationFrame === 'function' ? window.requestAnimationFrame(scroll) : 0
+    return () => {
+      if (frame && typeof window.cancelAnimationFrame === 'function') {
+        window.cancelAnimationFrame(frame)
+      }
+    }
+  }, [focusedRune])
   return (
     <article className="page">
       <header className="page__header">
@@ -67,9 +88,19 @@ export function Runes({ version }: RunesProps) {
       </section>
 
       <p className="rune-legend">
-        Bold runes are used by the runewords on this site (keep them). Plain runes are not used in
-        these runewords yet, so cubing them up is usually the better move.
+        Bold runes are used by the runewords in this guide for the active version{' '}
+        ({versionLabel(version)}). Plain runes are not used by those runewords, so cubing them up
+        is usually the better move.
       </p>
+
+      {focusedRune && (
+        <div className="rune-focus" aria-live="polite">
+          <p className="rune-focus__note">Showing {focusedRune.name}</p>
+          <a className="rune-focus__all" href={`#/${version}/runes`}>
+            Show all runes
+          </a>
+        </div>
+      )}
 
       <div className="rune-table-wrap">
         <table className="rune-table">
@@ -88,9 +119,14 @@ export function Runes({ version }: RunesProps) {
           </thead>
           <tbody>
             {runes.map((rune) => {
-              const usedBy = runewordsUsingRune(rune.name)
+              const usedBy = runewordsUsingRune(rune.name, version)
+              const focused = focusedRune?.id === rune.id
               return (
-                <tr key={rune.id}>
+                <tr
+                  key={rune.id}
+                  className={focused ? 'rune-row rune-row--focused' : 'rune-row'}
+                  ref={focused ? focusedRowRef : undefined}
+                >
                   <td data-label="Order">{rune.order}</td>
                   <td data-label="Rune">
                     <span

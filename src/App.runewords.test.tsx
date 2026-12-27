@@ -18,6 +18,7 @@ function sectionsNav() {
 
 beforeEach(() => {
   window.localStorage.clear()
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
 
 afterEach(() => {
@@ -77,6 +78,39 @@ describe('App runeword detail route', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Runewords' })).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(24)
     expect(screen.queryByText('That runeword is not in this guide.')).not.toBeInTheDocument()
+  })
+
+  it('shows an unavailable notice naming LoD and Reign of the Warlock on a RotW-only detail URL', () => {
+    loadAt('#/lod/runewords/authority')
+
+    const notice = screen.getByRole('note')
+    expect(notice).toHaveClass('runeword-detail__notice')
+    expect(notice).toHaveTextContent('This runeword is not available in LoD.')
+    expect(notice).toHaveTextContent('Works in: D2R · Reign of the Warlock.')
+    expect(screen.getByRole('heading', { level: 1, name: 'Authority' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to the runewords' })).toHaveAttribute(
+      'href',
+      '#/lod/runewords',
+    )
+  })
+
+  it('shows an unavailable notice on the PD2 detail URL for the D2R-only Mosaic', () => {
+    loadAt('#/pd2/runewords/mosaic')
+
+    const notice = screen.getByRole('note')
+    expect(notice).toHaveClass('runeword-detail__notice')
+    expect(notice).toHaveTextContent('This runeword is not available in PD2.')
+    expect(notice).toHaveTextContent('Works in: D2R, D2R · Reign of the Warlock.')
+    expect(screen.getByRole('heading', { level: 1, name: 'Mosaic' })).toBeInTheDocument()
+  })
+
+  it('does not show the unavailable notice for an available runeword URL', () => {
+    loadAt('#/lod/runewords/stealth')
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Stealth' })).toBeInTheDocument()
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+    expect(document.querySelector('.runeword-detail__notice')).toBeNull()
+    expect(screen.queryByText(/not available in/)).not.toBeInTheDocument()
   })
 
   it('returns to the runewords list via the back link', async () => {

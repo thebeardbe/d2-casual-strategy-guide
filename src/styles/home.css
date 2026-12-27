@@ -163,8 +163,10 @@
 }
 
 .destination-card {
+  position: relative;
   display: block;
   padding: 22px 20px;
+  cursor: pointer;
   border: 1px solid var(--frame-edge);
   border-radius: 4px;
   background:
@@ -194,6 +196,20 @@
   font-size: 15.5px;
   line-height: 1.5;
   color: var(--ink-soft);
+}
+
+.destination-card__more {
+  display: block;
+  margin-top: 14px;
+  font-size: 13.5px;
+  color: var(--gold);
+  text-decoration: underline;
+  text-decoration-color: rgba(201, 164, 92, 0.4);
+  text-underline-offset: 3px;
+}
+
+.destination-card:hover .destination-card__more {
+  color: #e6c987;
 }
 
 .menu__note {

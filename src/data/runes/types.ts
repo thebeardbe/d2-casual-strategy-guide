@@ -1,3 +1,5 @@
+import type { VersionId } from '../../lib/version'
+
 export interface Source {
   label: string
   url: string
@@ -60,6 +62,8 @@ export interface RunewordVendor {
 
 export interface RunewordUseful {
   untilLevel: number
+  /** Short phase label shown on overview cards. */
+  untilLabel: string
   until: string
   replacedBy?: string
 }
@@ -71,13 +75,21 @@ export interface Runeword {
   /** Rune names in the order they must be socketed. */
   runes: string[]
   sockets: number
-  /** Base item types, including any base notes from the source. */
+  /** Short base item types shown on overview cards. */
   base: string
+  /** Base examples and notes shown on the detail page. */
+  baseDetail: string
+  /** Short where-to-find note for the base item on the detail page. */
+  baseFind?: string
   level: number
   classes: ClassId[]
   mercenaries: MercenaryId[]
   useful: RunewordUseful
   vendor?: RunewordVendor
+  /** Versions where this runeword can be made. */
+  versions: VersionId[]
+  /** Short note describing how Project Diablo II changes this runeword. */
+  pd2Note?: string
   stats: string[]
   why: string
   sources: Source[]

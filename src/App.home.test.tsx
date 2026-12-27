@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { App } from './App'
+import indexHtml from '../index.html?raw'
 import { VERSION_STORAGE_KEY, versionLabel } from './lib/version'
 
 function resetHash() {
@@ -21,6 +22,7 @@ function destinationLink(title: 'Maps' | 'Runes' | 'Runewords') {
 
 beforeEach(() => {
   window.localStorage.clear()
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
 
 afterEach(() => {
@@ -35,11 +37,16 @@ describe('App home and versions', () => {
     render(<App />)
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Diablo II Casual Player Strategy Guide' }),
+      screen.getByRole('heading', { level: 1, name: 'Diablo II Casual Strategy Guide' }),
     ).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Guide sections' })).not.toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Acts' })).not.toBeInTheDocument()
+    expect(screen.getByText('for LoD, PD2 and D2R')).toBeInTheDocument()
     expect(window.location.hash).toBe('')
+  })
+
+  it('uses the guide title as the document title', () => {
+    expect(indexHtml).toMatch(/<title>Diablo II Casual Strategy Guide<\/title>/)
   })
 
   it('stores the chosen LoD version and opens its destination menu', () => {
@@ -168,6 +175,27 @@ describe('App home and versions', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Diablo II: Lord of Destruction' }),
     ).toBeInTheDocument()
+  })
+
+  it('never uses the phrase "not covered" on home, menu, runes or runewords pages', () => {
+    const hashes = [
+      '#/',
+      '#/lod',
+      '#/d2r',
+      '#/d2r-rotw',
+      '#/pd2',
+      '#/lod/runes',
+      '#/pd2/runes',
+      '#/lod/runewords',
+      '#/pd2/runewords',
+    ]
+    for (const hash of hashes) {
+      const { unmount } = loadAt(hash)
+      expect(document.body.textContent ?? '', hash).not.toMatch(/not covered/i)
+      unmount()
+      cleanup()
+      resetHash()
+    }
   })
 
   it('warns and still renders when localStorage throws', () => {

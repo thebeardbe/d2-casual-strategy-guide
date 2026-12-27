@@ -19,6 +19,7 @@ function actNav() {
 
 beforeEach(() => {
   window.localStorage.clear()
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
 
 afterEach(() => {

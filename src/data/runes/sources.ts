@@ -30,6 +30,16 @@ export const MAXROLL_RUNES_SOURCE: Source = {
   url: 'https://maxroll.gg/d2/items/runes',
 }
 
+export const PD2_WIKI_SOURCE: Source = {
+  label: 'Project Diablo 2 wiki: All Runewords',
+  url: 'https://wiki.projectdiablo2.com/wiki/All_Runewords',
+}
+
+export const D2R_ADDED_SOURCE: Source = {
+  label: 'D2Runewizard: All Diablo 2 Resurrected Runewords',
+  url: 'https://d2runewizard.com/runewords',
+}
+
 export const MERCENARY_SOURCE: Source = {
   label: 'Maxroll Mercenary mechanics',
   url: 'https://maxroll.gg/d2/resources/mercenary-mechanics',
@@ -57,4 +67,6 @@ export const RUNEWORD_PAGE_SOURCES: Source[] = [
   MERCENARY_SOURCE,
   WARLOCK_FIRE_SOURCE,
   WARLOCK_ECHO_SOURCE,
+  D2R_ADDED_SOURCE,
+  PD2_WIKI_SOURCE,
 ]

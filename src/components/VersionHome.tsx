@@ -11,7 +11,7 @@ export function VersionHome({ onChoose }: VersionHomeProps) {
   return (
     <section className="home">
       <header className="home__header">
-        <h1 className="home__title">Diablo II Casual Player Strategy Guide</h1>
+        <h1 className="home__title">Diablo II Casual Strategy Guide</h1>
         <p className="home__intro">
           Pick the game you are playing. This guide keeps that choice in your links and in this
           browser.

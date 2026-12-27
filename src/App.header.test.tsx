@@ -22,6 +22,7 @@ function sectionsNav() {
 
 beforeEach(() => {
   window.localStorage.clear()
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
 })
 
 afterEach(() => {
@@ -99,14 +100,23 @@ describe('App header', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Act I')
   })
 
+  it('shows the guide title as the brand and keeps the subtitle', () => {
+    loadAt('#/lod/runes')
+
+    expect(
+      screen.getByRole('link', { name: 'Diablo II Casual Strategy Guide' }),
+    ).toHaveAttribute('href', '#/')
+    expect(screen.getByText('for LoD, PD2 and D2R')).toBeInTheDocument()
+  })
+
   it('returns home when the brand is clicked', () => {
     loadAt('#/pd2/runes')
 
-    fireEvent.click(screen.getByRole('link', { name: 'Diablo II Strategy Guide' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Diablo II Casual Strategy Guide' }))
 
     expect(window.location.hash).toBe('#/')
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Diablo II Casual Player Strategy Guide' }),
+      screen.getByRole('heading', { level: 1, name: 'Diablo II Casual Strategy Guide' }),
     ).toBeInTheDocument()
   })
 
@@ -117,7 +127,7 @@ describe('App header', () => {
 
     expect(window.location.hash).toBe('#/')
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Diablo II Casual Player Strategy Guide' }),
+      screen.getByRole('heading', { level: 1, name: 'Diablo II Casual Strategy Guide' }),
     ).toBeInTheDocument()
   })
 })

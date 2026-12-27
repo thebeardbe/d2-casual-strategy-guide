@@ -1,7 +1,10 @@
+import type { VersionId } from '../../lib/version'
 import type { ClassId, MercenaryId, Runeword, RunewordUseful, Source } from './types'
 import { RUNEWORD_LEVEL_SOURCE, RUNEWORD_SOURCE } from './sources'
+import { BASE_FIND } from './baseFind'
 
 const SOURCES: Source[] = [RUNEWORD_SOURCE, RUNEWORD_LEVEL_SOURCE]
+const ALL_VERSIONS: VersionId[] = ['lod', 'd2r', 'd2r-rotw', 'pd2']
 
 function entry(
   id: string,
@@ -9,12 +12,14 @@ function entry(
   runes: string[],
   sockets: number,
   base: string,
+  baseDetail: string,
   level: number,
   stats: string[],
   why: string,
   classes: ClassId[],
   mercenaries: MercenaryId[],
   useful: RunewordUseful,
+  pd2Note?: string,
 ): Runeword {
   return {
     id,
@@ -23,10 +28,14 @@ function entry(
     runes,
     sockets,
     base,
+    baseDetail,
+    baseFind: BASE_FIND[id],
     level,
     classes,
     mercenaries,
     useful,
+    versions: [...ALL_VERSIONS],
+    ...(pd2Note ? { pd2Note } : {}),
     stats,
     why,
     sources: SOURCES,
@@ -40,6 +49,7 @@ export const midRunewords: Runeword[] = [
     ['Shael', 'Thul', 'Lem'],
     3,
     'body armor',
+    'Mage Plate for yourself, an ethereal Mage Plate for the mercenary.',
     43,
     [
       '5% Chance to cast Level 15 Fade when struck',
@@ -55,9 +65,11 @@ export const midRunewords: Runeword[] = [
     ['act2', 'act5'],
     {
       untilLevel: 99,
+      untilLabel: 'Endgame on the merc',
       until: 'endgame mercenary armor, until Fortitude or Chains of Honor',
       replacedBy: 'Fortitude or Chains of Honor',
     },
+    'PD2: 15% chance to cast level 21 Mind Blast when struck instead of Fade.',
   ),
   entry(
     'duress',
@@ -65,6 +77,7 @@ export const midRunewords: Runeword[] = [
     ['Shael', 'Um', 'Thul'],
     3,
     'body armor',
+    'Mage Plate, or a heavier armor if you have the Strength.',
     47,
     [
       '+40% Faster Hit Recovery',
@@ -82,9 +95,11 @@ export const midRunewords: Runeword[] = [
     ['act2', 'act5'],
     {
       untilLevel: 80,
+      untilLabel: 'Late Hell',
       until: 'late Hell, or once you can make Fortitude',
       replacedBy: 'Fortitude',
     },
+    'PD2: +40–80% Enhanced Damage instead of +10–20%.',
   ),
   entry(
     'oath',
@@ -92,6 +107,7 @@ export const midRunewords: Runeword[] = [
     ['Shael', 'Pul', 'Mal', 'Lum'],
     4,
     'swords, axes or maces',
+    'Balrog Blade or another elite 4-socket base; ethereal is fine because Oath is Indestructible.',
     49,
     [
       '30% Chance to cast Level 20 Bone Spirit on striking',
@@ -111,9 +127,11 @@ export const midRunewords: Runeword[] = [
     [],
     {
       untilLevel: 80,
+      untilLabel: 'Hell',
       until: 'Hell, or once you can make Grief or Breath of the Dying',
       replacedBy: 'Grief or Breath of the Dying',
     },
+    'PD2: no Iron Golem charges, and Heart of Wolverine replenishes 1 charge in 3 seconds.',
   ),
   entry(
     'obedience',
@@ -121,6 +139,7 @@ export const midRunewords: Runeword[] = [
     ['Hel', 'Ko', 'Thul', 'Eth', 'Fal'],
     5,
     'polearms',
+    'Ethereal elite polearms such as Giant Thresher, Thresher, Matriarchal Spear or Mancatcher.',
     41,
     [
       '30% Chance to cast Level 21 Enchant when you Kill an Enemy',
@@ -141,8 +160,10 @@ export const midRunewords: Runeword[] = [
     ['act2'],
     {
       untilLevel: 99,
+      untilLabel: 'Endgame on the merc',
       until: 'endgame on the Act II mercenary, until you can make Infinity',
       replacedBy: 'Infinity on the mercenary',
     },
+    'PD2: +280–320% Enhanced Damage instead of +370%, and the Enchant proc is Enchant Fire.',
   ),
 ]

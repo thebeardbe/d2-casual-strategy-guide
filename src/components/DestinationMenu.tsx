@@ -45,14 +45,18 @@ export function DestinationMenu({ version, onNavigate }: DestinationMenuProps) {
           >
             <h2 className="destination-card__title">{destination.title}</h2>
             <p className="destination-card__detail">{destination.detail}</p>
+            <span className="destination-card__more" aria-hidden="true">
+              More details
+            </span>
           </a>
         ))}
       </div>
 
       <p className="menu__note">
-        The rune and runeword tables on this site are the classic ones shared by LoD and D2R.
-        Version-specific additions (D2R's newer runewords, PD2's custom runewords and Warlock
-        expansion content) are not covered yet.
+        You are viewing {versionName(version)}. This guide covers the runewords most builds use,
+        and the list shows what you can make in this version. Classic runewords work in all three
+        games, and additions from D2R, Reign of the Warlock and Project Diablo II are marked with
+        the versions they exist in. The Warlock is a class in Reign of the Warlock only.
       </p>
 
       <a

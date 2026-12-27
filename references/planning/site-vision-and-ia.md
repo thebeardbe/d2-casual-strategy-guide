@@ -99,8 +99,9 @@ finishes reading.
 - Runewords is its own destination next to Maps and Runes.
 - The D2R card carries a preselected Reign of the Warlock toggle; choosing the
   card selects `d2r-rotw` when checked and `d2r` when unchecked.
-- Runes and runewords use the classic tables shared by LoD and D2R for now;
-  version-specific additions are recorded as deferred work in `NOTES.md`.
+- Runes and runewords started from the classic tables shared by LoD and D2R;
+  the version coverage update below adds the D2R, Reign of the Warlock and PD2
+  entries.
 
 ## Update 2026-12-27: rune usage emphasis and runeword detail pages
 
@@ -116,3 +117,30 @@ finishes reading.
   bases, stats and level requirements remain sourced from the existing
   references. Rune find sources come from the Maxroll runes page, and mercenary
   labels from Maxroll's mercenary mechanics guide.
+
+## Update 2026-12-27: version coverage for runes and runewords
+
+- Runewords now carry a `versions` list, and the Runewords page, Rune usage
+  links and linked runeword names all filter through the active version. Classic
+  runewords list all four ids (`lod`, `d2r`, `d2r-rotw`, `pd2`); D2R additions
+  list the D2R ids; Reign of the Warlock runewords list `d2r-rotw` only; PD2
+  custom runewords list `pd2` only.
+- The guide covers 59 entries: the classic 24, 15 D2R additions, PD2 variants of
+  Pattern and Plague (where the runes differ), 5 Reign of the Warlock runewords
+  and 13 PD2 custom runewords. Data lives in `runewords-d2r.ts`,
+  `runewords-rotw.ts` and `runewords-pd2.ts`; `runewords.ts` composes them and
+  derives the Early, Mid and Endgame groups from the `stage` field.
+- PD2 differences are handled as notes rather than a fork for every word:
+  classic stats keep their LoD and D2R values, `pd2Note` describes the PD2
+  change, and the detail page shows a styled Project Diablo II box with a link
+  to the PD2 wiki when PD2 is active. Pattern and Plague are separate PD2
+  entries because their runes and stats differ.
+- The Runeword detail page shows a Works in line for each word, and the
+  destination menu explains that the list shows what you can make in the
+  selected version. The old coverage disclaimer is gone from the site. Deferred
+  items are now quiver runewords, PD2-only bases, remaining non-curated
+  runewords and the builds pages, recorded in `NOTES.md`.
+- Sources were checked against the PD2 wiki Before/After tables, D2Runewizard
+  for D2R and Reign of the Warlock runes, levels and stats, and Maxroll for the
+  D2R additions. The RPGStash guide returned 403 to curl; the Reign of the
+  Warlock lines were verified against D2Runewizard instead.

@@ -9,7 +9,7 @@ import { Runewords } from './components/Runewords'
 import { VersionHome } from './components/VersionHome'
 import { VersionSwitcher } from './components/VersionSwitcher'
 import { availableActs, areasInOrder, findAct, findArea, ROMAN_NUMERALS } from './data/acts'
-import { useRoute } from './lib/route'
+import { routeToHash, useRoute } from './lib/route'
 
 export function App() {
   const [route, navigate] = useRoute()
@@ -19,7 +19,7 @@ export function App() {
   const version = route.kind === 'home' ? undefined : route.version
   const showMapsControls = route.kind === 'act' || route.kind === 'guide'
   const destination =
-    route.kind === 'runes'
+    route.kind === 'runes' || route.kind === 'rune'
       ? 'runes'
       : route.kind === 'runewords' || route.kind === 'runeword'
         ? 'runewords'
@@ -27,11 +27,19 @@ export function App() {
           ? 'maps'
           : null
 
+  const routeHash = routeToHash(route)
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [routeHash])
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
       if (event.key === 'Escape') {
-        if (route.kind === 'runeword') {
+        if (route.kind === 'rune') {
+          navigate({ kind: 'runes', version: route.version })
+        } else if (route.kind === 'runeword') {
           navigate({ kind: 'runewords', version: route.version })
         } else if (route.kind === 'guide' || (route.kind === 'act' && area)) {
           navigate({ kind: 'act', version: route.version, act: act.number })
@@ -70,7 +78,7 @@ export function App() {
               navigate({ kind: 'home' })
             }}
           >
-            Diablo II Strategy Guide
+            Diablo II Casual Strategy Guide
           </a>
           <p className="tabs__subtitle">for LoD, PD2 and D2R</p>
         </div>
@@ -126,8 +134,11 @@ export function App() {
           <VersionHome onChoose={(nextVersion) => navigate({ kind: 'menu', version: nextVersion })} />
         ) : route.kind === 'menu' ? (
           <DestinationMenu version={route.version} onNavigate={navigate} />
-        ) : route.kind === 'runes' ? (
-          <Runes version={route.version} />
+        ) : route.kind === 'runes' || route.kind === 'rune' ? (
+          <Runes
+            version={route.version}
+            focusedRuneId={route.kind === 'rune' ? route.runeId : undefined}
+          />
         ) : route.kind === 'runewords' ? (
           <Runewords version={route.version} />
         ) : route.kind === 'runeword' ? (

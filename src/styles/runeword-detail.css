@@ -69,15 +69,54 @@
   border-bottom: none;
 }
 
+.runeword-card__name-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 4px;
+}
+
 .runeword-card__name-link:hover {
   color: var(--gold);
 }
 
+.runeword-card__name-link:focus-visible {
+  box-shadow: none;
+}
+
+.runeword-card__name-link:focus-visible::after {
+  box-shadow: var(--focus);
+}
+
+.runeword-card__runes a,
+.runeword-card__useful a,
+.runeword-card__replaced a {
+  position: relative;
+  z-index: 1;
+}
+
 .runeword-card__classes {
   margin: 6px 0 0;
+  overflow: hidden;
   font-size: 13.5px;
   line-height: 1.45;
   color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.runeword-card__use {
+  margin: 12px 0 2px;
+}
+
+.runeword-card__use-label {
+  display: block;
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold);
 }
 
 .runeword-card__useful {
@@ -85,6 +124,13 @@
   font-size: 13.5px;
   line-height: 1.45;
   color: var(--gold);
+}
+
+.runeword-card__replaced {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--muted);
 }
 
 /* Runeword detail --------------------------------------------------------- */
@@ -106,6 +152,58 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--gold);
+}
+
+.runeword-detail__works-in {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.runeword-detail__notice {
+  max-width: 76ch;
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid #3d342a;
+  border-left: 3px solid var(--gold);
+  border-radius: 3px;
+  background: #120f0c;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.pd2-note {
+  max-width: 76ch;
+  margin-top: 22px;
+  padding: 14px 18px;
+  border: 1px solid #4a3a28;
+  border-left: 3px solid var(--gold);
+  border-radius: 3px;
+  background: #120f0c;
+}
+
+.pd2-note__title {
+  margin: 0 0 6px;
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.pd2-note__text {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.pd2-note__source {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .runeword-detail .page__title {
@@ -131,6 +229,58 @@
   font-size: 15.5px;
   line-height: 1.5;
   color: var(--ink-soft);
+}
+
+.runeword-detail__find {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.runeword-detail__find-label {
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.base-guide {
+  margin-top: 26px;
+}
+
+.base-guide__list {
+  margin: 0 0 8px;
+  padding-left: 20px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.base-guide__list li + li {
+  margin-top: 4px;
+}
+
+.runeword-detail__subheading {
+  margin: 14px 0 4px;
+  font-family: var(--display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.runeword-detail__list {
+  margin: 0 0 4px;
+  padding-left: 20px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.runeword-detail__list li + li {
+  margin-top: 2px;
 }
 
 .runeword-detail__placeholder {

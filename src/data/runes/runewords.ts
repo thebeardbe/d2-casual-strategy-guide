@@ -1,28 +1,62 @@
+import type { VersionId } from '../../lib/version'
 import type { Runeword, RunewordStage } from './types'
 import { earlyRunewords } from './runewords-early'
 import { midRunewords } from './runewords-mid'
 import { endgameRunewords } from './runewords-endgame'
+import { d2rRunewords } from './runewords-d2r'
+import { rotwRunewords } from './runewords-rotw'
+import { pd2Runewords } from './runewords-pd2'
 
-export { earlyRunewords, midRunewords, endgameRunewords }
+export {
+  earlyRunewords,
+  midRunewords,
+  endgameRunewords,
+  d2rRunewords,
+  rotwRunewords,
+  pd2Runewords,
+}
 export { RUNEWORD_PAGE_SOURCES, RUNE_PAGE_SOURCES } from './sources'
+export { linkifyRunewords } from '../../lib/linkify'
 
-/** The 24 curated runewords, in the order they are shown on the page. */
-export const runewords: Runeword[] = [...earlyRunewords, ...midRunewords, ...endgameRunewords]
-
-export const RUNEWORD_STAGES: { id: RunewordStage; label: string; runewords: Runeword[] }[] = [
-  { id: 'early', label: 'Early', runewords: earlyRunewords },
-  { id: 'mid', label: 'Mid', runewords: midRunewords },
-  { id: 'endgame', label: 'Endgame', runewords: endgameRunewords },
+/** Every curated runeword across all supported versions. */
+export const runewords: Runeword[] = [
+  ...earlyRunewords,
+  ...midRunewords,
+  ...endgameRunewords,
+  ...d2rRunewords,
+  ...rotwRunewords,
+  ...pd2Runewords,
 ]
+
+const STAGE_DEFS: { id: RunewordStage; label: string }[] = [
+  { id: 'early', label: 'Early' },
+  { id: 'mid', label: 'Mid' },
+  { id: 'endgame', label: 'Endgame' },
+]
+
+/** Stage groups derived from each runeword's stage field, not file membership. */
+export const RUNEWORD_STAGES: { id: RunewordStage; label: string; runewords: Runeword[] }[] =
+  STAGE_DEFS.map((stage) => ({
+    id: stage.id,
+    label: stage.label,
+    runewords: runewords.filter((word) => word.stage === stage.id),
+  }))
 
 export function findRunewordById(id: string): Runeword | undefined {
   return runewords.find((entry) => entry.id === id.toLowerCase())
 }
 
-/** Curated runewords that use this rune, in the order they are shown on the page. */
-export function runewordsUsingRune(runeName: string): Runeword[] {
+/** Runewords that can be made in the selected version. */
+export function runewordsForVersion(version: VersionId): Runeword[] {
+  return runewords.filter((word) => word.versions.includes(version))
+}
+
+/** Curated runewords for this version that use this rune, in the order shown on the page. */
+export function runewordsUsingRune(runeName: string, version: VersionId): Runeword[] {
   const lower = runeName.toLowerCase()
-  return runewords.filter((word) => word.runes.some((rune) => rune.toLowerCase() === lower))
+  return runewordsForVersion(version).filter((word) =>
+    word.runes.some((rune) => rune.toLowerCase() === lower),
+  )
 }
 
 export const LEVEL_BANDS: { id: string; label: string; from: number; to: number }[] = [
