@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { AreaDetail } from './components/AreaDetail'
+import { AreasByLevel } from './components/AreasByLevel'
 import { DestinationMenu } from './components/DestinationMenu'
 import { Flowchart } from './components/Flowchart'
 import { Guide } from './components/Guide'
@@ -17,7 +18,7 @@ export function App() {
   const act = findAct(actNumber) ?? availableActs[0]
   const area = route.kind === 'act' ? findArea(act, route.areaId) : undefined
   const version = route.kind === 'home' ? undefined : route.version
-  const showMapsControls = route.kind === 'act' || route.kind === 'guide'
+  const showMapsControls = route.kind === 'act' || route.kind === 'guide' || route.kind === 'areas'
   const destination =
     route.kind === 'runes' || route.kind === 'rune'
       ? 'runes'
@@ -116,6 +117,13 @@ export function App() {
             >
               How to read a map
             </button>
+            <button
+              type="button"
+              className={`tabs__guide${route.kind === 'areas' ? ' tabs__guide--active' : ''}`}
+              onClick={() => navigate({ kind: 'areas', version })}
+            >
+              Areas by level
+            </button>
           </div>
         )}
 
@@ -143,6 +151,8 @@ export function App() {
           <Runewords version={route.version} />
         ) : route.kind === 'runeword' ? (
           <RunewordDetail version={route.version} runewordId={route.runewordId} />
+        ) : route.kind === 'areas' ? (
+          <AreasByLevel version={route.version} filter={route.filter} onNavigate={navigate} />
         ) : route.kind === 'guide' ? (
           <Guide onBack={() => navigate({ kind: 'act', version: route.version, act: act.number })} />
         ) : area ? (

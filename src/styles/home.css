@@ -238,6 +238,27 @@
   border-color: var(--gold);
 }
 
+
+/* Areas by level ----------------------------------------------------------- */
+
+.areas-filters {
+  margin-top: 20px;
+}
+
+.areas-note {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.areas-table {
+  min-width: 640px;
+}
+
+.areas-table a {
+  font-weight: 700;
+}
+
 @media (max-width: 640px) {
   .home {
     padding: 32px 16px 56px;

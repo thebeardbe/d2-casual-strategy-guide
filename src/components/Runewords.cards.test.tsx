@@ -61,6 +61,7 @@ function linksIn(container: Element) {
 describe('Runewords page cards', () => {
   it('renders cards in the required order with rune badges, short base, advice, stats and use block', () => {
     render(<Runewords version="lod" />)
+    fireEvent.click(viewButton('All runewords'))
 
     for (const word of runewordsForVersion('lod')) {
       const card = cardFor(word.name)
@@ -170,14 +171,17 @@ describe('Runewords page cards', () => {
 
   it('shows the right version entries and counts on LoD, d2r-rotw and PD2', () => {
     const lod = render(<Runewords version="lod" />)
-    expect(countLine()).toHaveTextContent('Showing 24 of 24 runewords for LoD in Most used.')
-    expect(visibleCardNames()).toHaveLength(24)
+    expect(countLine()).toHaveTextContent('Showing 20 of 20 runewords for LoD in Most used.')
+    expect(visibleCardNames()).toHaveLength(20)
     for (const name of ['Pattern', 'Plague', 'Deception', 'Authority', 'Mosaic', 'Zenith']) {
       expect(visibleCardNames(), `LoD should hide ${name}`).not.toContain(name)
     }
     lod.unmount()
 
     const rotw = render(<Runewords version="d2r-rotw" />)
+    expect(countLine()).toHaveTextContent(
+      'Showing 30 of 30 runewords for D2R · Reign of the Warlock in Most used.',
+    )
     expectCards(['Authority', 'Void', 'Pattern', 'Mosaic', 'Coven'], true)
     expectCards(['Deception', 'Zenith', 'Finesse', 'Ferocity'], false)
     expect(within(cardFor('Pattern')).getByRole('link', { name: 'Pattern' })).toHaveAttribute(
@@ -186,8 +190,10 @@ describe('Runewords page cards', () => {
     )
     rotw.unmount()
 
-    render(<Runewords version="pd2" />)
-    expectCards(['Deception', 'Zenith', 'Pattern'], true)
+    const pd2 = render(<Runewords version="pd2" />)
+    expect(countLine()).toHaveTextContent('Showing 26 of 26 runewords for PD2 in Most used.')
+    expectCards(['Pattern', 'Deception', 'Finesse', 'Neophyte', 'Purity', 'Epiphany'], true)
+    expectCards(['Zenith', 'Ferocity', 'Innocence', 'Plague'], false)
     expectCards(['Mosaic', 'Authority', 'Void', 'Metamorphosis', 'Cure'], false)
     const pattern = cardFor('Pattern')
     expect(pattern).toHaveTextContent('Tal → Ort → Tir')
@@ -196,6 +202,9 @@ describe('Runewords page cards', () => {
       'href',
       '#/pd2/runewords/pattern-pd2',
     )
+    fireEvent.click(viewButton('All runewords'))
+    expectCards(['Zenith', 'Ferocity', 'Innocence', 'Plague'], true)
+    pd2.unmount()
   })
 
   it('shows PD2 Pattern replacement guidance without a linked Mosaic on the card', () => {
@@ -213,6 +222,7 @@ describe('Runewords page cards', () => {
 
   it('links rune badges on cards to the rune focus route for the active version', () => {
     const lod = render(<Runewords version="lod" />)
+    fireEvent.click(viewButton('All runewords'))
     const stealth = cardFor('Stealth')
     expect(within(stealth).getByRole('link', { name: 'Tal' })).toHaveAttribute(
       'href',
@@ -273,6 +283,7 @@ describe('Runewords page cards', () => {
 
   it('linkifies runeword names in replaced-by guidance on cards', () => {
     render(<Runewords version="lod" />)
+    fireEvent.click(viewButton('All runewords'))
 
     expect(linksIn(cardFor('Nadir').querySelector('.runeword-card__replaced')!)).toEqual([
       { text: 'Lore', href: '#/lod/runewords/lore' },
@@ -300,23 +311,57 @@ describe('Runewords page cards', () => {
     ])
   })
 
-  it('shows the PD2 note on cards only on pd2', () => {
+  it('shows PD2 stats in place of classic stats on cards only on pd2, with no PD2 note', () => {
     const pd2 = render(<Runewords version="pd2" />)
-    expect(cardFor('Stealth').querySelector('.runeword-card__pd2')).toHaveTextContent(
-      findRunewordById('stealth')!.pd2Note!,
-    )
-    expect(cardFor('Steel').querySelector('.runeword-card__pd2')).toBeNull()
-    expect(cardFor('Wisdom').querySelector('.runeword-card__pd2')).toHaveTextContent(
-      findRunewordById('wisdom')!.pd2Note!,
-    )
+    fireEvent.click(viewButton('All runewords'))
+
+    const stealth = findRunewordById('stealth')!
+    const stealthCard = cardFor('Stealth')
+    expect(
+      [...stealthCard.querySelectorAll('.runeword-card__stats li')].map((item) => item.textContent),
+    ).toEqual(stealth.pd2Stats)
+    expect(stealthCard).toHaveTextContent('+10% Faster Run/Walk')
+    expect(stealthCard).toHaveTextContent('+20% Faster Cast Rate')
+    expect(stealthCard).toHaveTextContent('+20% Faster Hit Recovery')
+    expect(stealthCard).not.toHaveTextContent('+25% Faster Run/Walk')
+    expect(stealthCard).not.toHaveTextContent('+25% Faster Cast Rate')
+    expect(stealthCard).not.toHaveTextContent('+25% Faster Hit Recovery')
+    expect(stealthCard.querySelector('.runeword-card__pd2')).toBeNull()
+
+    const steel = findRunewordById('steel')!
+    const steelCard = cardFor('Steel')
+    expect(
+      [...steelCard.querySelectorAll('.runeword-card__stats li')].map((item) => item.textContent),
+    ).toEqual(steel.stats)
+    expect(steelCard.querySelector('.runeword-card__pd2')).toBeNull()
+
+    const wisdom = findRunewordById('wisdom')!
+    const wisdomCard = cardFor('Wisdom')
+    expect(
+      [...wisdomCard.querySelectorAll('.runeword-card__stats li')].map((item) => item.textContent),
+    ).toEqual(wisdom.pd2Stats)
+    expect(wisdomCard.querySelector('.runeword-card__pd2')).toBeNull()
+    expect(document.querySelector('.runeword-card__pd2')).toBeNull()
     pd2.unmount()
 
     for (const version of ['lod', 'd2r', 'd2r-rotw'] as VersionId[]) {
       const { unmount } = render(<Runewords version={version} />)
-      expect(cardFor('Stealth').querySelector('.runeword-card__pd2'), `${version} Stealth`).toBeNull()
+      const stealthCard = cardFor('Stealth')
+      expect(stealthCard, `${version} Stealth`).toHaveTextContent('+25% Faster Run/Walk')
+      expect(stealthCard, `${version} Stealth`).not.toHaveTextContent('+10% Faster Run/Walk')
+      expect(stealthCard.querySelector('.runeword-card__pd2'), `${version} Stealth`).toBeNull()
       if (version !== 'lod') {
-        expect(cardFor('Wisdom').querySelector('.runeword-card__pd2'), `${version} Wisdom`).toBeNull()
+        const classicWisdom = findRunewordById('wisdom')!
+        const wisdomCard = cardFor('Wisdom')
+        expect(
+          [...wisdomCard.querySelectorAll('.runeword-card__stats li')].map(
+            (item) => item.textContent,
+          ),
+          `${version} Wisdom`,
+        ).toEqual(classicWisdom.stats)
+        expect(wisdomCard.querySelector('.runeword-card__pd2'), `${version} Wisdom`).toBeNull()
       }
+      expect(document.querySelector('.runeword-card__pd2'), `${version} no note`).toBeNull()
       unmount()
     }
   })

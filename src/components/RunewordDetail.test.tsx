@@ -176,6 +176,15 @@ describe('Runeword detail page', () => {
     ])
   })
 
+  it('describes Stealth as early armor for almost any build, not only casters', () => {
+    const stealth = findRunewordById('stealth')!
+    expect(stealth.why).toMatch(/Almost every build/i)
+    expect(stealth.why).toMatch(/run speed, cast rate, hit recovery, stamina and mana regen/i)
+    expect(stealth.why).not.toMatch(/for casters/i)
+    render(<RunewordDetail version="lod" runewordId="stealth" />)
+    expect(sectionFor('Why use it')).toHaveTextContent(stealth.why)
+  })
+
   it('shows Mercenary item and the mercenary list without a class list for mercenary-only words', () => {
     for (const runewordId of ['obedience', 'infinity']) {
       const word = findRunewordById(runewordId)!

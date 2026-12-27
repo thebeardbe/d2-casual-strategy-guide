@@ -60,7 +60,7 @@ describe('Runewords page', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Runewords' })).toBeInTheDocument()
     const views = within(screen.getByRole('group', { name: 'Runeword views' }))
-    expect(views.getByRole('button', { name: 'Most used (39)' })).toHaveAttribute(
+    expect(views.getByRole('button', { name: 'Most used (30)' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
@@ -70,7 +70,7 @@ describe('Runewords page', () => {
     )
     expect(screen.getByText('Sorted by required level.')).toBeInTheDocument()
     expect(countLine()).toHaveTextContent(
-      'Showing 39 of 39 runewords for D2R · Reign of the Warlock in Most used.',
+      'Showing 30 of 30 runewords for D2R · Reign of the Warlock in Most used.',
     )
     expect(countLine()).toHaveAttribute('aria-live', 'polite')
     expect(screen.queryByRole('heading', { level: 2, name: 'Early' })).not.toBeInTheDocument()
@@ -83,17 +83,17 @@ describe('Runewords page', () => {
 
   it('uses the shortlist view by default and sorts both views by level then name', () => {
     const shortlistCounts: Record<VersionId, number> = {
-      lod: 24,
-      d2r: 35,
-      'd2r-rotw': 39,
-      pd2: 39,
+      lod: 20,
+      d2r: 27,
+      'd2r-rotw': 30,
+      pd2: 26,
     }
     const totals: Record<VersionId, number> = { lod: 24, d2r: 39, 'd2r-rotw': 44, pd2: 45 }
 
     for (const version of VERSION_IDS) {
       const { unmount } = render(<Runewords version={version} />)
       const all = runewordsForVersion(version)
-      const shortlist = all.filter((word) => word.shortlist)
+      const shortlist = all.filter((word) => word.shortlist.includes(version))
 
       expect(viewButton('Most used')).toHaveTextContent(`Most used (${shortlist.length})`)
       expect(viewButton('All runewords')).toHaveTextContent(`All runewords (${all.length})`)
@@ -119,15 +119,46 @@ describe('Runewords page', () => {
 
   it('leaves the named entries out of Most used and shows them in All runewords', () => {
     const d2rRotw = render(<Runewords version="d2r-rotw" />)
-    expectCards(['Plague', 'Ground', 'Hearth', 'Temper', 'Ritual'], false)
+    expectCards(['Authority', 'Coven', 'Void'], true)
+    expectCards(['Plague', 'Ground', 'Hearth', 'Temper', 'Ritual', 'Vigilance'], false)
     fireEvent.click(viewButton('All runewords'))
-    expectCards(['Plague', 'Ground', 'Hearth', 'Temper', 'Ritual'], true)
+    expectCards(
+      ['Plague', 'Ground', 'Hearth', 'Temper', 'Ritual', 'Vigilance'],
+      true,
+    )
     d2rRotw.unmount()
 
     render(<Runewords version="pd2" />)
-    expectCards(['Plague', 'Ferocity', 'Innocence', 'Shattered Wall', 'Loyalty', 'Asylum'], false)
+    expectCards(['Pattern', 'Deception', 'Finesse', 'Neophyte', 'Purity', 'Epiphany'], true)
+    expectCards(
+      [
+        'Plague',
+        'Ferocity',
+        'Innocence',
+        'Shattered Wall',
+        'Loyalty',
+        'Asylum',
+        'Zenith',
+        'Rampage',
+        'Dominion',
+      ],
+      false,
+    )
     fireEvent.click(viewButton('All runewords'))
-    expectCards(['Plague', 'Ferocity', 'Innocence', 'Shattered Wall', 'Loyalty', 'Asylum'], true)
+    expectCards(
+      [
+        'Plague',
+        'Ferocity',
+        'Innocence',
+        'Shattered Wall',
+        'Loyalty',
+        'Asylum',
+        'Zenith',
+        'Rampage',
+        'Dominion',
+      ],
+      true,
+    )
   })
 
   it('links to the runeword source pages', () => {
@@ -177,7 +208,7 @@ describe('Runewords page', () => {
 
   it('filters cards to the selected class and mercenary within the active view', () => {
     const lod = render(<Runewords version="lod" />)
-    expect(countLine()).toHaveTextContent('Showing 24 of 24 runewords for LoD in Most used.')
+    expect(countLine()).toHaveTextContent('Showing 20 of 20 runewords for LoD in Most used.')
 
     fireEvent.change(classSelect(), { target: { value: 'sorceress' } })
     expectCards(
@@ -194,11 +225,11 @@ describe('Runewords page', () => {
       true,
     )
     expectCards(['Steel', 'Grief', 'Oath', 'Infinity'], false)
-    const expectedSorceress = runewordsForVersion('lod').filter((word) =>
-      word.classes.includes('sorceress'),
+    const expectedSorceress = runewordsForVersion('lod').filter(
+      (word) => word.shortlist.includes('lod') && word.classes.includes('sorceress'),
     ).length
     expect(countLine()).toHaveTextContent(
-      `Showing ${expectedSorceress} of 24 runewords for LoD in Most used.`,
+      `Showing ${expectedSorceress} of 20 runewords for LoD in Most used.`,
     )
 
     fireEvent.change(classSelect(), { target: { value: 'mercenary' } })
@@ -206,8 +237,6 @@ describe('Runewords page', () => {
       [
         'Stealth',
         'Steel',
-        'Malice',
-        'Strength',
         'Insight',
         'Smoke',
         'Treachery',
@@ -219,13 +248,13 @@ describe('Runewords page', () => {
       ],
       true,
     )
-    expectCards(['Enigma', 'Grief', 'Nadir', 'Leaf'], false)
+    expectCards(['Enigma', 'Grief', 'Nadir', 'Leaf', 'Malice', 'Strength'], false)
     const expectedMercenary = runewordsForVersion('lod').filter(
-      (word) => word.mercenaries.length > 0,
+      (word) => word.shortlist.includes('lod') && word.mercenaries.length > 0,
     ).length
     expect(visibleCardNames()).toHaveLength(expectedMercenary)
     expect(countLine()).toHaveTextContent(
-      `Showing ${expectedMercenary} of 24 runewords for LoD in Most used.`,
+      `Showing ${expectedMercenary} of 20 runewords for LoD in Most used.`,
     )
     lod.unmount()
 
@@ -245,7 +274,9 @@ describe('Runewords page', () => {
 
     fireEvent.change(classSelect(), { target: { value: 'warlock' } })
     const all = runewordsForVersion('d2r-rotw')
-    const shortlistWarlock = all.filter((word) => word.shortlist && word.classes.includes('warlock'))
+    const shortlistWarlock = all.filter(
+      (word) => word.shortlist.includes('d2r-rotw') && word.classes.includes('warlock'),
+    )
     expectCards(
       [
         'Stealth',
@@ -260,23 +291,21 @@ describe('Runewords page', () => {
         'Fortitude',
         'Chains of Honor',
         'Flickering Flame',
-        'Obsession',
         'Authority',
         'Coven',
-        'Vigilance',
         'Void',
       ],
       true,
     )
-    expectCards(['Grief', 'Oath', 'Steel', 'Ritual'], false)
+    expectCards(['Grief', 'Oath', 'Steel', 'Ritual', 'Vigilance', 'Obsession'], false)
     expect(visibleCardNames()).toHaveLength(shortlistWarlock.length)
     expect(countLine()).toHaveTextContent(
-      `Showing ${shortlistWarlock.length} of 39 runewords for D2R · Reign of the Warlock in Most used.`,
+      `Showing ${shortlistWarlock.length} of 30 runewords for D2R · Reign of the Warlock in Most used.`,
     )
 
     fireEvent.click(viewButton('All runewords'))
     const allWarlock = all.filter((word) => word.classes.includes('warlock'))
-    expectCards(['Ritual'], true)
+    expectCards(['Ritual', 'Vigilance', 'Obsession'], true)
     expectCards(['Grief', 'Oath', 'Steel'], false)
     expect(visibleCardNames()).toHaveLength(allWarlock.length)
     expect(countLine()).toHaveTextContent(
@@ -290,19 +319,21 @@ describe('Runewords page', () => {
     fireEvent.change(levelSelect(), { target: { value: '61-80' } })
     expectCards(['Stealth', 'Steel', 'Nadir', 'Leaf'], false)
     expectCards(['Enigma', 'Grief', 'Fortitude'], true)
-    let expected = runewordsForVersion('lod').filter((word) =>
-      matchesUsefulWindow(word, 61, 80),
+    let expected = runewordsForVersion('lod').filter(
+      (word) => word.shortlist.includes('lod') && matchesUsefulWindow(word, 61, 80),
     ).length
     expect(countLine()).toHaveTextContent(
-      `Showing ${expected} of 24 runewords for LoD in Most used.`,
+      `Showing ${expected} of 20 runewords for LoD in Most used.`,
     )
 
     fireEvent.change(levelSelect(), { target: { value: '1-24' } })
-    expectCards(['Stealth', 'Steel', 'Nadir', 'Leaf'], true)
-    expectCards(['Enigma', 'Grief', 'Infinity'], false)
-    expected = runewordsForVersion('lod').filter((word) => matchesUsefulWindow(word, 1, 24)).length
+    expectCards(['Stealth', 'Steel', 'Leaf'], true)
+    expectCards(['Enigma', 'Grief', 'Infinity', 'Nadir'], false)
+    expected = runewordsForVersion('lod').filter(
+      (word) => word.shortlist.includes('lod') && matchesUsefulWindow(word, 1, 24),
+    ).length
     expect(countLine()).toHaveTextContent(
-      `Showing ${expected} of 24 runewords for LoD in Most used.`,
+      `Showing ${expected} of 20 runewords for LoD in Most used.`,
     )
 
     fireEvent.change(classSelect(), { target: { value: 'sorceress' } })
@@ -320,10 +351,13 @@ describe('Runewords page', () => {
     )
     expectCards(['Stealth', 'Leaf', 'Grief', 'Infinity'], false)
     expected = runewordsForVersion('lod').filter(
-      (word) => word.classes.includes('sorceress') && matchesUsefulWindow(word, 61, 80),
+      (word) =>
+        word.shortlist.includes('lod') &&
+        word.classes.includes('sorceress') &&
+        matchesUsefulWindow(word, 61, 80),
     ).length
     expect(countLine()).toHaveTextContent(
-      `Showing ${expected} of 24 runewords for LoD in Most used.`,
+      `Showing ${expected} of 20 runewords for LoD in Most used.`,
     )
   })
 
@@ -337,7 +371,7 @@ describe('Runewords page', () => {
     select.appendChild(option)
     fireEvent.change(select, { target: { value: 'warlock' } })
 
-    expect(countLine()).toHaveTextContent('Showing 0 of 24 runewords for LoD in Most used.')
+    expect(countLine()).toHaveTextContent('Showing 0 of 20 runewords for LoD in Most used.')
     const empty = screen.getByText(/No runewords match these filters/)
     expect(empty).toBeInTheDocument()
     expect(empty).toHaveTextContent(/Try All classes or a wider level range/)

@@ -9,9 +9,18 @@ import {
   type VersionId,
 } from './version'
 
+export type AreaDifficulty = 'normal' | 'nightmare' | 'hell'
+
+export interface AreaLevelFilter {
+  difficulty: AreaDifficulty
+  min: number
+  max: number
+}
+
 export type Route =
   | { kind: 'home' }
   | { kind: 'menu'; version: VersionId }
+  | { kind: 'areas'; version: VersionId; filter?: AreaLevelFilter }
   | { kind: 'act'; version: VersionId; act: number; areaId?: string }
   | { kind: 'guide'; version: VersionId }
   | { kind: 'runes'; version: VersionId }
@@ -21,11 +30,30 @@ export type Route =
 
 export const DEFAULT_ROUTE: Route = { kind: 'home' }
 
+function parseAreasFilter(rest: string[]): AreaLevelFilter | undefined {
+  if (rest.length !== 2) return undefined
+  const [difficulty, range] = rest
+  if (difficulty !== 'normal' && difficulty !== 'nightmare' && difficulty !== 'hell') {
+    return undefined
+  }
+  const match = /^(\d+)-(\d+)$/.exec(range)
+  if (!match) return undefined
+  const min = Number(match[1])
+  const max = Number(match[2])
+  if (!Number.isInteger(min) || !Number.isInteger(max)) return undefined
+  if (min < 1 || max > 99 || min > max) return undefined
+  return { difficulty, min, max }
+}
+
 function parseVersionedRoute(version: VersionId, parts: string[]): Route {
   if (parts.length === 0) return { kind: 'menu', version }
 
   const [section, ...rest] = parts
   if (section === 'guide' && rest.length === 0) return { kind: 'guide', version }
+  if (section === 'areas') {
+    const filter = parseAreasFilter(rest)
+    return filter ? { kind: 'areas', version, filter } : { kind: 'areas', version }
+  }
   if (section === 'runes') {
     if (rest.length === 0) return { kind: 'runes', version }
     if (rest.length === 1) {
@@ -55,8 +83,9 @@ function parseVersionedRoute(version: VersionId, parts: string[]): Route {
 
 /**
  * Parse a hash into a route. Version-prefixed links update the stored version so
- * a shared link keeps its context. Legacy `#/act/...` and `#/guide` links use the
- * stored version. Anything unparseable lands on a sensible page, never a throw.
+ * a shared link keeps its context. Legacy `#/act/...`, `#/areas/...` and
+ * `#/guide` links use the stored version. Anything unparseable lands on a sensible
+ * page, never a throw.
  */
 export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean)
@@ -69,7 +98,13 @@ export function parseRoute(hash: string): Route {
   }
 
   const stored = readStoredVersion()
-  if (first === 'act' || first === 'guide' || first === 'runes' || first === 'runewords') {
+  if (
+    first === 'act' ||
+    first === 'areas' ||
+    first === 'guide' ||
+    first === 'runes' ||
+    first === 'runewords'
+  ) {
     return parseVersionedRoute(stored, parts)
   }
 
@@ -87,6 +122,10 @@ export function routeToHash(route: Route): string {
       return '#/'
     case 'menu':
       return `#/${route.version}`
+    case 'areas':
+      return route.filter
+        ? `#/${route.version}/areas/${route.filter.difficulty}/${route.filter.min}-${route.filter.max}`
+        : `#/${route.version}/areas`
     case 'guide':
       return `#/${route.version}/guide`
     case 'runes':

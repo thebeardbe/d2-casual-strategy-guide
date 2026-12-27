@@ -1,23 +1,22 @@
+import type { VersionId } from '../../lib/version'
 import type { Runeword, RunewordBaseKind, Source } from './types'
 import { CUBE_RECIPE_SOURCE, RUNEWORD_LEVEL_SOURCE, SPIRIT_SWORD_SOURCE } from './sources'
+import { SHORTLIST_VERSIONS } from './pd2Stats'
 
-/** Runewords the guide leaves out of the default "Most used" view. */
-const NOT_SHORTLISTED = new Set([
-  'plague',
-  'plague-pd2',
-  'ground',
-  'hearth',
-  'temper',
-  'ritual',
-  'ferocity',
-  'innocence',
-  'shattered-wall',
-  'loyalty',
-  'asylum',
-])
+export interface SocketAreaLink {
+  difficulty: 'normal' | 'nightmare' | 'hell'
+  min: number
+  max: number
+}
 
-export function isShortlisted(id: string): boolean {
-  return !NOT_SHORTLISTED.has(id)
+export interface SocketExample {
+  text: string
+  areas?: SocketAreaLink
+}
+
+/** Versions where a runeword belongs in the Most used view. */
+export function shortlistFor(id: string): VersionId[] {
+  return SHORTLIST_VERSIONS[id] ?? []
 }
 
 const BASE_KIND_OVERRIDES: Record<string, RunewordBaseKind[]> = {
@@ -48,60 +47,104 @@ export function baseKindsFor(id: string, base: string): RunewordBaseKind[] {
 export function runewordMeta(
   id: string,
   base: string,
-): { shortlist: boolean; baseKinds: RunewordBaseKind[] } {
-  return { shortlist: isShortlisted(id), baseKinds: baseKindsFor(id, base) }
+): { shortlist: VersionId[]; baseKinds: RunewordBaseKind[] } {
+  return { shortlist: shortlistFor(id), baseKinds: baseKindsFor(id, base) }
 }
 
 const LARZUK_FALLBACK =
   "Larzuk's quest (Act V, Siege on Harrogath) gives the maximum sockets for a white or grey item, and the number depends on the item's hidden item level (later acts give more)."
 
-const SWORD_TWO_SOCKET =
-  'Any 2-socket sword, axe or mace: buy a 2-socket Scimitar from Charsi in Act I Normal, or use Larzuk on a plain low-level base.'
-const SWORD_THREE_SOCKET =
-  'Any 3-socket melee weapon from Normal or Nightmare; Larzuk gives 3 sockets on a low item-level base.'
-const SWORD_FOUR_SOCKET =
-  'A Crystal Sword from Act IV or V Normal, the Normal Cow Level, or Act I Nightmare up to the Barracks gets 4 sockets from Larzuk; one from later Nightmare or Hell gets 6. A Broad Sword gets 4 sockets from any base above item level 25 and can never roll more.'
-const SWORD_FIVE_SOCKET =
-  'Phase Blade: a white Phase Blade from Hell gets 5 sockets from Larzuk, or find one that dropped with 5.'
-const SWORD_SIX_SOCKET =
-  'Six-socket weapons such as a Colossus Blade or Berserker Axe come from Hell (the Hell Cow Level is best); Larzuk gives a white one 6 sockets.'
+const SWORD_TWO_SOCKET: SocketExample = {
+  text: 'Any 2-socket sword, axe or mace: buy a 2-socket Scimitar from Charsi in Act I Normal, or use Larzuk on a plain low-level base.',
+}
+const SWORD_THREE_SOCKET: SocketExample = {
+  text: 'Any 3-socket melee weapon from Normal or Nightmare; Larzuk gives 3 sockets on a low item-level base.',
+}
+const SWORD_FOUR_SOCKET_CRYSTAL: SocketExample = {
+  text: 'Crystal Sword with item level 26 to 40 gives 4 sockets from Larzuk: in Normal that is areas level 26 to 40 such as Act IV from the City of the Damned and the Normal Cow Level. Act V Normal and Nightmare Act I up to the Barracks also fall in that item level range. Above item level 40 it gets 6 sockets, below 26 it gets 3.',
+  areas: { difficulty: 'normal', min: 26, max: 40 },
+}
+const SWORD_FOUR_SOCKET_BROAD: SocketExample = {
+  text: 'Broad Sword: needs item level 26 or higher to get 4 sockets from Larzuk, and it never gets more than 4.',
+}
+const SWORD_FIVE_SOCKET: SocketExample = {
+  text: "A white Phase Blade from Hell (areas level 73+) gets 6 sockets from Larzuk, so for Grief's 5 sockets find one that already dropped with 5, or try the cube recipe (it rolls a random count up to the maximum).",
+  areas: { difficulty: 'hell', min: 73, max: 99 },
+}
+const SWORD_SIX_SOCKET: SocketExample = {
+  text: 'Colossus Blade or Berserker Axe from Hell (areas level 81+, the Hell Cow Level is best) gets 6 sockets from Larzuk, or find a 6-socket one in the Hell Cow Level.',
+  areas: { difficulty: 'hell', min: 81, max: 99 },
+}
 
-const POLEARM_FOUR_SOCKET =
-  'A 4-socket polearm for Insight is easy to get in the Normal Cow Level (find one or let Larzuk socket a plain one); Infinity wants 4 sockets from a Hell elite polearm, so it should drop with 4 sockets in Hell, especially in the Hell Cow Level, because Larzuk gives it 5 or 6.'
-const POLEARM_FIVE_SOCKET =
-  'Obedience wants 5 sockets and Larzuk can give a white Thresher 5.'
+const POLEARM_INSIGHT: SocketExample = {
+  text: 'Insight: 4-socket polearms drop in the Normal Cow Level (areas level 26 to 40 in Normal), and white or grey normal and exceptional polearms can be socketed to 4 by Larzuk.',
+  areas: { difficulty: 'normal', min: 26, max: 40 },
+}
+const POLEARM_INFINITY: SocketExample = {
+  text: 'Infinity: elite polearms should drop with 4 sockets in Hell (areas level 81+, the Hell Cow Level is best), because Larzuk gives them 5 or 6.',
+  areas: { difficulty: 'hell', min: 81, max: 99 },
+}
+const POLEARM_FOUR_SOCKET: SocketExample = {
+  text: 'A 4-socket polearm or spear: 4-socket bases drop in the Normal Cow Level and Hell; elite ones from Hell are best found already socketed.',
+}
+const POLEARM_FIVE_SOCKET: SocketExample = {
+  text: 'Obedience wants 5 sockets and Larzuk can give a white Thresher 5, or find a 5-socket polearm in Nightmare or Hell.',
+}
 
-const SHIELD_TWO_SOCKET = 'Buy a 2-socket shield from Fara in Act II Normal.'
-const SHIELD_THREE_SOCKET = 'Buy a 3-socket shield from Fara in Act II Normal.'
-const SHIELD_FOUR_SOCKET =
-  'A white Monarch only drops from Hell and later Nightmare and always gets 4 sockets from Larzuk; 4-socket Monarchs also drop in the Hell Cow Level.'
-const PALADIN_SHIELD_FOUR_SOCKET =
-  'A white elite Paladin shield from Hell gets 4 sockets from Larzuk, or find a 4-socket one.'
+const SHIELD_TWO_SOCKET: SocketExample = {
+  text: 'Buy a 2-socket shield from Fara in Act II Normal.',
+}
+const SHIELD_THREE_SOCKET: SocketExample = {
+  text: 'Buy a 3-socket shield from Fara in Act II Normal.',
+}
+const SHIELD_FOUR_SOCKET: SocketExample = {
+  text: 'A white Monarch from Hell (areas level 54+) gets 4 sockets from Larzuk, or find a 4-socket Monarch in the Hell Cow Level.',
+  areas: { difficulty: 'hell', min: 54, max: 99 },
+}
+const PALADIN_SHIELD_FOUR_SOCKET: SocketExample = {
+  text: 'A white elite Paladin shield from Hell (areas level 54+) gets 4 sockets from Larzuk, or find a 4-socket one.',
+  areas: { difficulty: 'hell', min: 54, max: 99 },
+}
+
+const STAFF_TWO_SOCKET: SocketExample = {
+  text: 'Buy a 2-socket staff from Akara (Act I) or Drognan (Act II) in Normal.',
+}
+const STAFF_FOUR_SOCKET: SocketExample = {
+  text: 'A 4-socket staff from Normal or Nightmare will do, or let Larzuk socket a white or grey staff you find.',
+}
+const HELM_TWO_SOCKET: SocketExample = {
+  text: 'Fara (Act II Normal) sells 2-socket helms.',
+}
+const HELM_THREE_SOCKET: SocketExample = {
+  text: 'Buy a 3-socket helm in later acts, or socket a white or grey helm with Larzuk or the cube recipe.',
+}
+const ARMOR_EXAMPLE: SocketExample = {
+  text: 'Fara (Act II Normal) sells 2–3 socket armors. Elite armors (Mage Plate, Dusk Shroud, Archon Plate) mostly come from Hell and the Hell Cow Level.',
+  areas: { difficulty: 'hell', min: 81, max: 99 },
+}
+const GENERAL_SOCKET_EXAMPLE: SocketExample = { text: LARZUK_FALLBACK }
 
 /** Per-base-kind socketing examples, kept short enough to scan at a glance. */
-export const SOCKET_EXAMPLES: Record<RunewordBaseKind, string> = {
-  sword: SWORD_FOUR_SOCKET,
-  polearm: POLEARM_FOUR_SOCKET,
+export const SOCKET_EXAMPLES: Record<RunewordBaseKind, SocketExample> = {
+  sword: SWORD_FOUR_SOCKET_CRYSTAL,
+  polearm: POLEARM_INSIGHT,
   shield: SHIELD_FOUR_SOCKET,
-  staff: 'Buy a 2-socket staff from Akara (Act I) or Drognan (Act II) in Normal.',
-  helm: 'Fara (Act II Normal) sells 2-socket helms.',
-  armor:
-    'Fara (Act II Normal) sells 2–3 socket armors; elite armors (Mage Plate, Dusk Shroud, Archon Plate) mostly come from Hell and the Hell Cow Level.',
-  other: LARZUK_FALLBACK,
+  staff: STAFF_TWO_SOCKET,
+  helm: HELM_TWO_SOCKET,
+  armor: ARMOR_EXAMPLE,
+  other: GENERAL_SOCKET_EXAMPLE,
 }
 
-const GENERAL_SOCKET_EXAMPLE = LARZUK_FALLBACK
-
-function swordExample(sockets: number): string {
-  if (sockets === 2) return SWORD_TWO_SOCKET
-  if (sockets === 3) return SWORD_THREE_SOCKET
-  if (sockets === 4) return SWORD_FOUR_SOCKET
-  if (sockets === 5) return SWORD_FIVE_SOCKET
-  if (sockets === 6) return SWORD_SIX_SOCKET
-  return GENERAL_SOCKET_EXAMPLE
+function swordExamples(sockets: number): SocketExample[] {
+  if (sockets === 2) return [SWORD_TWO_SOCKET]
+  if (sockets === 3) return [SWORD_THREE_SOCKET]
+  if (sockets === 4) return [SWORD_FOUR_SOCKET_CRYSTAL, SWORD_FOUR_SOCKET_BROAD]
+  if (sockets === 5) return [SWORD_FIVE_SOCKET]
+  if (sockets === 6) return [SWORD_SIX_SOCKET]
+  return [GENERAL_SOCKET_EXAMPLE]
 }
 
-function shieldExamples(word: Pick<Runeword, 'base' | 'sockets'>): string[] {
+function shieldExamples(word: Pick<Runeword, 'base' | 'sockets'>): SocketExample[] {
   if (word.sockets === 2) return [SHIELD_TWO_SOCKET]
   if (word.sockets === 3) return [SHIELD_THREE_SOCKET]
   if (word.sockets !== 4) return [GENERAL_SOCKET_EXAMPLE]
@@ -113,39 +156,45 @@ function shieldExamples(word: Pick<Runeword, 'base' | 'sockets'>): string[] {
     : [PALADIN_SHIELD_FOUR_SOCKET]
 }
 
-function polearmExample(sockets: number): string {
-  if (sockets === 4) return POLEARM_FOUR_SOCKET
-  if (sockets === 5) return POLEARM_FIVE_SOCKET
-  return GENERAL_SOCKET_EXAMPLE
+function polearmExamples(word: Pick<Runeword, 'id' | 'sockets'>): SocketExample[] {
+  if (word.sockets === 4) {
+    if (word.id === 'insight') return [POLEARM_INSIGHT]
+    if (word.id === 'infinity') return [POLEARM_INFINITY]
+    return [POLEARM_FOUR_SOCKET]
+  }
+  if (word.sockets === 5) return [POLEARM_FIVE_SOCKET]
+  return [GENERAL_SOCKET_EXAMPLE]
 }
 
 function examplesForKind(
   kind: RunewordBaseKind,
-  word: Pick<Runeword, 'base' | 'sockets'>,
-): string[] {
-  if (kind === 'sword') return [swordExample(word.sockets)]
+  word: Pick<Runeword, 'id' | 'base' | 'sockets'>,
+): SocketExample[] {
+  if (kind === 'sword') return swordExamples(word.sockets)
   if (kind === 'shield') return shieldExamples(word)
-  if (kind === 'polearm') return [polearmExample(word.sockets)]
+  if (kind === 'polearm') return polearmExamples(word)
   if (kind === 'staff') {
-    if (word.sockets === 2) return [SOCKET_EXAMPLES.staff]
-    if (word.sockets === 4) return [POLEARM_FOUR_SOCKET]
+    if (word.sockets === 2) return [STAFF_TWO_SOCKET]
+    if (word.sockets === 4) return [STAFF_FOUR_SOCKET]
     return [GENERAL_SOCKET_EXAMPLE]
   }
   if (kind === 'helm') {
-    return [word.sockets === 2 ? SOCKET_EXAMPLES.helm : GENERAL_SOCKET_EXAMPLE]
+    if (word.sockets === 2) return [HELM_TWO_SOCKET]
+    if (word.sockets === 3) return [HELM_THREE_SOCKET]
+    return [GENERAL_SOCKET_EXAMPLE]
   }
   return [SOCKET_EXAMPLES[kind]]
 }
 
-/** The concrete Larzuk example(s) relevant to a runeword's base. */
+/** The concrete examples relevant to a runeword's base. */
 export function socketExamplesFor(
   word: Pick<Runeword, 'id' | 'base' | 'sockets' | 'baseKinds'>,
-): string[] {
+): SocketExample[] {
   const kinds = word.baseKinds ?? baseKindsFor(word.id, word.base)
-  const examples: string[] = []
+  const examples: SocketExample[] = []
   for (const kind of kinds) {
     for (const example of examplesForKind(kind, word)) {
-      if (!examples.includes(example)) examples.push(example)
+      if (!examples.some((entry) => entry.text === example.text)) examples.push(example)
     }
   }
   return examples.length > 0 ? examples : [GENERAL_SOCKET_EXAMPLE]
@@ -153,12 +202,12 @@ export function socketExamplesFor(
 
 export const SOCKET_RULES = {
   larzuk: LARZUK_FALLBACK,
+  itemLevel:
+    "An item's item level is the area level where it dropped from a normal monster. Champions and uniques drop slightly higher item levels.",
   cubeNote:
     'The cube rolls a random socket count up to the maximum (roughly 50% chance at the maximum for a 4-socket item).',
   onlyWhiteOrGrey:
     'Only white or grey normal or superior bases work. Magic, Rare, Set and Unique items cannot become runewords.',
-  removeRunes:
-    'To remove runes, use a Hel rune + Scroll of Town Portal. This destroys the socketed runes and gems.',
 }
 
 export const SOCKET_CUBE_RECIPES: string[] = [
@@ -166,13 +215,6 @@ export const SOCKET_CUBE_RECIPES: string[] = [
   'normal body armor + Tal + Thul + Perfect Topaz',
   'normal helm + Ral + Thul + Perfect Sapphire',
   'normal shield + Tal + Amn + Perfect Ruby',
-]
-
-export const SOCKET_GUIDE_POINTS: string[] = [
-  SOCKET_RULES.onlyWhiteOrGrey,
-  SOCKET_RULES.larzuk,
-  `Horadric Cube socket recipes: ${SOCKET_CUBE_RECIPES.join('; ')}. ${SOCKET_RULES.cubeNote}`,
-  SOCKET_RULES.removeRunes,
 ]
 
 export const SOCKET_GUIDE_SOURCES: Source[] = [

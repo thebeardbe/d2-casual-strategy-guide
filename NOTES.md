@@ -1,17 +1,54 @@
 # Notes: deferred work and open questions
 
+## Pre-launch adjustment pass (2026-12-27)
+
+- **PD2 stats**: runewords now carry `pd2Stats` (full PD2 key stat lines from the
+  After column of the PD2 wiki All Runewords tables) instead of `pd2Note`. Cards
+  and the detail Stats section render `pd2Stats ?? stats` when PD2 is active, so
+  the PD2 extra box and card note are gone. Entries whose PD2 values are
+  unchanged (Steel and Ancient's Pledge) keep classic `stats` only. The wiki's
+  Stealth After column says +10% Faster Run/Walk, +20% Faster Cast Rate, +20%
+  Faster Hit Recovery, +6 Dexterity, Regenerate Mana 20%, +15 Maximum Stamina,
+  Poison Resist +30% and Magic Damage Taken Reduced by 3 (the owner's 35% FRW
+  figure is not what the wiki lists).
+- **Version-aware shortlist**: `shortlist` is now a `VersionId[]` list in
+  `src/data/runes/pd2Stats.ts` (`SHORTLIST_VERSIONS`). Expected Most used / All
+  counts are LoD 20/24, D2R 27/39, RotW 30/44 and PD2 26/45. The PD2 custom
+  shortlist picks (pattern-pd2, deception, finesse, neophyte, purity, epiphany)
+  are a judgement call; usage was not measured from build statistics.
+- **Areas by level page**: `#/<version>/areas` and
+  `#/<version>/areas/<difficulty>/<min>-<max>` live inside the Maps destination,
+  use `availableActs` and each area's `areaLevels`, and link to area pages.
+  Legacy `#/areas/...` resolves via the stored version; unknown difficulty or
+  range falls back to the unfiltered page. Act V areas are still missing from
+  the map codex, so the page notes that and only lists Acts I to IV.
+- **Socketing guidance**: `socketGuide.ts` examples are concrete item/area-level
+  advice with optional links to Areas by level, plus an item-level explanation.
+  The Hel + Town Portal rune-removal line was removed from runeword pages. A
+  separate sockets page is deferred to cover rune removal and Larzuk versus the
+  cube in general.
+- **Runes page**: the recipe under each rune name is derived from the previous
+  rune's upgrade data and shows only the ingredients; weapon and armor effects
+  are `string[]` lists. Found from now starts at Normal Act I for El to Ral,
+  Normal Act IV for Ort to Sol and Normal Act V for Shael and Dol; Best farm
+  shows just the source label. The trade-value and rune-source footnotes are
+  rewritten, including the correction that normal monsters start dropping runes
+  in Act I Normal, not Act II.
+- **Why copy**: Stealth and several other `why` lines were broadened so leveling
+  staples are not described as only for one archetype.
+
 ## Runes and runewords pass (2026-12-27)
 
 - The Runes page covers all 33 runes with classic upgrade recipes, with each
-  rune's upgrade under its name, a Farm from column using `startsAt` from game
-  data plus the existing source/detail, a Used in list, and the upgrade and
+  rune's upgrade under its name, a Farm from column using `startsAt` plus the source label,
+  a Used in list, and the upgrade and
   drop notes moved to footnotes at the bottom. The Runewords page carries 59
   curated entries across LoD, D2R (including Reign of the Warlock) and PD2 in
-  two sorted views: Most used (the 48-entry `shortlist`) and All runewords. The
-  detail page puts Why use it first, collapses Useful for and Base, and moves
-  the PD2 note into Stats under PD2 extra; Base carries `baseExamples`,
-  optional `baseNote`, vendor tips and Socketing it with per-base-kind Larzuk
-  examples from `socketGuide.ts`. The old Early/Mid/Endgame grouping is no
+  two sorted views: Most used (now a version-aware `shortlist`) and All runewords.
+  The detail page puts Why use it first, collapses Useful for and Base, and shows
+  PD2 stat lines directly in Stats; Base carries `baseExamples`, optional
+  `baseNote`, vendor tips and Socketing it with per-base-kind examples from
+  `socketGuide.ts`. The old Early/Mid/Endgame grouping is no
   longer shown on the overview; `stage` stays in the data for the detail meta
   line.
 - **Version coverage**: each runeword carries a `versions` list. The classic 24
@@ -21,10 +58,10 @@
   custom runewords list `pd2` only, and the five Reign of the Warlock runewords
   list `d2r-rotw` only. The Runewords list, Rune usage links and linked runeword
   names in guidance text all filter by the active version.
-- **PD2 note approach**: classic stats stay at their LoD and D2R values. Where
-  PD2 changes a runeword, `pd2Note` records the difference and the detail page
-  shows it as a Project Diablo II box with a link to the PD2 wiki. The notes were
-  checked against the PD2 wiki Before/After tables.
+- **PD2 stats approach**: classic stats stay at their LoD and D2R values. Where
+  PD2 changes a runeword, `pd2Stats` carries the full PD2 After-column stat lines
+  and the pages show them in place of the classic list. They were checked against
+  the PD2 wiki Before/After tables.
 - **Remaining runewords**: the site now covers the runewords most builds use
   across the three games, not every runeword. Other non-curated runewords can be
   added later once each has a source and a clear place in the sorted list.

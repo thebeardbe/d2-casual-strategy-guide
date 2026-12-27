@@ -36,7 +36,7 @@ export function Runewords({ version }: RunewordsProps) {
   const versionRunewords = runewordsForVersion(version)
   const availableClasses = classesForVersion(version)
   const band = LEVEL_BANDS.find((entry) => entry.id === levelFilter) ?? LEVEL_BANDS[0]
-  const shortlistWords = versionRunewords.filter((word) => word.shortlist)
+  const shortlistWords = versionRunewords.filter((word) => word.shortlist.includes(version))
   const viewWords = view === 'shortlist' ? shortlistWords : versionRunewords
   const activeView = VIEWS.find((entry) => entry.id === view) ?? VIEWS[0]
   const counts: Record<ViewId, number> = {
@@ -139,6 +139,7 @@ export function Runewords({ version }: RunewordsProps) {
       <div className="runeword-grid runeword-grid--page">
         {sorted.map((word) => {
           const classes = classesForRuneword(word, version)
+          const stats = version === 'pd2' ? (word.pd2Stats ?? word.stats) : word.stats
           return (
             <article key={word.id} className="runeword-card">
               <h3 className="runeword-card__name">
@@ -153,12 +154,9 @@ export function Runewords({ version }: RunewordsProps) {
               <p className="runeword-card__base">
                 {word.sockets}-socket {word.base}
               </p>
-              {version === 'pd2' && word.pd2Note && (
-                <p className="runeword-card__pd2">{word.pd2Note}</p>
-              )}
               <p className="runeword-card__why">{word.why}</p>
               <ul className="runeword-card__stats">
-                {word.stats.map((stat) => (
+                {stats.map((stat) => (
                   <li key={stat}>{stat}</li>
                 ))}
               </ul>

@@ -82,39 +82,61 @@ describe('Runes page', () => {
     }
   })
 
-  it('shows the in-weapon and in-armor effects for every rune', () => {
+  it('renders weapon and armor effects as separate list items for every rune', () => {
     render(<Runes version="lod" />)
 
     for (const rune of runes) {
-      const row = rowForRune(rune.name)
-      expect(row, `${rune.name} weapon effect`).toHaveTextContent(rune.weapon)
-      expect(row, `${rune.name} armor effect`).toHaveTextContent(rune.armor)
+      const weaponCell = cellForRune(rune.name, 'Weapon')
+      const armorCell = cellForRune(rune.name, 'Armor / Shield')
+      expect(
+        within(weaponCell).getAllByRole('listitem').map((item) => item.textContent),
+        `${rune.name} weapon effects`,
+      ).toEqual(rune.weapon)
+      expect(
+        within(armorCell).getAllByRole('listitem').map((item) => item.textContent),
+        `${rune.name} armor effects`,
+      ).toEqual(rune.armor)
     }
+
+    expect(
+      within(cellForRune('El', 'Weapon')).getAllByRole('listitem').map((item) => item.textContent),
+    ).toEqual(['+50 Attack Rating', '+1 to Light Radius'])
+    const talArmor = within(cellForRune('Tal', 'Armor / Shield')).getAllByRole('listitem')
+    expect(talArmor.map((item) => item.textContent)).toEqual([
+      '+30% Poison Resist (+35% on shields)',
+    ])
   })
 
-  it('shows the upgrade recipe under the rune name in the Rune column', () => {
+  it('shows the ingredient recipe under the rune name with no arrow or target', () => {
     render(<Runes version="lod" />)
 
-    expect(cellForRune('El', 'Rune').querySelector('.rune-table__recipe')).toHaveTextContent(
-      '3 × El → Eld',
-    )
+    expect(cellForRune('El', 'Rune').querySelector('.rune-table__recipe')).toBeNull()
     expect(cellForRune('Eld', 'Rune').querySelector('.rune-table__recipe')).toHaveTextContent(
-      '3 × Eld → Tir',
+      '3 × El',
+    )
+    expect(cellForRune('Tir', 'Rune').querySelector('.rune-table__recipe')).toHaveTextContent(
+      '3 × Eld',
+    )
+    expect(cellForRune('Amn', 'Rune').querySelector('.rune-table__recipe')).toHaveTextContent(
+      '3 × Thul + chipped topaz',
     )
     expect(cellForRune('Thul', 'Rune').querySelector('.rune-table__recipe')).toHaveTextContent(
-      '3 × Thul + chipped topaz → Amn',
+      '3 × Ort',
     )
-    expect(cellForRune('Pul', 'Rune').querySelector('.rune-table__recipe')).toHaveTextContent(
-      '2 × Pul + flawed diamond → Um',
+    expect(cellForRune('Um', 'Rune').querySelector('.rune-table__recipe')).toHaveTextContent(
+      '2 × Pul + flawed diamond',
     )
     expect(cellForRune('Zod', 'Rune').querySelector('.rune-table__recipe')).toHaveTextContent(
-      /Final rune, no upgrade/i,
+      '2 × Cham + flawless emerald',
     )
     for (const rune of runes) {
-      expect(
-        cellForRune(rune.name, 'Rune').querySelector('.rune-table__recipe'),
-        `${rune.name} recipe`,
-      ).toHaveTextContent(formatUpgradeRecipe(rune))
+      const recipe = cellForRune(rune.name, 'Rune').querySelector('.rune-table__recipe')
+      if (rune.name === 'El') {
+        expect(recipe, 'El has no recipe line').toBeNull()
+        continue
+      }
+      expect(recipe, `${rune.name} recipe`).toHaveTextContent(formatUpgradeRecipe(rune))
+      expect(recipe?.textContent ?? '', `${rune.name} recipe has no arrow`).not.toContain('→')
     }
   })
 
@@ -148,10 +170,13 @@ describe('Runes page', () => {
     }
   })
 
-  it('warns against upgrading 2 Ist, 2 Lo, 2 Ber and 2 Jah as a list footnote', () => {
+  it('warns against upgrading 2 Ist, 2 Lo, 2 Ber and 2 Jah as a trade-value list footnote', () => {
     render(<Runes version="lod" />)
 
-    const heading = screen.getByRole('heading', { level: 2, name: 'Do not upgrade these' })
+    const heading = screen.getByRole('heading', {
+      level: 2,
+      name: 'Do not upgrade these if you want to trade online',
+    })
     const section = heading.closest('section') as HTMLElement
     expect(section).not.toBeNull()
     expect(within(section).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
@@ -160,7 +185,9 @@ describe('Runes page', () => {
       '2 × Ber → Jah',
       '2 × Jah → Cham',
     ])
-    expect(section).toHaveTextContent('Upgrading these wastes value:')
+    expect(section).toHaveTextContent(/worth more than the rune they cube into/i)
+    expect(section).toHaveTextContent(/Cubing them loses value/i)
+    expect(section).not.toHaveTextContent('Upgrading these wastes value:')
     expect(section).not.toHaveTextContent('2 × Ist → Gul, 2 × Lo → Sur')
     expect(section).not.toHaveTextContent('2 × Gul')
     expect(section).not.toHaveTextContent('2 × Cham')
@@ -173,7 +200,10 @@ describe('Runes page', () => {
       rune.wastefulUpgrade ? [rune.wastefulUpgrade] : [],
     )
     const section = screen
-      .getByRole('heading', { level: 2, name: 'Do not upgrade these' })
+      .getByRole('heading', {
+        level: 2,
+        name: 'Do not upgrade these if you want to trade online',
+      })
       .closest('section') as HTMLElement
     expect(within(section).getAllByRole('listitem').map((item) => item.textContent)).toEqual(
       expected,

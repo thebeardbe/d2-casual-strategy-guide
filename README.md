@@ -9,50 +9,65 @@ Start by picking a version. The destination menu then leads to three sections:
   [WithNoFiller's "The Code to Navigate Every Diablo 2 Map"](https://www.youtube.com/watch?v=J1EFUYGk4CA).
   Pick an act, click any area on the chart, and you get that area's card: map type,
   features (bosses, quests, super chests), where it is entered from, where it leads,
-  the turn rule, and an example layout captured from the video.
+  the turn rule, and an example layout captured from the video. The Maps header
+  controls also link to **Areas by level** (`#/<version>/areas`), a table of every
+  area in the built acts with its area levels. You can filter by difficulty and an
+  area-level range (`#/<version>/areas/normal/26-40`), and each area links to its
+  map area page. Act V areas are not in the map codex yet.
 - **Runes**: all 33 runes in order in one table. Each rune cell shows the rune
-  name and bracket (Low, Mid, High) on the first line and its Horadric Cube
-  upgrade recipe underneath, such as `3 × Tal + chipped topaz → Amn`; Zod says
-  `Final rune, no upgrade`. The Farm from column has two lines: `Found from`
-  (the earliest difficulty and act where the rune starts dropping naturally,
-  from `startsAt` with an optional `startsNote`) and `Best farm` (the existing
-  source and detail). Used in is a list of links to the version's runewords, or
-  a plain note when none use it. The legend sits near the top. Do not upgrade
-  these and Where runes come from are footnotes at the bottom of the page,
-  before the sources. Runes used by the active version's runewords are
-  emphasised in bold; unused runes are plain. Each rune has a focus link
-  (`#/<version>/runes/<runeId>`) that scrolls to and highlights its row.
+  name and bracket (Low, Mid, High) on the first line and what is required to
+  make it underneath, derived from the previous rune's upgrade data (under Eld
+  `3 × El`, under Amn `3 × Thul + chipped topaz`, under Zod
+  `2 × Cham + flawless emerald`; El has no recipe line). Weapon and Armor /
+  Shield effects are stored as string lists and rendered as lists in each cell.
+  The Farm from column has two lines: `Found from` (the earliest difficulty and
+  act where the rune starts dropping naturally, from `startsAt`) and `Best farm`
+  (just the source label, such as `The Countess (Act I)` or
+  `Hell high-level areas`). Used in is a list of links to the version's
+  runewords, or a plain note when none use it. The legend sits near the top. The
+  footnotes at the bottom are Do not upgrade these if you want to trade online
+  (with the four wasteful upgrades and the trade-value reason) and Where runes
+  come from (a bulleted summary covering normal monster drops, the Countess, the
+  Hellforge, high-level Hell areas and quest runes), before the sources. Runes
+  used by the active version's runewords are emphasised in bold; unused runes
+  are plain. Each rune has a focus link (`#/<version>/runes/<runeId>`) that
+  scrolls to and highlights its row.
 - **Runewords**: 59 curated entries across LoD, D2R (including Reign of the
   Warlock) and PD2, filtered by the selected version. Two views toggle the list:
-  **Most used** (default, the 48-entry `shortlist` most builds actually make)
-  and **All runewords**, each with a count. Both views are sorted by required
-  level ascending, then by name, with a Sorted by required level note; there are
-  no Early, Mid or Endgame groups. The class and character-level filters apply to
-  the active view, and the aria-live count line names the view (for example
-  `Showing 8 of 48 runewords for D2R in Most used`). Cards show the title, linked
+  **Most used** (default, a version-aware `shortlist` list of the versions where
+  the word belongs in the view) and **All runewords**, each with a count. The
+  expected Most used / All counts are LoD 20/24, D2R 27/39, RotW 30/44 and PD2
+  26/45. Both views are sorted by required level ascending, then by name, with a
+  Sorted by required level note; there are no Early, Mid or Endgame groups. The
+  class and character-level filters apply to the active view, and the aria-live
+  count line names the view (for example
+  `Showing 8 of 27 runewords for D2R in Most used`). Cards show the title, linked
   rune badges, short base, why line, stats, then a Use block with the level range
   and phase, the upgrade path (`Replaced by:` or `Stays useful into the
-  endgame.`) and compact class chips. Classes are never truncated: each class is
-  a short chip (Ama, Sin, Barb, Dru, Necro, Pala, Sorc, Lock), with mercenary
-  tags too (Merc I, Merc II, Merc III, Merc V); the detail page keeps full class
-  and mercenary names. Each whole card is clickable through a stretched title
-  link with a More details hint, while inner rune badges and linked runeword
-  names stay clickable above it. On PD2 the PD2 note still appears on cards.
-  The detail page has the back link, runeword name and small stage/meta line,
-  then the linked rune row. Why use it is the first content block as a lede.
-  Useful for is a collapsible details section whose summary carries the level
-  range and phase; inside are the use-from line with linked until text, the
-  replacement or endgame line, the full class list (or Mercenary item), and the
-  mercenary labels. Stats is a list, with the PD2 extra note and wiki link
-  inside the Stats section on PD2 rather than a top alert. Base is a collapsible
-  details section with the short base, `baseExamples` as a list, an optional
-  `baseNote`, `baseFind` as Where to get it, vendor tips where they apply, and
-  Socketing it. Socketing it carries the Larzuk rules with per-base-kind
-  examples from `socketGuide.ts`, the Horadric Cube recipes, the white/grey rule
-  and the Hel rune removal note, plus its sources. The builds placeholder and
-  source links sit at the bottom. Filter by class (including the Warlock in
-  Reign of the Warlock) or by character level. A separate mercenaries page
-  (which merc to pick and when) is deferred (see NOTES.md).
+  endgame.`) and compact class chips. On PD2, cards and the detail page show
+  `pd2Stats ?? stats`, so PD2 values replace the classic list rather than
+  appearing as a note. Classes are never truncated: each class is a short chip
+  (Ama, Sin, Barb, Dru, Necro, Pala, Sorc, Lock), with mercenary tags too
+  (Merc I, Merc II, Merc III, Merc V); the detail page keeps full class and
+  mercenary names. Each whole card is clickable through a stretched title link
+  with a More details hint, while inner rune badges and linked runeword names
+  stay clickable above it. The detail page has the back link, runeword name and
+  small stage/meta line, then the linked rune row. Why use it is the first
+  content block as a lede. Useful for is a collapsible details section whose
+  summary carries the level range and phase; inside are the use-from line with
+  linked until text, the replacement or endgame line, the full class list (or
+  Mercenary item), and the mercenary labels. Stats is a plain list (the PD2
+  lines on PD2). Base is a collapsible details section with the short base,
+  `baseExamples` as a list, an optional `baseNote`, `baseFind` as Where to get
+  it, vendor tips where they apply, and Socketing it. Socketing it carries the
+  Larzuk rules, the item-level explanation, per-base-kind and socket-count
+  examples from `socketGuide.ts` with optional Show Normal areas level 26–40
+  links to Areas by level, the Horadric Cube recipes, the white/grey rule and
+  its sources. The Hel + Town Portal rune-removal advice is deferred to a
+  separate sockets page (see NOTES.md). The builds placeholder and source links
+  sit at the bottom. Filter by class (including the Warlock in Reign of the
+  Warlock) or by character level. A separate mercenaries page (which merc to
+  pick and when) is deferred (see NOTES.md).
 
 ## Running it
 
@@ -125,6 +140,8 @@ Hash routes are parsed in `src/lib/route.ts`:
 | `#/<version>` | destination menu |
 | `#/<version>/act/<n>` | act chart |
 | `#/<version>/act/<n>/<areaId>` | area detail |
+| `#/<version>/areas` | areas by level, unfiltered |
+| `#/<version>/areas/<difficulty>/<min>-<max>` | areas by level filtered by difficulty and level range (for example `#/lod/areas/normal/26-40`) |
 | `#/<version>/guide` | how to read a map |
 | `#/<version>/runes` | runes page |
 | `#/<version>/runes/<runeId>` | runes page focused on one rune (for example `#/lod/runes/tal`) |
@@ -132,7 +149,9 @@ Hash routes are parsed in `src/lib/route.ts`:
 | `#/<version>/runewords/<id>` | runeword detail page (for example `#/lod/runewords/leaf`) |
 
 Unknown versions and paths fall back to the menu for the stored/default version;
-an empty hash lands on home.
+unknown difficulty or level ranges on the areas page fall back to the unfiltered
+areas page, and an empty hash lands on home. Legacy links without a version
+prefix (such as `#/areas/normal/26-40`) use the stored version.
 
 ## Keyboard
 
@@ -159,7 +178,7 @@ src/
       types.ts           Rune, Runeword, RuneUpgradeRecipe and Source types
       classes.ts         class and mercenary labels, version-gated class list
       sources.ts         source labels and URLs shared by the data and pages
-      runes.ts           all 33 runes, brackets, startsAt/startsNote, find sources, upgrade recipes and lookup helpers
+      runes.ts           all 33 runes, brackets, startsAt, find sources, effect lists, upgrade data and lookup helpers
       runewords-early.ts classic early runewords
       runewords-mid.ts   classic mid-game runewords
       runewords-endgame.ts classic endgame runewords
@@ -168,7 +187,8 @@ src/
       runewords-pd2.ts   PD2 custom runewords
       runewords.ts       composes all entries, version filters and level-band helpers
       baseFind.ts        per-runeword where-to-find notes and baseNote text
-      socketGuide.ts     per-base-kind Larzuk examples, socket rules, shortlist flags and sources
+      pd2Stats.ts        PD2 stat lines and version-aware shortlist versions, keyed by runeword id
+      socketGuide.ts     per-base-kind and socket-count examples with area links, socket rules and sources
   lib/
     layout.ts            chart geometry: node rectangles and arrow polygons
     route.ts             version-first hash routing
@@ -181,6 +201,7 @@ src/
     VersionHome.tsx      home version selection cards
     DestinationMenu.tsx  maps, runes and runewords menu for a version
     VersionSwitcher.tsx  header version pill and destination navigation
+    AreasByLevel.tsx     areas-by-level filters, table and links to area pages
     Runes.tsx            runes table, footnotes, usage links and upgrade recipes
     Runewords.tsx        Most used / All runewords views with class and level filters
     RunewordDetail.tsx   single runeword page with collapsible Useful for and Base sections
@@ -202,13 +223,14 @@ requirement, bracket (Low, Mid, High), weapon and armor effects, where it drops
 (`find`), the upgrade recipe to the next rune and the source links. Add a rune
 there in order and give it an `id` that matches the `to` field of the previous
 recipe. The table on the Runes page reads the list directly, and
-`formatUpgradeRecipe` turns the recipe into the displayed
-`3 × Tal + chipped topaz → Amn` form. Each `find` object also carries `startsAt`
-(the earliest difficulty and act for natural normal-monster drops, using the
-TreasureClassEx game data) and an optional `startsNote` (Tal and Ral mention the
-Countess in Act I Normal). The table shows Found from and Best farm lines; rune
-usage emphasis and the Used in list are derived from the curated runewords
-through `runewordsUsingRune`. The game data source is in
+`formatUpgradeRecipe` derives what is required to make a rune from the previous
+rune's upgrade data, for example `3 × Thul + chipped topaz` under Amn. Weapon
+and armor effects are stored as `string[]` and rendered as lists. Each `find`
+object carries `difficulty`, `source` and `startsAt` (the earliest difficulty and
+act for natural normal-monster drops, using the TreasureClassEx game data). The
+table shows Found from (`startsAt`) and Best farm (`source` only); rune usage
+emphasis and the Used in list are derived from the curated runewords through
+`runewordsUsingRune`. The game data source is in
 `src/data/runes/sources.ts` and included in `RUNE_PAGE_SOURCES`.
 
 Runewords live in version source files: classic entries in `runewords-early.ts`,
@@ -219,26 +241,30 @@ filters by version with `runewordsForVersion`; the overview views sort by
 required level and name instead of grouping by stage. Each entry has its rune
 order, socket count, a short `base`, `baseExamples` (a list of concrete base
 examples shown under Base), an optional `baseNote`, a short `baseFind`
-where-to-find note, a `shortlist` boolean (false for the 11 entries left out of
-Most used), a `baseKinds` marker used to pick socketing examples, required level,
-class and mercenary tags, a useful-until window with `untilLevel`, short
-`untilLabel` and full `until`/`replacedBy` text, optional vendor advice, key
-stats, a short `why` line, `versions`, an optional `pd2Note` and source links.
+where-to-find note, a version-aware `shortlist` list of `VersionId`s (the
+versions where the word belongs in Most used), a `baseKinds` marker used to pick
+socketing examples, required level, class and mercenary tags, a useful-until
+window with `untilLevel`, short `untilLabel` and full `until`/`replacedBy` text,
+optional vendor advice, key `stats`, an optional `pd2Stats` list of the full PD2
+stat lines, a short `why` line, `versions` and source links.
 `baseFind` strings and `baseNote` text live in `src/data/runes/baseFind.ts`,
-keyed by runeword id. `src/data/runes/socketGuide.ts` maps each base kind to its
-concrete Larzuk example and exports the shared socketing rules, cube recipes,
-shortlist helper and sources. The detail page renders base examples and notes
+keyed by runeword id. `src/data/runes/socketGuide.ts` maps each base kind and socket count to its
+concrete examples (each optionally carrying an area-level range link) and
+exports the shared socketing rules, cube recipes, shortlist helper and sources.
+`src/data/runes/pd2Stats.ts` holds the PD2 stat lines and the shortlist versions
+keyed by runeword id. The detail page renders base examples and notes
 inside the collapsible Base section together with baseFind, vendor tips and
 Socketing it.
 
 PD2 changes many classic runewords without changing their rune order or base.
-For those entries the stats fields keep the classic LoD and D2R values, and
-`pd2Note` holds a short sentence describing the PD2 difference. The note shows
-on overview cards and inside the Stats section under the small PD2 extra
-heading on the detail page only when PD2 is the active version, with a link to
-the Project Diablo II wiki source. Pattern and Plague have separate PD2 entries
-because their runes and stats differ, so their ids are `pattern-pd2` and
-`plague-pd2`.
+For those entries the `stats` field keeps the classic LoD and D2R values, and
+`pd2Stats` in `src/data/runes/pd2Stats.ts` holds the full PD2 key stat lines from
+the After column of the PD2 wiki All Runewords tables. When PD2 is the active
+version, overview cards and the detail Stats section render `pd2Stats ?? stats`
+directly; there is no separate PD2 note or extra box. Entries unchanged in PD2
+(such as Steel and Ancient's Pledge) need no `pd2Stats`. Pattern and Plague have
+separate PD2 entries because their runes and stats differ, so their ids are
+`pattern-pd2` and `plague-pd2`.
 
 Add an entry to the matching version file and both the Runewords list and the
 runeword detail page pick it up automatically. Runeword names in `until` and
@@ -327,7 +353,8 @@ opening a pull request.
 Planned direction, the reasoning and the recipe for finishing Acts II-V live in
 `references/planning/`. Read that before starting new work on this repo.
 
-See `NOTES.md`: a separate mercenaries page (which merc to pick and when),
-Acts III to V example images, more example images, the Skinny Rectangle palette
-entry, PD2-specific drop tables, and the interactive "pick your entrance
-direction" helper.
+See `NOTES.md`: a separate mercenaries page (which merc to pick and when), a
+separate sockets page (rune removal with Hel + Town Portal, Larzuk versus cube),
+Act V areas for the Areas by level page, Acts III to V example images, more
+example images, the Skinny Rectangle palette entry, PD2-specific drop tables,
+and the interactive "pick your entrance direction" helper.

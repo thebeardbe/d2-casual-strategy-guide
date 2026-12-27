@@ -3,6 +3,7 @@ import type { ClassId, MercenaryId, Runeword, RunewordUseful, Source } from './t
 import { RUNEWORD_LEVEL_SOURCE, RUNEWORD_SOURCE } from './sources'
 import { BASE_FIND, BASE_NOTES } from './baseFind'
 import { runewordMeta } from './socketGuide'
+import { PD2_STATS } from './pd2Stats'
 
 const SOURCES: Source[] = [RUNEWORD_SOURCE, RUNEWORD_LEVEL_SOURCE]
 const ALL_VERSIONS: VersionId[] = ['lod', 'd2r', 'd2r-rotw', 'pd2']
@@ -20,7 +21,6 @@ function entry(
   classes: ClassId[],
   mercenaries: MercenaryId[],
   useful: RunewordUseful,
-  pd2Note?: string,
 ): Runeword {
   return {
     id,
@@ -38,7 +38,7 @@ function entry(
     mercenaries,
     useful,
     versions: [...ALL_VERSIONS],
-    ...(pd2Note ? { pd2Note } : {}),
+    ...(PD2_STATS[id] ? { pd2Stats: PD2_STATS[id] } : {}),
     stats,
     why,
     sources: SOURCES,
@@ -68,11 +68,10 @@ export const endgameRunewords: Runeword[] = [
       'Level 4 Oak Sage (25 charges)',
       'Level 14 Raven (60 charges)',
     ],
-    'The standard caster weapon once you have a Vex. +3 skills, 40% cast rate and resists in one hand.',
+    'The standard caster weapon once you have a Vex: +3 skills, cast rate and resists in one hand, and a strong +skills stick for other builds too.',
     ['assassin', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
     [],
     { untilLevel: 99, untilLabel: 'Endgame', until: 'endgame caster weapon' },
-    'PD2: +30% Faster Cast Rate instead of +40%, and All Resistances +20–30 instead of +30–40.',
   ),
   entry(
     'call-to-arms',
@@ -99,7 +98,6 @@ export const endgameRunewords: Runeword[] = [
     ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
     [],
     { untilLevel: 99, untilLabel: 'Endgame (swap)', until: 'endgame on the weapon swap' },
-    'PD2: +245–285% Enhanced Damage, +2–6 to Battle Orders and +1–3 to Battle Cry.',
   ),
   entry(
     'grief',
@@ -127,7 +125,6 @@ export const endgameRunewords: Runeword[] = [
     ['amazon', 'assassin', 'barbarian', 'druid', 'paladin'],
     [],
     { untilLevel: 99, untilLabel: 'Endgame', until: 'endgame melee weapon' },
-    "PD2: adds 280 to 320–360 damage instead of Damage +340–400, no Ignore Target's Defense and -15–20% to Enemy Poison Resistance.",
   ),
   entry(
     'fortitude',
@@ -145,7 +142,6 @@ export const endgameRunewords: Runeword[] = [
     ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
     ['act2', 'act5'],
     { untilLevel: 99, untilLabel: 'Endgame', until: 'endgame armor, or endgame mercenary armor' },
-    'PD2: no Chilling Armor proc, +250–300% Enhanced Damage, Replenish Life +20 and +4% Maximum Lightning Resistance.',
   ),
   entry(
     'chains-of-honor',
@@ -171,7 +167,6 @@ export const endgameRunewords: Runeword[] = [
     ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
     ['act2'],
     { untilLevel: 99, untilLabel: 'Endgame', until: 'endgame armor' },
-    'PD2: +200% Damage to Undead, 8–12% Life Stolen, Replenish Life +20, All Resistances +50–60, 6% Physical Damage Reduction and 30% Better Chance of Getting Magic Items.',
   ),
   entry(
     'infinity',
@@ -193,11 +188,10 @@ export const endgameRunewords: Runeword[] = [
       '30% Better Chance of Getting Magic Items',
       'Level 21 Cyclone Armor (30 charges)',
     ],
-    'The Conviction aura breaks lightning immunity and multiplies elemental damage for the whole party. An Act II mercenary weapon for elemental builds.',
+    'The Conviction aura breaks lightning immunity and multiplies elemental damage for the whole party. An Act II mercenary weapon that helps any elemental build.',
     [],
     ['act2'],
     { untilLevel: 99, untilLabel: 'Endgame on the merc', until: 'endgame on the Act II mercenary' },
-    'PD2: 25% chance to cast Level 20 Chain Lightning on striking instead of on kill, -40–50% to Enemy Lightning Resistance and +3 to Cyclone Armor on non-staff bases.',
   ),
   entry(
     'breath-of-the-dying',
@@ -232,7 +226,6 @@ export const endgameRunewords: Runeword[] = [
       until: 'endgame, though Grief or a good rare often wins',
       replacedBy: 'Grief or a good rare weapon',
     },
-    'PD2: 35% chance to cast Level 40 Poison Nova on striking instead of 50% on kill, and 8–12% Life Stolen per Hit instead of 12–15%.',
   ),
   entry(
     'enigma',
@@ -258,6 +251,5 @@ export const endgameRunewords: Runeword[] = [
     ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
     [],
     { untilLevel: 99, untilLabel: 'Endgame', until: 'endgame' },
-    'PD2: level 1 Blink (5 charges) instead of Teleport, +25% Faster Run/Walk, no Life after each Kill and 0.5–0.75% Better Chance of Getting Magic Items per level.',
   ),
 ]

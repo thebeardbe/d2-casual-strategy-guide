@@ -224,8 +224,8 @@ describe('runeword data versions, usage and metadata', () => {
     }
   })
 
-  it('records PD2 notes on the rebalanced classics and the PD2-shared D2R entries only', () => {
-    const expectedClassicNotes = [
+  it('records pd2Stats on every rebalanced classic and PD2-shared D2R entry, with no old pd2Note', () => {
+    const expectedClassicStats = [
       'stealth',
       'nadir',
       'lore',
@@ -249,24 +249,30 @@ describe('runeword data versions, usage and metadata', () => {
       'breath-of-the-dying',
       'infinity',
     ]
-    for (const id of expectedClassicNotes) {
-      const note = findRunewordById(id)?.pd2Note
-      expect(typeof note, `${id} pd2Note type`).toBe('string')
-      expect(note!.trim(), `${id} pd2Note`).not.toBe('')
-    }
-    for (const id of PD2_SHARED) {
+    const expectedIds = [...expectedClassicStats, ...PD2_SHARED]
+
+    for (const id of expectedIds) {
       const word = findRunewordById(id)!
-      expect(word.pd2Note?.trim(), `${id} shared pd2Note`).not.toBe('')
+      expect(Array.isArray(word.pd2Stats), `${id} pd2Stats array`).toBe(true)
+      expect(word.pd2Stats!.length, `${id} pd2Stats length`).toBeGreaterThan(0)
+      for (const stat of word.pd2Stats!) {
+        expect(stat.trim(), `${id} pd2Stats line`).not.toBe('')
+      }
+      expect(word.pd2Stats, `${id} PD2 stats differ from classic stats`).not.toEqual(word.stats)
+      expect(word.versions, `${id} with pd2Stats includes pd2`).toContain('pd2')
     }
-    expect(findRunewordById('steel')?.pd2Note).toBeUndefined()
-    expect(findRunewordById('ancients-pledge')?.pd2Note).toBeUndefined()
-    expect(findRunewordById('pattern')?.pd2Note).toBeUndefined()
-    expect(findRunewordById('pattern-pd2')?.pd2Note).toBeUndefined()
+
+    expect(findRunewordById('steel')?.pd2Stats).toBeUndefined()
+    expect(findRunewordById('ancients-pledge')?.pd2Stats).toBeUndefined()
+    expect(findRunewordById('pattern')?.pd2Stats).toBeUndefined()
+    for (const id of ['pattern-pd2', 'plague-pd2', ...PD2_CUSTOM]) {
+      const word = findRunewordById(id)!
+      expect(word.pd2Stats, `${id} relies on its main stats`).toBeUndefined()
+      expect(word.stats.length, `${id} main stats`).toBeGreaterThan(0)
+    }
 
     for (const word of runewords) {
-      if (word.pd2Note) {
-        expect(word.versions, `${word.name} with pd2Note includes pd2`).toContain('pd2')
-      }
+      expect('pd2Note' in word, `${word.name} has no old pd2Note property`).toBe(false)
     }
   })
 

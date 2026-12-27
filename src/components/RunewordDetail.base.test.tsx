@@ -36,13 +36,27 @@ function socketingRecipeList(base: HTMLElement) {
   return list
 }
 
-function socketingExamples(base: HTMLElement) {
+function socketingExampleDetails(base: HTMLElement) {
   const recipeHeading = [...base.querySelectorAll('p')].find((element) =>
     (element.textContent ?? '').startsWith('Horadric Cube socket recipes:'),
   )
   const list = recipeHeading?.previousElementSibling
   if (!list || list.tagName !== 'UL') return []
-  return [...list.querySelectorAll('li')].map((item) => item.textContent ?? '')
+  return [...list.querySelectorAll('li')].map((item) => ({
+    text: [...item.childNodes]
+      .filter((node) => node.nodeType === Node.TEXT_NODE)
+      .map((node) => node.textContent ?? '')
+      .join('')
+      .trim(),
+    links: [...item.querySelectorAll('a')].map((anchor) => ({
+      text: anchor.textContent ?? '',
+      href: anchor.getAttribute('href'),
+    })),
+  }))
+}
+
+function socketingExamples(base: HTMLElement) {
+  return socketingExampleDetails(base).map((example) => example.text)
 }
 
 function larzukRuleCount(base: HTMLElement) {
@@ -91,7 +105,7 @@ describe('Runeword detail Base section', () => {
     expect(within(vendor).getByText('Difficulty')).toBeInTheDocument()
   })
 
-  it('shows Socketing it with Larzuk rules, cube recipes, caveat, removal note and sources', () => {
+  it('shows Socketing it with Larzuk rules, item level explanation, cube recipes, no removal note and sources', () => {
     render(<RunewordDetail version="lod" runewordId="stealth" />)
     const base = baseDetails()
 
@@ -107,6 +121,8 @@ describe('Runeword detail Base section', () => {
       "Larzuk's quest (Act V, Siege on Harrogath) gives the maximum sockets for a white or grey item",
     )
     expect(base).toHaveTextContent("depends on the item's hidden item level (later acts give more)")
+    expect(base).toHaveTextContent(SOCKET_RULES.itemLevel)
+    expect(base).toHaveTextContent("An item's item level is the area level where it dropped")
     expect(base).toHaveTextContent('Fara (Act II Normal) sells 2–3 socket armors')
 
     const recipes = socketingRecipeList(base)
@@ -124,9 +140,9 @@ describe('Runeword detail Base section', () => {
     expect(base).toHaveTextContent(
       'The cube rolls a random socket count up to the maximum (roughly 50% chance at the maximum for a 4-socket item).',
     )
-    expect(base).toHaveTextContent(
-      'To remove runes, use a Hel rune + Scroll of Town Portal. This destroys the socketed runes and gems.',
-    )
+    expect(base).not.toHaveTextContent(/Hel rune \+ Scroll of Town Portal/i)
+    expect(base).not.toHaveTextContent(/To remove runes/i)
+    expect(base).not.toHaveTextContent(/destroys the socketed runes and gems/i)
 
     for (const source of SOCKET_GUIDE_SOURCES) {
       expect(within(base).getByRole('link', { name: source.label })).toHaveAttribute(
@@ -139,10 +155,15 @@ describe('Runeword detail Base section', () => {
     expect(within(base).getByRole('link', { name: 'Maxroll Horadric Cube recipes' })).toBeInTheDocument()
   })
 
-  it('shows concrete base-kind Larzuk examples for armor, staves and helms', () => {
+  it('shows concrete base-kind examples for armor, staves and helms with area links', () => {
     const stealth = render(<RunewordDetail version="lod" runewordId="stealth" />)
-    expect(socketingExamples(baseDetails())).toEqual([
-      'Fara (Act II Normal) sells 2–3 socket armors; elite armors (Mage Plate, Dusk Shroud, Archon Plate) mostly come from Hell and the Hell Cow Level.',
+    const stealthBase = baseDetails()
+    expect(socketingExamples(stealthBase)).toEqual([
+      'Fara (Act II Normal) sells 2–3 socket armors. Elite armors (Mage Plate, Dusk Shroud, Archon Plate) mostly come from Hell and the Hell Cow Level.',
+    ])
+    expect(stealthBase).toHaveTextContent('Fara (Act II Normal) sells 2–3 socket armors')
+    expect(socketingExampleDetails(stealthBase)[0].links).toEqual([
+      { text: 'Show Hell areas level 81–99', href: '#/lod/areas/hell/81-99' },
     ])
     stealth.unmount()
 
@@ -158,24 +179,37 @@ describe('Runeword detail Base section', () => {
     expect(loreBase).toHaveTextContent('A Barbarian helm or Druid pelt with +skills is ideal.')
   })
 
-  it('splits polearm socketing guidance between Infinity with four sockets and Obedience with five', () => {
+  it('splits polearm socketing guidance by word: Insight normal bases, Infinity Hell elite, Obedience five sockets', () => {
     const insight = render(<RunewordDetail version="lod" runewordId="insight" />)
-    const insightExamples = socketingExamples(baseDetails())
-    expect(insightExamples).toHaveLength(1)
-    expect(insightExamples[0]).toContain(
-      '4-socket polearm for Insight is easy to get in the Normal Cow Level',
+    const insightBase = baseDetails()
+    const insightDetails = socketingExampleDetails(insightBase)
+    const insightPolearm = insightDetails.find((example) =>
+      example.text.startsWith('Insight:'),
+    )!
+    expect(insightPolearm).toBeDefined()
+    expect(insightDetails.some((example) => example.text.includes('4-socket staff'))).toBe(true)
+    expect(insightPolearm.text).toContain(
+      'Insight: 4-socket polearms drop in the Normal Cow Level (areas level 26 to 40 in Normal)',
     )
-    expect(insightExamples[0]).toContain('Infinity wants 4 sockets from a Hell elite polearm')
-    expect(insightExamples[0]).toContain('Larzuk gives it 5 or 6')
-    expect(insightExamples[0]).not.toContain('Infinity and Obedience should drop')
+    expect(insightPolearm.text).toContain(
+      'white or grey normal and exceptional polearms can be socketed to 4 by Larzuk',
+    )
+    expect(insightPolearm.links).toEqual([
+      { text: 'Show Normal areas level 26–40', href: '#/lod/areas/normal/26-40' },
+    ])
     insight.unmount()
 
     const infinity = render(<RunewordDetail version="lod" runewordId="infinity" />)
     const infinityBase = baseDetails()
-    const infinityExamples = socketingExamples(infinityBase)
-    expect(infinityExamples).toHaveLength(1)
-    expect(infinityExamples[0]).toContain('Infinity wants 4 sockets from a Hell elite polearm')
-    expect(infinityExamples[0]).toContain('Larzuk gives it 5 or 6')
+    const infinityDetails = socketingExampleDetails(infinityBase)
+    expect(infinityDetails).toHaveLength(1)
+    expect(infinityDetails[0].text).toContain(
+      'Infinity: elite polearms should drop with 4 sockets in Hell',
+    )
+    expect(infinityDetails[0].text).toContain('Larzuk gives them 5 or 6')
+    expect(infinityDetails[0].links).toEqual([
+      { text: 'Show Hell areas level 81–99', href: '#/lod/areas/hell/81-99' },
+    ])
     expect(infinityBase).not.toHaveTextContent('Infinity and Obedience')
     infinity.unmount()
 
@@ -183,40 +217,89 @@ describe('Runeword detail Base section', () => {
     const obedienceBase = baseDetails()
     const obedienceExamples = socketingExamples(obedienceBase)
     expect(obedienceExamples).toEqual([
-      'Obedience wants 5 sockets and Larzuk can give a white Thresher 5.',
+      'Obedience wants 5 sockets and Larzuk can give a white Thresher 5, or find a 5-socket polearm in Nightmare or Hell.',
     ])
+    expect(obedienceBase).toHaveTextContent('Larzuk can give a white Thresher 5')
     expect(obedienceExamples[0]).not.toContain('Infinity wants 4 sockets')
     expect(obedienceBase).not.toHaveTextContent(
       'elite polearms for Infinity and Obedience should drop with 4 sockets in Hell, especially the Hell Cow Level',
     )
   })
 
-  it('shows the four-socket Spirit sword guidance and the Monarch shield line', () => {
+  it('shows the generic polearm and staff examples for PD2 Rampage without Insight or Infinity socketing text', () => {
+    render(<RunewordDetail version="pd2" runewordId="rampage" />)
+    const base = baseDetails()
+    const details = socketingExampleDetails(base)
+    expect(details.map((example) => example.text)).toEqual([
+      'A 4-socket polearm or spear: 4-socket bases drop in the Normal Cow Level and Hell; elite ones from Hell are best found already socketed.',
+      'A 4-socket staff from Normal or Nightmare will do, or let Larzuk socket a white or grey staff you find.',
+    ])
+    expect(details.map((example) => example.links)).toEqual([[], []])
+    for (const example of details) {
+      expect(example.text, example.text).not.toMatch(/Insight|Infinity/)
+    }
+    expect(base).not.toHaveTextContent(/Insight|Infinity/)
+  })
+
+  it('shows the four-socket Spirit sword guidance with the linked Normal page wording and a Monarch Hell link', () => {
     render(<RunewordDetail version="lod" runewordId="spirit" />)
     const spiritBase = baseDetails()
-    const examples = socketingExamples(spiritBase).join('\n')
+    const details = socketingExampleDetails(spiritBase)
+    const examples = details.map((example) => example.text).join('\n')
     expect(examples).toContain(
-      'Crystal Sword from Act IV or V Normal, the Normal Cow Level, or Act I Nightmare up to the Barracks gets 4 sockets from Larzuk; one from later Nightmare or Hell gets 6.',
+      'Crystal Sword with item level 26 to 40 gives 4 sockets from Larzuk: in Normal that is areas level 26 to 40 such as Act IV from the City of the Damned and the Normal Cow Level. Act V Normal and Nightmare Act I up to the Barracks also fall in that item level range. Above item level 40 it gets 6 sockets, below 26 it gets 3.',
+    )
+    expect(examples).not.toContain(
+      'Crystal Sword: a white Crystal Sword with item level 26 to 40 gets 4 sockets from Larzuk (areas level 26 to 40 in Normal, such as Act IV from the City of the Damned, Act V, the Normal Cow Level, and Nightmare Act I up to the Barracks).',
     )
     expect(examples).toContain(
-      'Broad Sword gets 4 sockets from any base above item level 25 and can never roll more.',
+      'Broad Sword: needs item level 26 or higher to get 4 sockets from Larzuk, and it never gets more than 4.',
     )
     expect(examples).toContain(
-      'Monarch only drops from Hell and later Nightmare and always gets 4 sockets from Larzuk; 4-socket Monarchs also drop in the Hell Cow Level.',
+      'A white Monarch from Hell (areas level 54+) gets 4 sockets from Larzuk, or find a 4-socket Monarch in the Hell Cow Level.',
     )
+    const crystal = details.find((example) => example.text.startsWith('Crystal Sword'))!
+    expect(crystal.text).toContain('Act IV from the City of the Damned and the Normal Cow Level')
+    expect(crystal.text).toContain('Act V Normal and Nightmare Act I up to the Barracks')
+    expect(crystal.links).toEqual([
+      { text: 'Show Normal areas level 26–40', href: '#/lod/areas/normal/26-40' },
+    ])
+    const broad = details.find((example) => example.text.startsWith('Broad Sword:'))!
+    expect(broad.links).toEqual([])
+    expect(broad.text).not.toContain('Show Normal')
+    const normalLinkedSwordLines = details.filter(
+      (example) =>
+        /^(?:Crystal Sword|Broad Sword)/.test(example.text) &&
+        example.links.some((link) => link.href?.includes('/areas/normal/26-40')),
+    )
+    expect(normalLinkedSwordLines).toEqual([crystal])
+    const monarch = details.find((example) => example.text.includes('Monarch'))!
+    expect(monarch.links).toEqual([
+      { text: 'Show Hell areas level 54–99', href: '#/lod/areas/hell/54-99' },
+    ])
     expect(spiritBase).toHaveTextContent('The shield version needs 156 Strength.')
   })
 
-  it('shows the five-socket Phase Blade guidance for Grief without the four-socket sword text', () => {
+  it('shows the corrected Phase Blade guidance for Grief without claiming Larzuk gives 5 sockets', () => {
     render(<RunewordDetail version="lod" runewordId="grief" />)
     const base = baseDetails()
-    const examples = socketingExamples(base)
-    expect(examples).toHaveLength(1)
-    expect(examples[0]).toContain(
-      'Phase Blade: a white Phase Blade from Hell gets 5 sockets from Larzuk',
+    const details = socketingExampleDetails(base)
+    expect(details).toHaveLength(1)
+    expect(details[0].text).toContain(
+      'A white Phase Blade from Hell (areas level 73+) gets 6 sockets from Larzuk',
     )
-    expect(examples[0]).not.toContain('Crystal Sword')
-    expect(examples[0]).not.toContain('Broad Sword')
+    expect(details[0].text).toContain(
+      "so for Grief's 5 sockets find one that already dropped with 5, or try the cube recipe",
+    )
+    expect(details[0].text).toContain('it rolls a random count up to the maximum')
+    expect(details[0].text).not.toMatch(/5 sockets? from Larzuk/i)
+    expect(details[0].text).not.toMatch(/Larzuk (?:gives|can give)(?: it| a Phase Blade)? 5 sockets/i)
+    expect(details[0].text).not.toMatch(/gets 5 sockets/i)
+    expect(details[0].links).toEqual([
+      { text: 'Show Hell areas level 73–99', href: '#/lod/areas/hell/73-99' },
+    ])
+    expect(details[0].text).not.toContain('Crystal Sword')
+    expect(details[0].text).not.toContain('Broad Sword')
     expect(base).not.toHaveTextContent('Crystal Sword')
     expect(base).not.toHaveTextContent('Broad Sword')
   })
@@ -229,14 +312,16 @@ describe('Runeword detail Base section', () => {
     for (const { id, version } of cases) {
       const { unmount } = render(<RunewordDetail version={version} runewordId={id} />)
       const base = baseDetails()
-      const examples = socketingExamples(base)
-      expect(examples, id).toHaveLength(1)
-      expect(examples[0], id).toContain(
-        'Six-socket weapons such as a Colossus Blade or Berserker Axe',
+      const details = socketingExampleDetails(base)
+      expect(details, id).toHaveLength(1)
+      expect(details[0].text, id).toContain(
+        'Colossus Blade or Berserker Axe from Hell (areas level 81+, the Hell Cow Level is best) gets 6 sockets from Larzuk',
       )
-      expect(examples[0], id).toContain('Larzuk gives a white one 6 sockets.')
-      expect(examples[0], id).not.toContain('Crystal Sword')
-      expect(examples[0], id).not.toContain('Broad Sword')
+      expect(details[0].links, id).toEqual([
+        { text: 'Show Hell areas level 81–99', href: `#/${version}/areas/hell/81-99` },
+      ])
+      expect(details[0].text, id).not.toContain('Crystal Sword')
+      expect(details[0].text, id).not.toContain('Broad Sword')
       expect(base, id).not.toHaveTextContent('Crystal Sword')
       expect(base, id).not.toHaveTextContent('Broad Sword')
       unmount()
@@ -279,11 +364,15 @@ describe('Runeword detail Base section', () => {
     expect(baseDetails()).not.toHaveTextContent('Monarch')
   })
 
-  it('shows the Paladin shield line for Shattered Wall without the Monarch line', () => {
+  it('shows the Paladin shield line for Shattered Wall with a Hell link and without the Monarch line', () => {
     render(<RunewordDetail version="pd2" runewordId="shattered-wall" />)
     const base = baseDetails()
-    expect(socketingExamples(base)).toEqual([
-      'A white elite Paladin shield from Hell gets 4 sockets from Larzuk, or find a 4-socket one.',
+    const details = socketingExampleDetails(base)
+    expect(details.map((example) => example.text)).toEqual([
+      'A white elite Paladin shield from Hell (areas level 54+) gets 4 sockets from Larzuk, or find a 4-socket one.',
+    ])
+    expect(details[0].links).toEqual([
+      { text: 'Show Hell areas level 54–99', href: '#/pd2/areas/hell/54-99' },
     ])
     expect(base).not.toHaveTextContent('Monarch')
   })

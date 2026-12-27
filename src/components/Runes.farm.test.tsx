@@ -24,7 +24,7 @@ function cellForRune(name: string, label: string) {
 }
 
 describe('Runes page farm column and footnotes', () => {
-  it('shows Found from and Best farm for every rune with the startsAt values', () => {
+  it('shows Found from and the source-only Best farm for every rune', () => {
     render(<Runes version="lod" />)
 
     for (const rune of runes) {
@@ -36,44 +36,36 @@ describe('Runes page farm column and footnotes', () => {
       expect(
         farm.querySelector('.rune-table__best'),
         `${rune.name} Best farm`,
-      ).toHaveTextContent(
-        `Best farm: ${rune.find.difficulty} ${rune.find.source}. ${rune.find.detail}`,
-      )
+      ).toHaveTextContent(`Best farm: ${rune.find.source}`)
     }
 
-    expect(cellForRune('El', 'Farm from')).toHaveTextContent('Found from: Normal Act II')
+    expect(cellForRune('El', 'Farm from')).toHaveTextContent('Found from: Normal Act I')
+    expect(cellForRune('Ral', 'Farm from')).toHaveTextContent('Found from: Normal Act I')
+    expect(cellForRune('Ort', 'Farm from')).toHaveTextContent('Found from: Normal Act IV')
+    expect(cellForRune('Sol', 'Farm from')).toHaveTextContent('Found from: Normal Act IV')
     expect(cellForRune('Shael', 'Farm from')).toHaveTextContent('Found from: Normal Act V')
+    expect(cellForRune('Dol', 'Farm from')).toHaveTextContent('Found from: Normal Act V')
     expect(cellForRune('Hel', 'Farm from')).toHaveTextContent('Found from: Nightmare Act I')
+    expect(cellForRune('Io', 'Farm from')).toHaveTextContent('Found from: Nightmare Act I')
     expect(cellForRune('Zod', 'Farm from')).toHaveTextContent('Found from: Hell Act V')
     expect(cellForRune('El', 'Farm from')).toHaveTextContent('The Countess (Act I)')
+    expect(cellForRune('Gul', 'Farm from')).toHaveTextContent(
+      'The Countess (very rare) or the Hellforge',
+    )
     expect(cellForRune('Zod', 'Farm from')).toHaveTextContent('Hell high-level areas')
-
-    const nightmareDetail =
-      'Nightmare difficulty: her regular rune drop covers El to Ko, and her special rune drop goes up to Io.'
-    const hellDetail =
-      'Hell difficulty: her regular rune drop covers El to Lo, and her special rune drop goes up to Ist.'
-    expect(cellForRune('Ort', 'Farm from')).toHaveTextContent(nightmareDetail)
-    expect(cellForRune('Io', 'Farm from')).toHaveTextContent(nightmareDetail)
-    expect(cellForRune('Lum', 'Farm from')).toHaveTextContent(hellDetail)
-    expect(cellForRune('Ist', 'Farm from')).toHaveTextContent(hellDetail)
   })
 
-  it('shows the Countess early-drop note only for Tal and Ral', () => {
+  it('has no old per-rune Countess regular or special drop sentences in the table', () => {
     render(<Runes version="lod" />)
-    const note = 'The Countess in Act I Normal drops Tal and Ral too.'
+    const table = screen.getByRole('table')
 
-    for (const name of ['Tal', 'Ral']) {
-      const noteElement = cellForRune(name, 'Farm from').querySelector(
-        '.rune-table__starts-note',
-      )
-      expect(noteElement, `${name} startsNote`).toHaveTextContent(note)
-    }
+    expect(table).not.toHaveTextContent(/regular rune drop/i)
+    expect(table).not.toHaveTextContent(/special rune drop/i)
+    expect(table).not.toHaveTextContent(/Nightmare difficulty:/)
+    expect(document.querySelector('.rune-table__starts-note')).toBeNull()
     for (const rune of runes) {
-      if (rune.name === 'Tal' || rune.name === 'Ral') continue
-      expect(
-        cellForRune(rune.name, 'Farm from').querySelector('.rune-table__starts-note'),
-        `${rune.name} has no startsNote`,
-      ).toBeNull()
+      expect('startsNote' in rune.find, `${rune.name} startsNote`).toBe(false)
+      expect('detail' in rune.find, `${rune.name} detail`).toBe(false)
     }
   })
 
@@ -82,7 +74,10 @@ describe('Runes page farm column and footnotes', () => {
 
     const table = screen.getByRole('table')
     const doNot = screen
-      .getByRole('heading', { level: 2, name: 'Do not upgrade these' })
+      .getByRole('heading', {
+        level: 2,
+        name: 'Do not upgrade these if you want to trade online',
+      })
       .closest('section') as HTMLElement
     const where = screen
       .getByRole('heading', { level: 2, name: 'Where runes come from' })
@@ -98,25 +93,38 @@ describe('Runes page farm column and footnotes', () => {
     expect(where.compareDocumentPosition(sources) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('renders the where-runes-come-from footnote with game data, drop rules, quest note and sources', () => {
+  it('renders the where-runes-come-from footnote as a bulleted list with corrected drop rules and sources', () => {
     render(<Runes version="lod" />)
 
     const heading = screen.getByRole('heading', { level: 2, name: 'Where runes come from' })
     const note = heading.closest('section') as HTMLElement
     expect(note).not.toBeNull()
-    expect(note).toHaveTextContent(/The Countess/)
-    expect(note).toHaveTextContent(/Hellforge/)
-    expect(note).toHaveTextContent(/high-level Hell areas/)
-    expect(note).toHaveTextContent('as the game data shows')
-    expect(note).toHaveTextContent(
-      'Normal monsters start dropping runes from Act II Normal and each act and difficulty opens the next pair',
-    )
-    expect(note).toHaveTextContent(
-      'quests also hand out fixed runes (e.g. Tal, Ort and Ral from the Act V quest in Normal)',
-    )
-    expect(note).toHaveTextContent(
-      'The Countess: Normal El to Ral; Nightmare regular El to Ko, special drop up to Io; Hell regular El to Lo, special drop up to Ist.',
-    )
+
+    const items = within(note)
+      .getAllByRole('listitem')
+      .map((item) => item.textContent ?? '')
+    expect(items.length, 'bulleted drop-rule list').toBeGreaterThanOrEqual(5)
+    const text = items.join('\n')
+    expect(text).toMatch(/start dropping runes in Act I Normal/i)
+    expect(text).toMatch(/Normal tops out at Dol/i)
+    expect(text).toMatch(/Nightmare at Ist/i)
+    expect(text).toMatch(/Hell goes up to Zod/i)
+    expect(text).toMatch(/The Countess/i)
+    expect(text).toMatch(/El to Ral in Normal/i)
+    expect(text).toMatch(/El to Ko regular and up to Io special on Nightmare/i)
+    expect(text).toMatch(/El to Lo regular and up to Ist special on Hell/i)
+    expect(text).toMatch(/Hellforge/i)
+    expect(text).toMatch(/El to Amn on Normal/i)
+    expect(text).toMatch(/Sol to Um on Nightmare/i)
+    expect(text).toMatch(/Hel to Gul on Hell/i)
+    expect(text).toMatch(/high-level Hell areas/i)
+    expect(text).toMatch(/Lower Kurast/i)
+    expect(text).toMatch(/Travincal/i)
+    expect(text).toMatch(/Arcane Sanctuary and Chaos Sanctuary/i)
+    expect(text).toMatch(/Quests hand out fixed runes/i)
+    expect(text).toMatch(/Tal, Ort and Ral from the Act V quest in Normal/i)
+    expect(note).not.toHaveTextContent(/from Act II Normal/i)
+    expect(note).not.toHaveTextContent(/as the game data shows/i)
 
     const maxroll = within(note).getByRole('link', { name: MAXROLL_RUNES_SOURCE.label })
     expect(maxroll).toHaveAttribute('href', MAXROLL_RUNES_SOURCE.url)

@@ -104,17 +104,6 @@
   color: var(--ink-soft);
 }
 
-.runeword-card__pd2 {
-  margin: 8px 0 0;
-  padding: 7px 10px;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--gold);
-  background: #120f0c;
-  border-left: 2px solid var(--gold);
-  border-radius: 2px;
-}
-
 .runeword-card__level {
   margin: 2px 0 0;
   font-family: var(--sans);

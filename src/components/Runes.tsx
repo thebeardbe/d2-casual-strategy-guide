@@ -90,6 +90,7 @@ export function Runes({ version, focusedRuneId }: RunesProps) {
             {runes.map((rune) => {
               const usedBy = runewordsUsingRune(rune.name, version)
               const focused = focusedRune?.id === rune.id
+              const recipe = formatUpgradeRecipe(rune)
               return (
                 <tr
                   key={rune.id}
@@ -106,26 +107,33 @@ export function Runes({ version, focusedRuneId }: RunesProps) {
                       </span>
                       <span className="rune-bracket">{BRACKET_LABELS[rune.bracket]}</span>
                     </div>
-                    <span className="rune-table__recipe">{formatUpgradeRecipe(rune)}</span>
+                    {recipe && <span className="rune-table__recipe">{recipe}</span>}
                   </td>
                   <td data-label="Level">
                     {rune.levelRequirement === null
                       ? 'no level requirement'
                       : `Level ${rune.levelRequirement}`}
                   </td>
-                  <td data-label="Weapon">{rune.weapon}</td>
-                  <td data-label="Armor / Shield">{rune.armor}</td>
+                  <td data-label="Weapon">
+                    <ul className="rune-table__effects">
+                      {rune.weapon.map((effect) => (
+                        <li key={effect}>{effect}</li>
+                      ))}
+                    </ul>
+                  </td>
+                  <td data-label="Armor / Shield">
+                    <ul className="rune-table__effects">
+                      {rune.armor.map((effect) => (
+                        <li key={effect}>{effect}</li>
+                      ))}
+                    </ul>
+                  </td>
                   <td data-label="Farm from" className="rune-table__find">
                     <span className="rune-table__line rune-table__starts">
                       Found from: {rune.find.startsAt}
                     </span>
-                    {rune.find.startsNote && (
-                      <span className="rune-table__line rune-table__starts-note">
-                        {rune.find.startsNote}
-                      </span>
-                    )}
                     <span className="rune-table__line rune-table__best">
-                      Best farm: {rune.find.difficulty} {rune.find.source}. {rune.find.detail}
+                      Best farm: {rune.find.source}
                     </span>
                   </td>
                   <td data-label="Used in" className="rune-table__used">
@@ -150,8 +158,12 @@ export function Runes({ version, focusedRuneId }: RunesProps) {
 
       <footer className="rune-footnotes">
         <section className="rune-footnote">
-          <h2 className="rune-footnote__title">Do not upgrade these</h2>
-          <p className="rune-footnote__text">Upgrading these wastes value:</p>
+          <h2 className="rune-footnote__title">Do not upgrade these if you want to trade online</h2>
+          <p className="rune-footnote__text">
+            In trade these runes are worth more than the rune they cube into: 2 Ist are worth more
+            than 1 Gul, 2 Lo more than 1 Sur, 2 Ber more than 1 Jah and 2 Jah more than 1 Cham.
+            Cubing them loses value.
+          </p>
           <ul className="rune-footnote__list">
             {wastefulUpgrades.map((upgrade) => (
               <li key={upgrade}>{upgrade}</li>
@@ -168,18 +180,29 @@ export function Runes({ version, focusedRuneId }: RunesProps) {
 
         <section className="rune-footnote">
           <h2 className="rune-footnote__title">Where runes come from</h2>
-          <p className="rune-footnote__text">
-            Normal monsters start dropping runes from Act II Normal and each act and difficulty
-            opens the next pair, as the game data shows. The Countess, the Hellforge and high-level
-            Hell areas are the reliable farming spots; quests also hand out fixed runes (e.g. Tal,
-            Ort and Ral from the Act V quest in Normal).
-          </p>
-          <p className="rune-footnote__text">
-            The Countess: Normal El to Ral; Nightmare regular El to Ko, special drop up to Io; Hell
-            regular El to Lo, special drop up to Ist. The Hellforge quest drops Normal El to Amn,
-            Nightmare Sol to Um and Hell Hel to Gul. Sur and above come from high-level Hell areas
-            at high player count.
-          </p>
+          <ul className="rune-footnote__list">
+            <li>
+              Normal monsters start dropping runes in Act I Normal and each act opens more: Normal
+              tops out at Dol, Nightmare at Ist and Hell goes up to Zod.
+            </li>
+            <li>
+              The Countess in Act I is the reliable early farm: El to Ral in Normal, El to Ko
+              regular and up to Io special on Nightmare, and El to Lo regular and up to Ist special
+              on Hell.
+            </li>
+            <li>
+              The Hellforge quest drops El to Amn on Normal, Sol to Um on Nightmare and Hel to Gul
+              on Hell.
+            </li>
+            <li>
+              High runes from Sur up come from high-level Hell areas at high player count: Lower
+              Kurast chests go to Ber, Travincal to Cham, and Arcane Sanctuary and Chaos Sanctuary
+              ghosts to Zod.
+            </li>
+            <li>
+              Quests hand out fixed runes (e.g. Tal, Ort and Ral from the Act V quest in Normal).
+            </li>
+          </ul>
           <p className="rune-footnote__source">
             Sources:{' '}
             <a href={MAXROLL_RUNES_SOURCE.url} target="_blank" rel="noreferrer">

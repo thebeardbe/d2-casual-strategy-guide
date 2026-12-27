@@ -29,13 +29,9 @@ export type MercenaryId = 'act1' | 'act2' | 'act3' | 'act5'
 export type RuneBracket = 'low' | 'mid' | 'high'
 
 export interface RuneFind {
-  difficulty: 'Normal' | 'Nightmare' | 'Hell'
   source: string
-  detail: string
   /** Earliest difficulty and act where the rune starts dropping naturally. */
   startsAt: string
-  /** Optional note for runes with an early exceptional source. */
-  startsNote?: string
 }
 
 export interface Rune {
@@ -45,8 +41,8 @@ export interface Rune {
   /** Null for Hel, which has no level requirement. */
   levelRequirement: number | null
   bracket: RuneBracket
-  weapon: string
-  armor: string
+  weapon: string[]
+  armor: string[]
   /** Null for Zod, the final rune. */
   upgrade: RuneUpgradeRecipe | null
   /** Conversion that wastes more value than the upgraded rune is worth. */
@@ -96,8 +92,8 @@ export interface Runeword {
   baseNote?: string
   /** Short where-to-find note for the base item on the detail page. */
   baseFind?: string
-  /** The runewords most builds actually make. */
-  shortlist: boolean
+  /** Versions where this runeword belongs in the Most used view. */
+  shortlist: VersionId[]
   /** Base families used to pick concrete socketing examples. */
   baseKinds?: RunewordBaseKind[]
   level: number
@@ -107,8 +103,8 @@ export interface Runeword {
   vendor?: RunewordVendor
   /** Versions where this runeword can be made. */
   versions: VersionId[]
-  /** Short note describing how Project Diablo II changes this runeword. */
-  pd2Note?: string
+  /** Project Diablo II stat lines, replacing stats when PD2 is active. */
+  pd2Stats?: string[]
   stats: string[]
   why: string
   sources: Source[]

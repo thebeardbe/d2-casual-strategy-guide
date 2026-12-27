@@ -5,7 +5,6 @@ import {
   runewordsForVersion,
   withTrailingPeriod,
 } from '../data/runes/runewords'
-import { PD2_WIKI_SOURCE } from '../data/runes/sources'
 import {
   SOCKET_CUBE_RECIPES,
   SOCKET_GUIDE_SOURCES,
@@ -28,16 +27,39 @@ interface RunewordDetailProps {
   runewordId: string
 }
 
-function SocketingGuide({ word }: { word: NonNullable<ReturnType<typeof findRunewordById>> }) {
-  const examples = socketExamplesFor(word).filter((example) => example !== SOCKET_RULES.larzuk)
+function SocketingGuide({
+  word,
+  version,
+}: {
+  word: NonNullable<ReturnType<typeof findRunewordById>>
+  version: VersionId
+}) {
+  const examples = socketExamplesFor(word).filter(
+    (example) => example.text !== SOCKET_RULES.larzuk,
+  )
   return (
     <>
       <h3 className="runeword-detail__subheading">Socketing it</h3>
       <p className="runeword-detail__text">{SOCKET_RULES.larzuk}</p>
+      <p className="runeword-detail__text">{SOCKET_RULES.itemLevel}</p>
       {examples.length > 0 && (
         <ul className="runeword-detail__list">
           {examples.map((example) => (
-            <li key={example}>{example}</li>
+            <li key={example.text}>
+              {example.text}
+              {example.areas && (
+                <>
+                  {' '}
+                  <a
+                    href={`#/${version}/areas/${example.areas.difficulty}/${example.areas.min}-${example.areas.max}`}
+                  >
+                    Show {example.areas.difficulty.charAt(0).toUpperCase()}
+                    {example.areas.difficulty.slice(1)} areas level {example.areas.min}–
+                    {example.areas.max}
+                  </a>
+                </>
+              )}
+            </li>
           ))}
         </ul>
       )}
@@ -51,7 +73,6 @@ function SocketingGuide({ word }: { word: NonNullable<ReturnType<typeof findRune
       </ul>
       <p className="runeword-detail__text">{SOCKET_RULES.cubeNote}</p>
       <p className="runeword-detail__text">{SOCKET_RULES.onlyWhiteOrGrey}</p>
-      <p className="runeword-detail__text">{SOCKET_RULES.removeRunes}</p>
       <p className="runeword-detail__source">
         Sources:{' '}
         {SOCKET_GUIDE_SOURCES.map((source, index) => (
@@ -84,6 +105,7 @@ export function RunewordDetail({ version, runewordId }: RunewordDetailProps) {
   }
 
   const classes = classesForRuneword(word, version)
+  const stats = version === 'pd2' ? (word.pd2Stats ?? word.stats) : word.stats
   const untilText = withTrailingPeriod(word.useful.until)
   const versionRunewords = runewordsForVersion(version)
   const sources = [...word.sources]
@@ -168,23 +190,10 @@ export function RunewordDetail({ version, runewordId }: RunewordDetailProps) {
       <section className="runeword-detail__section">
         <h2 className="runeword-detail__heading">Stats</h2>
         <ul className="runeword-card__stats">
-          {word.stats.map((stat) => (
+          {stats.map((stat) => (
             <li key={stat}>{stat}</li>
           ))}
         </ul>
-        {version === 'pd2' && word.pd2Note && (
-          <div className="runeword-detail__pd2">
-            <h3 className="runeword-detail__subheading">PD2 extra</h3>
-            <p className="runeword-detail__text">{word.pd2Note}</p>
-            <p className="runeword-detail__source">
-              Source:{' '}
-              <a href={PD2_WIKI_SOURCE.url} target="_blank" rel="noreferrer">
-                {PD2_WIKI_SOURCE.label}
-              </a>
-              .
-            </p>
-          </div>
-        )}
       </section>
 
       <details className="runeword-detail__details">
@@ -226,7 +235,7 @@ export function RunewordDetail({ version, runewordId }: RunewordDetailProps) {
               </dl>
             </section>
           )}
-          <SocketingGuide word={word} />
+          <SocketingGuide word={word} version={version} />
         </div>
       </details>
 

@@ -88,14 +88,14 @@ describe('App runeword detail route', () => {
 
     expect(window.location.hash).toBe('#/lod/runewords')
     expect(screen.getByRole('heading', { level: 1, name: 'Runewords' })).toBeInTheDocument()
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(24)
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(20)
   })
 
   it('renders the runewords list for an unknown runeword id instead of crashing', () => {
     loadAt('#/lod/runewords/not-a-runeword')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Runewords' })).toBeInTheDocument()
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(24)
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(20)
     expect(screen.queryByText('That runeword is not in this guide.')).not.toBeInTheDocument()
   })
 

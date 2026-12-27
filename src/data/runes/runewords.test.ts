@@ -120,10 +120,6 @@ function canonicalName(name: string): string {
   return name.replace(/\s*\([^)]*\)\s*$/, '').trim()
 }
 
-function sortedIds(words: { id: string }[]): string[] {
-  return words.map((word) => word.id).sort()
-}
-
 describe('runeword data', () => {
   it('contains all 59 runewords with unique ids and unique display names per version', () => {
     expect(runewords).toHaveLength(59)
@@ -189,7 +185,7 @@ describe('runeword data', () => {
     }
   })
 
-  it('gives every runeword base examples, an optional note, a shortlist flag, base find, why and stats', () => {
+  it('gives every runeword base examples, an optional note, a version shortlist list, base find, why and stats', () => {
     for (const word of runewords) {
       expect(word.base.trim(), `${word.name} base`).not.toBe('')
       expect(Array.isArray(word.baseExamples), `${word.name} baseExamples array`).toBe(true)
@@ -200,7 +196,10 @@ describe('runeword data', () => {
       if (word.baseNote !== undefined) {
         expect(word.baseNote.trim(), `${word.name} baseNote`).not.toBe('')
       }
-      expect(typeof word.shortlist, `${word.name} shortlist type`).toBe('boolean')
+      expect(Array.isArray(word.shortlist), `${word.name} shortlist array`).toBe(true)
+      for (const version of word.shortlist) {
+        expect(VERSION_IDS, `${word.name} shortlist version ${version}`).toContain(version)
+      }
       expect(typeof word.baseFind, `${word.name} baseFind type`).toBe('string')
       expect(word.baseFind!.trim(), `${word.name} baseFind`).not.toBe('')
       expect(word.why.trim(), `${word.name} why`).not.toBe('')
@@ -211,33 +210,79 @@ describe('runeword data', () => {
     }
   })
 
-  it('shortlists 48 runewords and leaves exactly the 11 named entries out', () => {
-    const notShortlisted = [
-      'plague',
-      'plague-pd2',
-      'ground',
-      'hearth',
-      'temper',
-      'ritual',
-      'ferocity',
-      'innocence',
-      'shattered-wall',
-      'loyalty',
-      'asylum',
+  it('shortlists exactly the specified runewords for each version', () => {
+    const allFour = [
+      'stealth',
+      'steel',
+      'leaf',
+      'ancients-pledge',
+      'lore',
+      'rhyme',
+      'spirit',
+      'insight',
+      'smoke',
+      'treachery',
+      'duress',
+      'oath',
+      'obedience',
+      'heart-of-the-oak',
+      'call-to-arms',
+      'grief',
+      'fortitude',
+      'chains-of-honor',
+      'infinity',
+      'enigma',
     ]
-    expect(runewords.filter((word) => word.shortlist)).toHaveLength(48)
-    expect(sortedIds(runewords.filter((word) => !word.shortlist))).toEqual([...notShortlisted].sort())
-    expect(runewords).toHaveLength(59)
+    const d2rShared = [
+      'pattern',
+      'unbending-will',
+      'wisdom',
+      'flickering-flame',
+      'hustle',
+      'mosaic',
+      'metamorphosis',
+    ]
+    const rotwOnly = ['authority', 'coven', 'void']
+    const pd2Only = [
+      'pattern-pd2',
+      'deception',
+      'finesse',
+      'neophyte',
+      'purity',
+      'epiphany',
+    ]
+    const expected: Record<(typeof VERSION_IDS)[number], string[]> = {
+      lod: allFour,
+      d2r: [...allFour, ...d2rShared],
+      'd2r-rotw': [...allFour, ...d2rShared, ...rotwOnly],
+      pd2: [...allFour, ...pd2Only],
+    }
+
+    for (const version of VERSION_IDS) {
+      const shortlisted = runewordsForVersion(version)
+        .filter((word) => word.shortlist.includes(version))
+        .map((word) => word.id)
+      expect(shortlisted.sort(), `${version} shortlist membership`).toEqual(
+        [...expected[version]].sort(),
+      )
+    }
+
+    for (const word of runewords) {
+      const versions = VERSION_IDS.filter((version) => expected[version].includes(word.id))
+      expect([...word.shortlist].sort(), `${word.name} shortlist versions`).toEqual(
+        [...versions].sort(),
+      )
+    }
   })
 
   it('keeps each version total and the shortlist count for the two views', () => {
     const totals = { lod: 24, d2r: 39, 'd2r-rotw': 44, pd2: 45 } as const
-    const shortlistCounts = { lod: 24, d2r: 35, 'd2r-rotw': 39, pd2: 39 } as const
+    const shortlistCounts = { lod: 20, d2r: 27, 'd2r-rotw': 30, pd2: 26 } as const
     for (const version of VERSION_IDS) {
       const words = runewordsForVersion(version)
       expect(words, `${version} total`).toHaveLength(totals[version])
       expect(
-        words.filter((word) => word.shortlist),
+        words.filter((word) => word.shortlist.includes(version)),
         `${version} shortlist`,
       ).toHaveLength(shortlistCounts[version])
     }

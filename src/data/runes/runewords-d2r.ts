@@ -10,6 +10,7 @@ import type {
 import { D2R_ADDED_SOURCE, PD2_WIKI_SOURCE, RUNEWORD_SOURCE } from './sources'
 import { BASE_FIND, BASE_NOTES } from './baseFind'
 import { runewordMeta } from './socketGuide'
+import { PD2_STATS } from './pd2Stats'
 
 const SOURCES: Source[] = [RUNEWORD_SOURCE, D2R_ADDED_SOURCE]
 const SOURCES_WITH_PD2: Source[] = [RUNEWORD_SOURCE, D2R_ADDED_SOURCE, PD2_WIKI_SOURCE]
@@ -29,7 +30,6 @@ function entry(
   mercenaries: MercenaryId[],
   useful: RunewordUseful,
   versions: VersionId[],
-  pd2Note?: string,
 ): Runeword {
   const pd2Only = versions.length === 1 && versions[0] === 'pd2'
   return {
@@ -48,10 +48,10 @@ function entry(
     mercenaries,
     useful,
     versions,
-    ...(pd2Note ? { pd2Note } : {}),
+    ...(PD2_STATS[id] ? { pd2Stats: PD2_STATS[id] } : {}),
     stats,
     why,
-    sources: pd2Only ? [PD2_WIKI_SOURCE] : pd2Note ? SOURCES_WITH_PD2 : SOURCES,
+    sources: pd2Only ? [PD2_WIKI_SOURCE] : PD2_STATS[id] ? SOURCES_WITH_PD2 : SOURCES,
   }
 }
 
@@ -105,7 +105,7 @@ export const d2rRunewords: Runeword[] = [
       'Level 15–17 Cleansing Aura when equipped', '+1–2 to All Skills',
       '-20% to Enemy Poison Resistance',
     ],
-    "The Cleansing aura and Lower Resist make it a niche pick, often on an Act V mercenary's sword.",
+    "The Cleansing aura and Lower Resist make it a niche pick, often on an Act V mercenary's weapon.",
     ['assassin', 'barbarian', 'paladin', 'amazon', 'druid'], ['act5'],
     { untilLevel: 70, untilLabel: 'Hell', until: 'Hell, or once you have a stronger weapon' },
     ['pd2'],
@@ -120,11 +120,10 @@ export const d2rRunewords: Runeword[] = [
       '8–10% Life Stolen per Hit', 'Prevent Monster Heal', '+10 Strength', '+10 Vitality',
       'Damage Reduced by 8', '+1 to Light Radius', 'Requirements -20%',
     ],
-    'A budget two-handed sword for your Barbarian or an Act V mercenary in the mid game.',
+    'A budget two-handed sword for melee builds and an Act V mercenary in the mid game.',
     ['barbarian', 'paladin', 'druid', 'assassin', 'amazon'], ['act5'],
     { untilLevel: 75, untilLabel: 'Hell', until: 'Hell, or once you can make Oath or Grief', replacedBy: 'Oath or Grief' },
     ['d2r', 'd2r-rotw', 'pd2'],
-    'PD2: 8% chance to cast level 18 Taunt on Striking instead of 18%, and no Prevent Monster Heal.',
   ),
   entry(
     'wisdom', 'Wisdom', 'mid', ['Pul', 'Ith', 'Eld'], 3,
@@ -134,11 +133,10 @@ export const d2rRunewords: Runeword[] = [
       '+30% Enhanced Defense', '+10 Energy', '15% Slower Stamina Drain',
       'Cannot Be Frozen', '+5 to Mana after each Kill', '15% Damage Taken Goes to Mana',
     ],
-    'The cheap way to get piercing attack and mana steal for a bow or javelin Amazon.',
+    'A cheap helm with piercing attack and mana steal for bow and javelin Amazons.',
     ['amazon'], [],
     { untilLevel: 70, untilLabel: 'Hell', until: 'Hell, or a helm with more skills' },
     ['d2r', 'd2r-rotw', 'pd2'],
-    'PD2: +75% Enhanced Defense instead of +30%.',
   ),
   entry(
     'flickering-flame', 'Flickering Flame', 'endgame', ['Nef', 'Pul', 'Vex'], 3,
@@ -153,7 +151,6 @@ export const d2rRunewords: Runeword[] = [
     ['sorceress', 'druid', 'assassin', 'paladin', 'warlock'], [],
     { untilLevel: 99, untilLabel: 'Endgame', until: 'endgame for fire builds' },
     ['d2r', 'd2r-rotw', 'pd2'],
-    'PD2: Resist Fire aura level 1–6, +2 to Fire Skills, -5–10% to Enemy Fire Resistance, +75% Enhanced Defense and +65–75 to Mana.',
   ),
   entry(
     'mist', 'Mist', 'endgame', ['Cham', 'Shael', 'Gul', 'Thul', 'Ith'], 5,
@@ -164,11 +161,10 @@ export const d2rRunewords: Runeword[] = [
       '20% Bonus to Attack Rating', 'Adds 3–14 Cold Damage', 'Freeze Target +3',
       '+24 Vitality', 'All Resistances +40',
     ],
-    'The endgame bow for a physical Amazon or a Rogue Scout mercenary.',
+    'The endgame bow for physical bow builds, usually an Amazon or a Rogue Scout mercenary.',
     ['amazon'], ['act1'],
     { untilLevel: 99, untilLabel: 'Endgame', until: 'endgame bow' },
     ['d2r', 'd2r-rotw', 'pd2'],
-    'PD2: Concentration aura level 12–14 and +2 to All Skills.',
   ),
   entry(
     'obsession', 'Obsession', 'endgame', ['Zod', 'Ist', 'Lem', 'Lum', 'Io', 'Nef'], 6,
@@ -184,7 +180,6 @@ export const d2rRunewords: Runeword[] = [
     ['sorceress', 'druid', 'necromancer', 'paladin', 'assassin', 'warlock'], [],
     { untilLevel: 99, untilLabel: 'Endgame', until: 'endgame caster staff' },
     ['d2r', 'd2r-rotw', 'pd2'],
-    'PD2: +15% Faster Cast Rate instead of +65%.',
   ),
   entry(
     'hustle', 'Hustle', 'mid', ['Shael', 'Ko', 'Eld'], 3,
@@ -203,7 +198,6 @@ export const d2rRunewords: Runeword[] = [
     ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress'], ['act2', 'act5'],
     { untilLevel: 60, untilLabel: 'Hell', until: 'Hell, or once you can make Treachery or Duress', replacedBy: 'Treachery or Duress' },
     ['d2r', 'd2r-rotw', 'pd2'],
-    'PD2: only the body armor version exists, with level 6 Burst of Speed when equipped, +20% Increased Attack Speed and no Faster Run/Walk.',
   ),
   entry(
     'mosaic', 'Mosaic', 'endgame', ['Mal', 'Gul', 'Amn'], 3,

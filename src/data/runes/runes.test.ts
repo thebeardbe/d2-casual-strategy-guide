@@ -127,27 +127,47 @@ describe('rune ladder data', () => {
     expect(findRuneByName('Cham')?.upgrade?.gem).toBe('flawless emerald')
   })
 
-  it('formats upgrade recipes including the gem and the final rune', () => {
-    expect(formatUpgradeRecipe(findRuneByName('El')!)).toBe('3 × El → Eld')
-    expect(formatUpgradeRecipe(findRuneByName('Thul')!)).toBe('3 × Thul + chipped topaz → Amn')
-    expect(formatUpgradeRecipe(findRuneByName('Pul')!)).toBe('2 × Pul + flawed diamond → Um')
-    expect(formatUpgradeRecipe(findRuneByName('Lo')!)).toBe('2 × Lo + flawless topaz → Sur')
-    expect(formatUpgradeRecipe(findRuneByName('Zod')!)).toBe('Final rune, no upgrade')
+  it('formats upgrade recipes as ingredients only with no arrow or target', () => {
+    expect(formatUpgradeRecipe(findRuneByName('El')!)).toBe('')
+    expect(formatUpgradeRecipe(findRuneByName('Eld')!)).toBe('3 × El')
+    expect(formatUpgradeRecipe(findRuneByName('Tir')!)).toBe('3 × Eld')
+    expect(formatUpgradeRecipe(findRuneByName('Amn')!)).toBe('3 × Thul + chipped topaz')
+    expect(formatUpgradeRecipe(findRuneByName('Thul')!)).toBe('3 × Ort')
+    expect(formatUpgradeRecipe(findRuneByName('Pul')!)).toBe('3 × Lem + flawed emerald')
+    expect(formatUpgradeRecipe(findRuneByName('Um')!)).toBe('2 × Pul + flawed diamond')
+    expect(formatUpgradeRecipe(findRuneByName('Lo')!)).toBe('2 × Ohm + diamond')
+    expect(formatUpgradeRecipe(findRuneByName('Zod')!)).toBe('2 × Cham + flawless emerald')
     for (const rune of runes) {
-      expect(formatUpgradeRecipe(rune), `${rune.name} recipe`).not.toBe('')
+      const recipe = formatUpgradeRecipe(rune)
+      if (rune.name === 'El') {
+        expect(recipe, 'El has no recipe line').toBe('')
+      } else {
+        expect(recipe, `${rune.name} recipe`).not.toBe('')
+      }
+      expect(recipe, `${rune.name} recipe has no arrow`).not.toContain('→')
     }
   })
 
-  it('gives every rune effects and a sourced http(s) reference', () => {
+  it('gives every rune effect string lists and a sourced http(s) reference', () => {
     for (const rune of runes) {
-      expect(rune.weapon.trim(), `${rune.name} weapon effect`).not.toBe('')
-      expect(rune.armor.trim(), `${rune.name} armor effect`).not.toBe('')
+      expect(Array.isArray(rune.weapon), `${rune.name} weapon array`).toBe(true)
+      expect(Array.isArray(rune.armor), `${rune.name} armor array`).toBe(true)
+      expect(rune.weapon.length, `${rune.name} weapon effects`).toBeGreaterThan(0)
+      expect(rune.armor.length, `${rune.name} armor effects`).toBeGreaterThan(0)
+      for (const effect of rune.weapon) {
+        expect(effect.trim(), `${rune.name} weapon effect`).not.toBe('')
+      }
+      for (const effect of rune.armor) {
+        expect(effect.trim(), `${rune.name} armor effect`).not.toBe('')
+      }
       expect(rune.sources.length, `${rune.name} sources`).toBeGreaterThan(0)
       for (const source of rune.sources) {
         expect(source.label.trim(), `${rune.name} source label`).not.toBe('')
         expect(source.url, `${rune.name} source url`).toMatch(/^https?:\/\//)
       }
     }
+    expect(findRuneByName('El')?.weapon).toEqual(['+50 Attack Rating', '+1 to Light Radius'])
+    expect(findRuneByName('Tal')?.armor).toEqual(['+30% Poison Resist (+35% on shields)'])
   })
 
   it('flags only Ist, Lo, Ber and Jah as wasteful upgrades with value advice', () => {
@@ -200,46 +220,29 @@ describe('rune ladder data', () => {
     expect(findRuneByName('Zod')?.bracket).toBe('high')
   })
 
-  it('gives every rune a valid difficulty, non-empty source and non-empty detail', () => {
-    const difficulties = new Set(['Normal', 'Nightmare', 'Hell'])
+  it('gives every rune a non-empty source without old difficulty, detail or startsNote fields', () => {
     for (const rune of runes) {
-      expect(difficulties.has(rune.find.difficulty), `${rune.name} difficulty`).toBe(true)
       expect(rune.find.source.trim(), `${rune.name} find source`).not.toBe('')
-      expect(rune.find.detail.trim(), `${rune.name} find detail`).not.toBe('')
+      expect('difficulty' in rune.find, `${rune.name} has no difficulty field`).toBe(false)
+      expect('detail' in rune.find, `${rune.name} has no detail field`).toBe(false)
+      expect('startsNote' in rune.find, `${rune.name} has no startsNote field`).toBe(false)
+      expect(Object.keys(rune.find).sort(), `${rune.name} find keys`).toEqual([
+        'source',
+        'startsAt',
+      ])
     }
   })
 
-  it('uses the regular and special Countess drop wording for Ort to Io and Lum to Ist', () => {
-    const nightmareDetail =
-      'Nightmare difficulty: her regular rune drop covers El to Ko, and her special rune drop goes up to Io.'
-    const hellDetail =
-      'Hell difficulty: her regular rune drop covers El to Lo, and her special rune drop goes up to Ist.'
-
-    for (const rune of runes) {
-      if (rune.order >= 9 && rune.order <= 16) {
-        expect(rune.find.detail, `${rune.name} Nightmare detail`).toBe(nightmareDetail)
-      }
-      if (rune.order >= 17 && rune.order <= 24) {
-        expect(rune.find.detail, `${rune.name} Hell detail`).toBe(hellDetail)
-      }
-    }
-
-    expect(findRuneByName('Ort')?.find.detail).toBe(nightmareDetail)
-    expect(findRuneByName('Io')?.find.detail).toBe(nightmareDetail)
-    expect(findRuneByName('Lum')?.find.detail).toBe(hellDetail)
-    expect(findRuneByName('Ist')?.find.detail).toBe(hellDetail)
-  })
-
-  it('gives every rune its startsAt and only Tal and Ral an early Countess note', () => {
+  it('gives every rune its startsAt and no per-rune early Countess note', () => {
     const expectedStartsAt: Record<string, string> = {
-      El: 'Normal Act II',
-      Eld: 'Normal Act II',
-      Tir: 'Normal Act II',
-      Nef: 'Normal Act II',
-      Eth: 'Normal Act III',
-      Ith: 'Normal Act III',
-      Tal: 'Normal Act III',
-      Ral: 'Normal Act III',
+      El: 'Normal Act I',
+      Eld: 'Normal Act I',
+      Tir: 'Normal Act I',
+      Nef: 'Normal Act I',
+      Eth: 'Normal Act I',
+      Ith: 'Normal Act I',
+      Tal: 'Normal Act I',
+      Ral: 'Normal Act I',
       Ort: 'Normal Act IV',
       Thul: 'Normal Act IV',
       Amn: 'Normal Act IV',
@@ -266,20 +269,20 @@ describe('rune ladder data', () => {
       Cham: 'Hell Act IV',
       Zod: 'Hell Act V',
     }
-    const note = 'The Countess in Act I Normal drops Tal and Ral too.'
 
     expect(Object.keys(expectedStartsAt)).toEqual(runes.map((rune) => rune.name))
     for (const rune of runes) {
       expect(rune.find.startsAt, `${rune.name} startsAt`).toBe(expectedStartsAt[rune.name])
-      if (rune.name === 'Tal' || rune.name === 'Ral') {
-        expect(rune.find.startsNote, `${rune.name} startsNote`).toBe(note)
-      } else {
-        expect(rune.find.startsNote, `${rune.name} has no startsNote`).toBeUndefined()
-      }
+      expect('startsNote' in rune.find, `${rune.name} has no startsNote`).toBe(false)
     }
-    expect(findRuneByName('El')?.find.startsAt).toBe('Normal Act II')
+    expect(findRuneByName('El')?.find.startsAt).toBe('Normal Act I')
+    expect(findRuneByName('Ral')?.find.startsAt).toBe('Normal Act I')
+    expect(findRuneByName('Ort')?.find.startsAt).toBe('Normal Act IV')
+    expect(findRuneByName('Sol')?.find.startsAt).toBe('Normal Act IV')
     expect(findRuneByName('Shael')?.find.startsAt).toBe('Normal Act V')
+    expect(findRuneByName('Dol')?.find.startsAt).toBe('Normal Act V')
     expect(findRuneByName('Hel')?.find.startsAt).toBe('Nightmare Act I')
+    expect(findRuneByName('Io')?.find.startsAt).toBe('Nightmare Act I')
     expect(findRuneByName('Zod')?.find.startsAt).toBe('Hell Act V')
   })
 
@@ -291,35 +294,25 @@ describe('rune ladder data', () => {
 
   it('matches the Countess, Hellforge and high-level area find sources by rune tier', () => {
     for (const rune of runes) {
-      if (rune.order <= 8) {
-        expect(rune.find.difficulty, `${rune.name} difficulty`).toBe('Normal')
-        expect(rune.find.source, `${rune.name} source`).toMatch(/Countess/)
-      } else if (rune.order <= 16) {
-        expect(rune.find.difficulty, `${rune.name} difficulty`).toBe('Nightmare')
-        expect(rune.find.source, `${rune.name} source`).toMatch(/Countess/)
-      } else if (rune.order <= 24) {
-        expect(rune.find.difficulty, `${rune.name} difficulty`).toBe('Hell')
+      if (rune.order <= 24) {
         expect(rune.find.source, `${rune.name} source`).toMatch(/Countess/)
       } else if (rune.order === 25) {
-        expect(rune.find.difficulty, `${rune.name} difficulty`).toBe('Hell')
         expect(rune.find.source, `${rune.name} source`).toMatch(/Countess/)
         expect(rune.find.source, `${rune.name} source`).toMatch(/Hellforge/)
       } else if (rune.order <= 28) {
-        expect(rune.find.difficulty, `${rune.name} difficulty`).toBe('Hell')
         expect(rune.find.source, `${rune.name} source`).toMatch(/Countess/)
         expect(rune.find.source, `${rune.name} source`).toMatch(/very rare/i)
       } else {
-        expect(rune.find.difficulty, `${rune.name} difficulty`).toBe('Hell')
         expect(rune.find.source, `${rune.name} source`).toMatch(/high-level/i)
       }
     }
 
-    expect(findRuneByName('El')?.find).toMatchObject({ difficulty: 'Normal' })
-    expect(findRuneByName('Ral')?.find).toMatchObject({ difficulty: 'Normal' })
-    expect(findRuneByName('Ort')?.find).toMatchObject({ difficulty: 'Nightmare' })
-    expect(findRuneByName('Io')?.find).toMatchObject({ difficulty: 'Nightmare' })
-    expect(findRuneByName('Lum')?.find).toMatchObject({ difficulty: 'Hell' })
-    expect(findRuneByName('Ist')?.find).toMatchObject({ difficulty: 'Hell' })
+    expect(findRuneByName('El')?.find.source).toMatch(/Countess/)
+    expect(findRuneByName('Ral')?.find.source).toMatch(/Countess/)
+    expect(findRuneByName('Ort')?.find.source).toMatch(/Countess/)
+    expect(findRuneByName('Io')?.find.source).toMatch(/Countess/)
+    expect(findRuneByName('Lum')?.find.source).toMatch(/Countess/)
+    expect(findRuneByName('Ist')?.find.source).toMatch(/Countess/)
     expect(findRuneByName('Gul')?.find.source).toContain('Hellforge')
     expect(findRuneByName('Vex')?.find.source).toMatch(/very rare/i)
     expect(findRuneByName('Lo')?.find.source).toMatch(/very rare/i)

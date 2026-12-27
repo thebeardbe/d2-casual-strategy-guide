@@ -3,6 +3,7 @@ import type { ClassId, MercenaryId, Runeword, RunewordUseful, Source } from './t
 import { RUNEWORD_LEVEL_SOURCE, RUNEWORD_SOURCE } from './sources'
 import { BASE_FIND, BASE_NOTES } from './baseFind'
 import { runewordMeta } from './socketGuide'
+import { PD2_STATS } from './pd2Stats'
 
 const SOURCES: Source[] = [RUNEWORD_SOURCE, RUNEWORD_LEVEL_SOURCE]
 const ALL_VERSIONS: VersionId[] = ['lod', 'd2r', 'd2r-rotw', 'pd2']
@@ -20,7 +21,6 @@ function entry(
   classes: ClassId[],
   mercenaries: MercenaryId[],
   useful: RunewordUseful,
-  pd2Note?: string,
 ): Runeword {
   return {
     id,
@@ -38,7 +38,7 @@ function entry(
     mercenaries,
     useful,
     versions: [...ALL_VERSIONS],
-    ...(pd2Note ? { pd2Note } : {}),
+    ...(PD2_STATS[id] ? { pd2Stats: PD2_STATS[id] } : {}),
     stats,
     why,
     sources: SOURCES,
@@ -63,7 +63,7 @@ export const midRunewords: Runeword[] = [
       'Cold Resist +30%',
       '50% Extra Gold from Monsters',
     ],
-    'Fade gives resists and damage reduction, and 45% attack speed. Widely used on Act V mercenaries and by any build that wants attack speed without giving up armor.',
+    'Fade gives resists and damage reduction, and 45% attack speed. Widely used on mercenaries and by any attack-speed build without giving up armor.',
     ['amazon', 'assassin', 'barbarian', 'druid', 'paladin'],
     ['act2', 'act5'],
     {
@@ -72,7 +72,6 @@ export const midRunewords: Runeword[] = [
       until: 'endgame mercenary armor, until Fortitude or Chains of Honor',
       replacedBy: 'Fortitude or Chains of Honor',
     },
-    'PD2: 15% chance to cast level 21 Mind Blast when struck instead of Fade.',
   ),
   entry(
     'duress',
@@ -93,7 +92,7 @@ export const midRunewords: Runeword[] = [
       'Cold Resist +45%',
       'Lightning, Fire and Poison Resist +15%',
     ],
-    'Crushing blow and open wounds on armor. A cheap upgrade for melee and mercenaries at the Um rune stage.',
+    'Crushing blow and open wounds on armor. A cheap upgrade for melee builds and mercenaries at the Um rune stage.',
     ['amazon', 'assassin', 'barbarian', 'druid', 'paladin'],
     ['act2', 'act5'],
     {
@@ -102,7 +101,6 @@ export const midRunewords: Runeword[] = [
       until: 'late Hell, or once you can make Fortitude',
       replacedBy: 'Fortitude',
     },
-    'PD2: +40–80% Enhanced Damage instead of +10–20%.',
   ),
   entry(
     'oath',
@@ -134,7 +132,6 @@ export const midRunewords: Runeword[] = [
       until: 'Hell, or once you can make Grief or Breath of the Dying',
       replacedBy: 'Grief or Breath of the Dying',
     },
-    'PD2: no Iron Golem charges, and Heart of Wolverine replenishes 1 charge in 3 seconds.',
   ),
   entry(
     'obedience',
@@ -158,7 +155,7 @@ export const midRunewords: Runeword[] = [
       'All Resistances +20-30',
       'Requirements -20%',
     ],
-    '370% enhanced damage and crushing blow on an Act II mercenary for mid runes. A well-known budget merc weapon.',
+    '370% enhanced damage and crushing blow on an Act II mercenary for mid runes. A well-known budget mercenary weapon.',
     [],
     ['act2'],
     {
@@ -167,6 +164,5 @@ export const midRunewords: Runeword[] = [
       until: 'endgame on the Act II mercenary, until you can make Infinity',
       replacedBy: 'Infinity on the mercenary',
     },
-    'PD2: +280–320% Enhanced Damage instead of +370%, and the Enchant proc is Enchant Fire.',
   ),
 ]
