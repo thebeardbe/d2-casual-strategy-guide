@@ -1,10 +1,74 @@
-import type { Rune, RuneUpgradeRecipe, Source } from './types'
+import type { Rune, RuneBracket, RuneFind, RuneUpgradeRecipe, Source } from './types'
 import { CUBE_RECIPE_SOURCE, RUNE_LIST_SOURCE } from './sources'
+
+export { runewordsUsingRune } from './runewords'
 
 const RUNE_SOURCES: Source[] = [RUNE_LIST_SOURCE, CUBE_RECIPE_SOURCE]
 
 function up(count: number, to: string, gem?: string): RuneUpgradeRecipe {
   return gem ? { count, to, gem } : { count, to }
+}
+
+function bracketForOrder(order: number): RuneBracket {
+  if (order <= 19) return 'low'
+  if (order <= 25) return 'mid'
+  return 'high'
+}
+
+function findForOrder(order: number): RuneFind {
+  if (order <= 8) {
+    return {
+      difficulty: 'Normal',
+      source: 'The Countess (Act I)',
+      detail: 'Normal difficulty: her rune table covers El to Ral.',
+    }
+  }
+  if (order <= 16) {
+    return {
+      difficulty: 'Nightmare',
+      source: 'The Countess (Act I)',
+      detail:
+        'Nightmare difficulty: her regular rune drop covers El to Ko, and her special rune drop goes up to Io.',
+    }
+  }
+  if (order <= 24) {
+    return {
+      difficulty: 'Hell',
+      source: 'The Countess (Act I)',
+      detail:
+        'Hell difficulty: her regular rune drop covers El to Lo, and her special rune drop goes up to Ist.',
+    }
+  }
+  if (order === 25) {
+    return {
+      difficulty: 'Hell',
+      source: 'The Countess (very rare) or the Hellforge',
+      detail:
+        'Hell difficulty: very rare from the Countess, and the Hellforge in Hell drops Hel to Gul.',
+    }
+  }
+  if (order <= 28) {
+    return {
+      difficulty: 'Hell',
+      source: 'The Countess (very rare)',
+      detail:
+        'Hell difficulty: very rare from the Countess. The Hellforge stops at Gul.',
+    }
+  }
+  if (order <= 32) {
+    return {
+      difficulty: 'Hell',
+      source: 'Hell high-level areas',
+      detail:
+        'Not from the Countess: Lower Kurast super chests go up to Ber, Travincal up to Cham, and Arcane Sanctuary and Chaos Sanctuary ghosts up to Zod. Farm at high player count.',
+    }
+  }
+  return {
+    difficulty: 'Hell',
+    source: 'Hell high-level areas',
+    detail:
+      'Extremely rare: Arcane Sanctuary and Chaos Sanctuary ghosts can drop it. Lower Kurast chests stop at Ber and Travincal at Cham.',
+  }
 }
 
 function rune(
@@ -22,10 +86,12 @@ function rune(
     order,
     name,
     levelRequirement,
+    bracket: bracketForOrder(order),
     weapon,
     armor,
     upgrade,
     ...(wastefulUpgrade ? { wastefulUpgrade } : {}),
+    find: findForOrder(order),
     sources: RUNE_SOURCES,
   }
 }

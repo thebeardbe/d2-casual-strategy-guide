@@ -101,3 +101,18 @@ finishes reading.
   card selects `d2r-rotw` when checked and `d2r` when unchecked.
 - Runes and runewords use the classic tables shared by LoD and D2R for now;
   version-specific additions are recorded as deferred work in `NOTES.md`.
+
+## Update 2026-12-27: rune usage emphasis and runeword detail pages
+
+- The Runes page now tags each rune with its Low, Mid or High bracket and a
+  find-from column (Countess, Hellforge, high-level Hell areas), and links each
+  rune to the curated runewords that use it. Runes in at least one curated
+  runeword render bold; the rest are plain so new players can see what to keep.
+- Runewords gained class and character-level filters, plus per-runeword detail
+  pages at `#/<version>/runewords/<id>` with rune order, base and socket count,
+  class and mercenary guidance, a useful-until window, vendor advice and source
+  links. The Warlock is gated to `d2r-rotw` in the class filter.
+- Class, mercenary and useful-until notes are editorial guidance; rune orders,
+  bases, stats and level requirements remain sourced from the existing
+  references. Rune find sources come from the Maxroll runes page, and mercenary
+  labels from Maxroll's mercenary mechanics guide.

@@ -177,6 +177,52 @@ describe('parseRoute', () => {
   it('keeps the default route as home', () => {
     expect(DEFAULT_ROUTE).toEqual({ kind: 'home' })
   })
+
+  it('parses a versioned runeword detail route and round-trips it', () => {
+    for (const version of VERSION_IDS) {
+      const route: Route = { kind: 'runeword', version, runewordId: 'stealth' }
+      const hash = routeToHash(route)
+      expect(hash, `${version} hash`).toBe(`#/${version}/runewords/stealth`)
+      expect(parseRoute(hash), `${version} parse`).toEqual(route)
+    }
+    expect(parseRoute('#/lod/runewords/stealth')).toEqual({
+      kind: 'runeword',
+      version: 'lod',
+      runewordId: 'stealth',
+    })
+  })
+
+  it('falls back to the runewords list for an unknown runeword id', () => {
+    for (const version of VERSION_IDS) {
+      expect(parseRoute(`#/${version}/runewords/not-a-runeword`), `${version} unknown id`).toEqual({
+        kind: 'runewords',
+        version,
+      })
+    }
+  })
+
+  it('resolves legacy runeword detail links using the stored version', () => {
+    expect(parseRoute('#/runewords/stealth')).toEqual({
+      kind: 'runeword',
+      version: 'lod',
+      runewordId: 'stealth',
+    })
+    expect(parseRoute('#/runewords/not-a-runeword')).toEqual({
+      kind: 'runewords',
+      version: 'lod',
+    })
+
+    window.localStorage.setItem(VERSION_STORAGE_KEY, 'pd2')
+    expect(parseRoute('#/runewords/stealth')).toEqual({
+      kind: 'runeword',
+      version: 'pd2',
+      runewordId: 'stealth',
+    })
+    expect(parseRoute('#/runewords/not-a-runeword')).toEqual({
+      kind: 'runewords',
+      version: 'pd2',
+    })
+  })
 })
 
 describe('routeToHash', () => {
@@ -268,6 +314,20 @@ describe('useRoute', () => {
     expect(window.location.hash).toBe('#/d2r-rotw/runewords')
     expect(result.current[0]).toEqual({ kind: 'runewords', version: 'd2r-rotw' })
     expect(window.localStorage.getItem(VERSION_STORAGE_KEY)).toBe('d2r-rotw')
+  })
+
+  it('navigates to a runeword detail route and writes its hash', () => {
+    const { result } = renderHook(() => useRoute())
+
+    act(() => result.current[1]({ kind: 'runeword', version: 'd2r', runewordId: 'enigma' }))
+
+    expect(window.location.hash).toBe('#/d2r/runewords/enigma')
+    expect(result.current[0]).toEqual({
+      kind: 'runeword',
+      version: 'd2r',
+      runewordId: 'enigma',
+    })
+    expect(window.localStorage.getItem(VERSION_STORAGE_KEY)).toBe('d2r')
   })
 
   it('navigates home and writes the home hash', () => {

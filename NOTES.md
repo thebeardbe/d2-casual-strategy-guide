@@ -7,10 +7,21 @@
 - **Remaining runewords**: the site covers the 24 most common makes, not the full
   list. Add the rest in a later pass once each one has a source and a clear place
   in the Early, Mid or Endgame groups.
+- **Warlock-only runewords**: the class filter exposes the Warlock for
+  `d2r-rotw`, but Warlock-only runewords such as Authority are not in the curated
+  list yet. Add them once each has a rune order, base and stat source.
+- **PD2 drop tables**: the rune find-from notes and the Countess/Hellforge
+  ranges describe classic LoD and D2R. PD2 has different drop tables and
+  runeword rules, so those notes need a PD2-specific pass before they claim to
+  cover PD2.
+- **Builds pages**: runeword detail pages carry a placeholder for "Builds that
+  use this runeword". The Characters destination and build pages from the vision
+  are still deferred.
 - **Version-specific content**: the rune and runeword tables are the classic ones
-  shared by LoD and D2R. D2R's newer runewords, PD2's custom runewords and the
-  Warlock expansion's additions are not covered yet. The destination menu says
-  this in plain words.
+  shared by LoD and D2R. The Warlock class is selectable in `d2r-rotw` filters
+  and the Leaf entry mentions the Warlock, but D2R's newer runewords, PD2's
+  custom runewords and Warlock-only runewords are not covered yet. The
+  destination menu says this in plain words.
 - **Softcore and hardcore mode**: the vision calls for a second header switcher
   next to version, with mode-specific content rather than a filter over one text.
 - **Other destinations from the vision**: Basics, Characters and Hardcore are

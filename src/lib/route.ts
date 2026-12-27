@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { findAct } from '../data/acts'
+import { findRunewordById } from '../data/runes/runewords'
 import {
   isVersionId,
   readStoredVersion,
@@ -14,6 +15,7 @@ export type Route =
   | { kind: 'guide'; version: VersionId }
   | { kind: 'runes'; version: VersionId }
   | { kind: 'runewords'; version: VersionId }
+  | { kind: 'runeword'; version: VersionId; runewordId: string }
 
 export const DEFAULT_ROUTE: Route = { kind: 'home' }
 
@@ -23,7 +25,13 @@ function parseVersionedRoute(version: VersionId, parts: string[]): Route {
   const [section, ...rest] = parts
   if (section === 'guide' && rest.length === 0) return { kind: 'guide', version }
   if (section === 'runes' && rest.length === 0) return { kind: 'runes', version }
-  if (section === 'runewords' && rest.length === 0) return { kind: 'runewords', version }
+  if (section === 'runewords') {
+    if (rest.length === 1) {
+      const word = findRunewordById(rest[0])
+      if (word) return { kind: 'runeword', version, runewordId: word.id }
+    }
+    return { kind: 'runewords', version }
+  }
 
   if (section === 'act' && rest.length > 0) {
     const act = Number(rest[0])
@@ -76,6 +84,8 @@ export function routeToHash(route: Route): string {
       return `#/${route.version}/runes`
     case 'runewords':
       return `#/${route.version}/runewords`
+    case 'runeword':
+      return `#/${route.version}/runewords/${route.runewordId}`
     case 'act':
       return route.areaId
         ? `#/${route.version}/act/${route.act}/${route.areaId}`

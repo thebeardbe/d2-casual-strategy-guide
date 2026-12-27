@@ -1,4 +1,4 @@
-import type { Runeword, Source } from './types'
+import type { ClassId, MercenaryId, Runeword, RunewordVendor, RunewordUseful, Source } from './types'
 import { RUNEWORD_LEVEL_SOURCE, RUNEWORD_SOURCE } from './sources'
 
 const SOURCES: Source[] = [RUNEWORD_SOURCE, RUNEWORD_LEVEL_SOURCE]
@@ -12,8 +12,27 @@ function entry(
   level: number,
   stats: string[],
   why: string,
+  classes: ClassId[],
+  mercenaries: MercenaryId[],
+  useful: RunewordUseful,
+  vendor?: RunewordVendor,
 ): Runeword {
-  return { id, name, stage: 'early', runes, sockets, base, level, stats, why, sources: SOURCES }
+  return {
+    id,
+    name,
+    stage: 'early',
+    runes,
+    sockets,
+    base,
+    level,
+    classes,
+    mercenaries,
+    useful,
+    ...(vendor ? { vendor } : {}),
+    stats,
+    why,
+    sources: SOURCES,
+  }
 }
 
 export const earlyRunewords: Runeword[] = [
@@ -35,6 +54,13 @@ export const earlyRunewords: Runeword[] = [
       'Magic Damage Reduced by 3',
     ],
     'The first armor nearly every caster makes. Cheap runes give you cast rate, hit recovery and run speed all at once.',
+    ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
+    ['act1', 'act2', 'act3', 'act5'],
+    {
+      untilLevel: 45,
+      until: 'Nightmare, or once you can make Treachery or Duress',
+      replacedBy: 'Treachery or Duress',
+    },
   ),
   entry(
     'steel',
@@ -53,6 +79,13 @@ export const earlyRunewords: Runeword[] = [
       '+1 to Light Radius',
     ],
     'A level 13 weapon that carries a melee character through Act I and II.',
+    ['amazon', 'assassin', 'barbarian', 'druid', 'paladin'],
+    ['act5'],
+    {
+      untilLevel: 30,
+      until: 'Act III Normal, or once a better weapon drops',
+      replacedBy: 'Strength or Spirit',
+    },
   ),
   entry(
     'nadir',
@@ -72,6 +105,9 @@ export const earlyRunewords: Runeword[] = [
       'Level 13 Cloak of Shadows (9 charges)',
     ],
     'The cheapest helm worth making early. Its Cloak of Shadows gets you out of trouble.',
+    ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress'],
+    [],
+    { untilLevel: 27, until: 'Lore at level 27', replacedBy: 'Lore' },
   ),
   entry(
     'leaf',
@@ -88,7 +124,20 @@ export const earlyRunewords: Runeword[] = [
       'Cold Resist +33%',
       '+2 Mana after each Kill',
     ],
-    "A fire Sorceress's first real weapon. Buy a 2-socket staff with +3 Fire Ball from Drognan in Act II Normal.",
+    "A fire Sorceress or fire trap Assassin's first real weapon. Buy a white 2-socket staff with +3 to Fire Ball from Drognan, the Act II town vendor, in Normal.",
+    ['assassin', 'sorceress', 'warlock'],
+    [],
+    {
+      untilLevel: 45,
+      until: 'Nightmare, or once you have a Spirit sword',
+      replacedBy: 'Spirit or Heart of the Oak',
+    },
+    {
+      npc: 'Drognan',
+      where: 'Lut Gholein, Act II',
+      difficulty: 'Normal',
+      what: 'a white 2-socket staff with +3 to Fire Ball',
+    },
   ),
   entry(
     'malice',
@@ -108,6 +157,13 @@ export const earlyRunewords: Runeword[] = [
       'Replenish Life -5',
     ],
     'Open Wounds and Prevent Monster Heal stop early bosses from regenerating. Make it in a fast weapon.',
+    ['amazon', 'assassin', 'barbarian', 'druid', 'paladin'],
+    ['act5'],
+    {
+      untilLevel: 35,
+      until: 'Act V Normal, or once its life drain gets dangerous',
+      replacedBy: 'Strength or Oath',
+    },
   ),
   entry(
     'ancients-pledge',
@@ -123,6 +179,13 @@ export const earlyRunewords: Runeword[] = [
       '10% Damage Taken Goes to Mana',
     ],
     "The resist fix every character can afford before Nightmare. The runes are common Countess drops.",
+    ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
+    [],
+    {
+      untilLevel: 60,
+      until: 'Hell, or once resists come from better gear',
+      replacedBy: 'Rhyme, Spirit or a good rare shield',
+    },
   ),
   entry(
     'strength',
@@ -140,6 +203,13 @@ export const earlyRunewords: Runeword[] = [
       '+2 Mana after each Kill',
     ],
     'Crushing blow and life steal from runes you find in Act V. Good on a mercenary or a first melee weapon.',
+    ['amazon', 'assassin', 'barbarian', 'druid', 'paladin'],
+    ['act2'],
+    {
+      untilLevel: 45,
+      until: 'Nightmare, or once you can make Oath',
+      replacedBy: 'Oath',
+    },
   ),
   entry(
     'lore',
@@ -157,6 +227,13 @@ export const earlyRunewords: Runeword[] = [
       '+2 to Light Radius',
     ],
     '+1 to all skills in a helm for two cheap runes. The go-to stopgap for any caster or any helm with useful staff mods.',
+    ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
+    [],
+    {
+      untilLevel: 70,
+      until: 'Hell, or a unique or set helm with skills',
+      replacedBy: 'a unique or set helm with skills',
+    },
   ),
   entry(
     'rhyme',
@@ -175,6 +252,13 @@ export const earlyRunewords: Runeword[] = [
       '25% Better Chance of Getting Magic Items',
     ],
     "Cannot Be Frozen and resists in one cheap shield. A favourite for casters and for a mercenary's early kit.",
+    ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
+    [],
+    {
+      untilLevel: 55,
+      until: 'Hell, or once you have Spirit or a class shield',
+      replacedBy: 'Spirit or a good rare shield',
+    },
   ),
   entry(
     'spirit',
@@ -188,6 +272,13 @@ export const earlyRunewords: Runeword[] = [
       'Shield: same skills, cast rate, hit recovery, defense vs. missile, vitality, mana and absorb, plus Cold, Lightning and Poison Resist +35% and Attacker Takes Damage of 14',
     ],
     'The best value runeword in the game. A 4-socket Crystal Sword in Normal or a Monarch in Hell covers most builds.',
+    ['assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
+    [],
+    {
+      untilLevel: 99,
+      until:
+        'endgame: sword for casters, shield for Paladins and casters who can wear a Monarch',
+    },
   ),
   entry(
     'insight',
@@ -210,6 +301,13 @@ export const earlyRunewords: Runeword[] = [
       '23% Better Chance of Getting Magic Items',
     ],
     "The Act II mercenary's Meditation aura ends mana problems for every caster. Any 4-socket polearm in Nightmare will do.",
+    ['druid', 'necromancer', 'sorceress', 'warlock'],
+    ['act2'],
+    {
+      untilLevel: 99,
+      until: 'endgame on the Act II mercenary, until you can make Infinity',
+      replacedBy: 'Infinity on the mercenary',
+    },
   ),
   entry(
     'smoke',
@@ -228,5 +326,12 @@ export const earlyRunewords: Runeword[] = [
       'Level 6 Weaken (18 charges)',
     ],
     'All Resistances +50 for a Lum. The cheapest way to fix Nightmare resistances.',
+    ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress'],
+    ['act2'],
+    {
+      untilLevel: 70,
+      until: 'Hell, or once resistances come from better armor',
+      replacedBy: 'Duress, Treachery or Fortitude',
+    },
   ),
 ]

@@ -4,6 +4,7 @@ import { DestinationMenu } from './components/DestinationMenu'
 import { Flowchart } from './components/Flowchart'
 import { Guide } from './components/Guide'
 import { Runes } from './components/Runes'
+import { RunewordDetail } from './components/RunewordDetail'
 import { Runewords } from './components/Runewords'
 import { VersionHome } from './components/VersionHome'
 import { VersionSwitcher } from './components/VersionSwitcher'
@@ -20,7 +21,7 @@ export function App() {
   const destination =
     route.kind === 'runes'
       ? 'runes'
-      : route.kind === 'runewords'
+      : route.kind === 'runewords' || route.kind === 'runeword'
         ? 'runewords'
         : showMapsControls
           ? 'maps'
@@ -30,7 +31,9 @@ export function App() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
       if (event.key === 'Escape') {
-        if (route.kind === 'guide' || (route.kind === 'act' && area)) {
+        if (route.kind === 'runeword') {
+          navigate({ kind: 'runewords', version: route.version })
+        } else if (route.kind === 'guide' || (route.kind === 'act' && area)) {
           navigate({ kind: 'act', version: route.version, act: act.number })
         }
         return
@@ -124,9 +127,11 @@ export function App() {
         ) : route.kind === 'menu' ? (
           <DestinationMenu version={route.version} onNavigate={navigate} />
         ) : route.kind === 'runes' ? (
-          <Runes />
+          <Runes version={route.version} />
         ) : route.kind === 'runewords' ? (
-          <Runewords />
+          <Runewords version={route.version} />
+        ) : route.kind === 'runeword' ? (
+          <RunewordDetail version={route.version} runewordId={route.runewordId} />
         ) : route.kind === 'guide' ? (
           <Guide onBack={() => navigate({ kind: 'act', version: route.version, act: act.number })} />
         ) : area ? (

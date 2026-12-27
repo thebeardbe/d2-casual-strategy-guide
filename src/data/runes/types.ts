@@ -12,22 +12,57 @@ export interface RuneUpgradeRecipe {
   to: string
 }
 
+export type ClassId =
+  | 'amazon'
+  | 'assassin'
+  | 'barbarian'
+  | 'druid'
+  | 'necromancer'
+  | 'paladin'
+  | 'sorceress'
+  | 'warlock'
+
+export type MercenaryId = 'act1' | 'act2' | 'act3' | 'act5'
+
+export type RuneBracket = 'low' | 'mid' | 'high'
+
+export interface RuneFind {
+  difficulty: 'Normal' | 'Nightmare' | 'Hell'
+  source: string
+  detail: string
+}
+
 export interface Rune {
   id: string
   order: number
   name: string
   /** Null for Hel, which has no level requirement. */
   levelRequirement: number | null
+  bracket: RuneBracket
   weapon: string
   armor: string
   /** Null for Zod, the final rune. */
   upgrade: RuneUpgradeRecipe | null
   /** Conversion that wastes more value than the upgraded rune is worth. */
   wastefulUpgrade?: string
+  find: RuneFind
   sources: Source[]
 }
 
 export type RunewordStage = 'early' | 'mid' | 'endgame'
+
+export interface RunewordVendor {
+  npc: string
+  where: string
+  difficulty: string
+  what: string
+}
+
+export interface RunewordUseful {
+  untilLevel: number
+  until: string
+  replacedBy?: string
+}
 
 export interface Runeword {
   id: string
@@ -39,6 +74,10 @@ export interface Runeword {
   /** Base item types, including any base notes from the source. */
   base: string
   level: number
+  classes: ClassId[]
+  mercenaries: MercenaryId[]
+  useful: RunewordUseful
+  vendor?: RunewordVendor
   stats: string[]
   why: string
   sources: Source[]

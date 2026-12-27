@@ -1,0 +1,188 @@
+/* Runeword filters, card guidance and the per-runeword detail page. */
+
+.runeword-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+  margin-top: 22px;
+}
+
+.runeword-filters__field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.runeword-filters__field label {
+  font-family: var(--display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.runeword-filters__field select {
+  min-width: 190px;
+  padding: 7px 10px;
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--ink);
+  background: #0d0b09;
+  border: 1px solid #3d342a;
+  border-radius: 3px;
+}
+
+.runeword-filters__field select:hover {
+  border-color: var(--gold);
+}
+
+.runeword-filters__note {
+  max-width: 78ch;
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.runeword-count {
+  margin: 18px 0 0;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+.runeword-empty {
+  margin: 16px 0 0;
+  padding: 14px 16px;
+  border: 1px solid #3d342a;
+  border-left: 3px solid var(--gold);
+  border-radius: 3px;
+  background: #0d0b09;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.runeword-card__name-link {
+  color: inherit;
+  border-bottom: none;
+}
+
+.runeword-card__name-link:hover {
+  color: var(--gold);
+}
+
+.runeword-card__classes {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.runeword-card__useful {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--gold);
+}
+
+/* Runeword detail --------------------------------------------------------- */
+
+.runeword-detail__back {
+  display: inline-block;
+  margin-bottom: 18px;
+  font-family: var(--display);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.runeword-detail__stage {
+  margin: 0 0 4px;
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.runeword-detail .page__title {
+  margin-bottom: 14px;
+}
+
+.runeword-detail__section {
+  max-width: 76ch;
+  margin-top: 26px;
+}
+
+.runeword-detail__heading {
+  margin: 0 0 6px;
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fff;
+}
+
+.runeword-detail__text {
+  margin: 0 0 4px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.runeword-detail__placeholder {
+  max-width: 76ch;
+  margin: 26px 0 0;
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.runeword-vendor {
+  margin-top: 26px;
+}
+
+.runeword-vendor__list {
+  margin: 0;
+}
+
+.runeword-vendor__row {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.runeword-vendor__row + .runeword-vendor__row {
+  margin-top: 6px;
+}
+
+.runeword-vendor__row dt {
+  font-family: var(--display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.runeword-vendor__row dd {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 760px) {
+  .runeword-filters__field {
+    flex: 1 1 100%;
+  }
+
+  .runeword-vendor__row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

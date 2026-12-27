@@ -25,6 +25,36 @@ export const RUNEWORD_LEVEL_SOURCE: Source = {
   url: 'https://www.diablo2.io/forums/diablo-2-runewords-runes-cheat-sheet-new-s3-incoming-t8644.html',
 }
 
-export const RUNE_PAGE_SOURCES: Source[] = [CUBE_RECIPE_SOURCE, RUNE_LIST_SOURCE]
+export const MAXROLL_RUNES_SOURCE: Source = {
+  label: 'Maxroll Runes',
+  url: 'https://maxroll.gg/d2/items/runes',
+}
 
-export const RUNEWORD_PAGE_SOURCES: Source[] = [RUNEWORD_SOURCE, RUNEWORD_LEVEL_SOURCE]
+export const MERCENARY_SOURCE: Source = {
+  label: 'Maxroll Mercenary mechanics',
+  url: 'https://maxroll.gg/d2/resources/mercenary-mechanics',
+}
+
+export const WARLOCK_FIRE_SOURCE: Source = {
+  label: 'Maxroll Fire Warlock build guide',
+  url: 'https://maxroll.gg/d2/guides/fire-warlock-guide',
+}
+
+export const WARLOCK_ECHO_SOURCE: Source = {
+  label: 'Maxroll Echoing Strike Warlock build guide',
+  url: 'https://maxroll.gg/d2/guides/echoing-strike-warlock-guide',
+}
+
+export const RUNE_PAGE_SOURCES: Source[] = [
+  CUBE_RECIPE_SOURCE,
+  RUNE_LIST_SOURCE,
+  MAXROLL_RUNES_SOURCE,
+]
+
+export const RUNEWORD_PAGE_SOURCES: Source[] = [
+  RUNEWORD_SOURCE,
+  RUNEWORD_LEVEL_SOURCE,
+  MERCENARY_SOURCE,
+  WARLOCK_FIRE_SOURCE,
+  WARLOCK_ECHO_SOURCE,
+]

@@ -1,4 +1,4 @@
-import type { Runeword, Source } from './types'
+import type { ClassId, MercenaryId, Runeword, RunewordUseful, Source } from './types'
 import { RUNEWORD_LEVEL_SOURCE, RUNEWORD_SOURCE } from './sources'
 
 const SOURCES: Source[] = [RUNEWORD_SOURCE, RUNEWORD_LEVEL_SOURCE]
@@ -12,8 +12,25 @@ function entry(
   level: number,
   stats: string[],
   why: string,
+  classes: ClassId[],
+  mercenaries: MercenaryId[],
+  useful: RunewordUseful,
 ): Runeword {
-  return { id, name, stage: 'mid', runes, sockets, base, level, stats, why, sources: SOURCES }
+  return {
+    id,
+    name,
+    stage: 'mid',
+    runes,
+    sockets,
+    base,
+    level,
+    classes,
+    mercenaries,
+    useful,
+    stats,
+    why,
+    sources: SOURCES,
+  }
 }
 
 export const midRunewords: Runeword[] = [
@@ -34,6 +51,13 @@ export const midRunewords: Runeword[] = [
       '50% Extra Gold from Monsters',
     ],
     'Fade gives resists and damage reduction, and 45% attack speed. Widely used on Act V mercenaries and by any build that wants attack speed without giving up armor.',
+    ['amazon', 'assassin', 'barbarian', 'druid', 'paladin'],
+    ['act2', 'act5'],
+    {
+      untilLevel: 99,
+      until: 'endgame mercenary armor, until Fortitude or Chains of Honor',
+      replacedBy: 'Fortitude or Chains of Honor',
+    },
   ),
   entry(
     'duress',
@@ -54,6 +78,13 @@ export const midRunewords: Runeword[] = [
       'Lightning, Fire and Poison Resist +15%',
     ],
     'Crushing blow and open wounds on armor. A cheap upgrade for melee and mercenaries at the Um rune stage.',
+    ['amazon', 'assassin', 'barbarian', 'druid', 'paladin'],
+    ['act2', 'act5'],
+    {
+      untilLevel: 80,
+      until: 'late Hell, or once you can make Fortitude',
+      replacedBy: 'Fortitude',
+    },
   ),
   entry(
     'oath',
@@ -76,6 +107,13 @@ export const midRunewords: Runeword[] = [
       'Level 17 Iron Golem (14 charges)',
     ],
     'Indestructible plus the damage roll makes it a real weapon for ethereal bases. The standard mid-game melee choice before the big runes.',
+    ['amazon', 'assassin', 'barbarian', 'druid', 'paladin'],
+    [],
+    {
+      untilLevel: 80,
+      until: 'Hell, or once you can make Grief or Breath of the Dying',
+      replacedBy: 'Grief or Breath of the Dying',
+    },
   ),
   entry(
     'obedience',
@@ -99,5 +137,12 @@ export const midRunewords: Runeword[] = [
       'Requirements -20%',
     ],
     '370% enhanced damage and crushing blow on an Act II mercenary for mid runes. A well-known budget merc weapon.',
+    [],
+    ['act2'],
+    {
+      untilLevel: 99,
+      until: 'endgame on the Act II mercenary, until you can make Infinity',
+      replacedBy: 'Infinity on the mercenary',
+    },
   ),
 ]

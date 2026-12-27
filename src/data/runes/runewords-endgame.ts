@@ -1,4 +1,4 @@
-import type { Runeword, Source } from './types'
+import type { ClassId, MercenaryId, Runeword, RunewordUseful, Source } from './types'
 import { RUNEWORD_LEVEL_SOURCE, RUNEWORD_SOURCE } from './sources'
 
 const SOURCES: Source[] = [RUNEWORD_SOURCE, RUNEWORD_LEVEL_SOURCE]
@@ -12,8 +12,25 @@ function entry(
   level: number,
   stats: string[],
   why: string,
+  classes: ClassId[],
+  mercenaries: MercenaryId[],
+  useful: RunewordUseful,
 ): Runeword {
-  return { id, name, stage: 'endgame', runes, sockets, base, level, stats, why, sources: SOURCES }
+  return {
+    id,
+    name,
+    stage: 'endgame',
+    runes,
+    sockets,
+    base,
+    level,
+    classes,
+    mercenaries,
+    useful,
+    stats,
+    why,
+    sources: SOURCES,
+  }
 }
 
 export const endgameRunewords: Runeword[] = [
@@ -39,6 +56,9 @@ export const endgameRunewords: Runeword[] = [
       'Level 14 Raven (60 charges)',
     ],
     'The standard caster weapon once you have a Vex. +3 skills, 40% cast rate and resists in one hand.',
+    ['assassin', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
+    [],
+    { untilLevel: 99, until: 'endgame caster weapon' },
   ),
   entry(
     'call-to-arms',
@@ -61,6 +81,9 @@ export const endgameRunewords: Runeword[] = [
       '30% Better Chance of Getting Magic Items',
     ],
     'Everyone keeps it on the weapon swap for the Battle Orders boost. Not only for Barbarians.',
+    ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
+    [],
+    { untilLevel: 99, until: 'endgame on the weapon swap' },
   ),
   entry(
     'grief',
@@ -84,6 +107,9 @@ export const endgameRunewords: Runeword[] = [
       '+10-15 Life after each Kill',
     ],
     'The flat 340-400 damage is what makes it the standard melee weapon. Makers put it in a Phase Blade for base speed.',
+    ['amazon', 'assassin', 'barbarian', 'druid', 'paladin'],
+    [],
+    { untilLevel: 99, until: 'endgame melee weapon' },
   ),
   entry(
     'fortitude',
@@ -97,6 +123,9 @@ export const endgameRunewords: Runeword[] = [
       'Weapon: adds +300% Enhanced Damage plus the same life, resist, damage-reduction and cast-rate mods',
     ],
     '300% enhanced damage on the weapon or 200% defense and resistances on the armor. Both versions are common in the endgame.',
+    ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
+    ['act2', 'act5'],
+    { untilLevel: 99, until: 'endgame armor, or endgame mercenary armor' },
   ),
   entry(
     'chains-of-honor',
@@ -118,6 +147,9 @@ export const endgameRunewords: Runeword[] = [
       '25% Better Chance of Getting Magic Items',
     ],
     '+2 skills, life steal and +65 all resists on one armor. The safe pick for a Ber.',
+    ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
+    ['act2'],
+    { untilLevel: 99, until: 'endgame armor' },
   ),
   entry(
     'infinity',
@@ -139,6 +171,9 @@ export const endgameRunewords: Runeword[] = [
       'Level 21 Cyclone Armor (30 charges)',
     ],
     'The Conviction aura breaks lightning immunity and multiplies elemental damage for the whole party. An Act II mercenary weapon for elemental builds.',
+    [],
+    ['act2'],
+    { untilLevel: 99, until: 'endgame on the Act II mercenary' },
   ),
   entry(
     'breath-of-the-dying',
@@ -164,6 +199,13 @@ export const endgameRunewords: Runeword[] = [
       'Requirements -20%',
     ],
     'Indestructible and huge damage. The one place a Zod belongs, and it is normally made in an ethereal base.',
+    ['amazon', 'assassin', 'barbarian', 'druid', 'paladin'],
+    [],
+    {
+      untilLevel: 99,
+      until: 'endgame, though Grief or a good rare often wins',
+      replacedBy: 'Grief or a good rare weapon',
+    },
   ),
   entry(
     'enigma',
@@ -185,5 +227,8 @@ export const endgameRunewords: Runeword[] = [
       '+1% Better Chance of Getting Magic Items per Character Level',
     ],
     'Teleport on any class changes how you farm. The reason the Jah and Ber are worth saving.',
+    ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress', 'warlock'],
+    [],
+    { untilLevel: 99, until: 'endgame' },
   ),
 ]

@@ -179,4 +179,89 @@ describe('rune ladder data', () => {
     expect(findRuneById('missing')).toBeUndefined()
     expect(findRuneByName('missing')).toBeUndefined()
   })
+
+  it('assigns every rune its bracket: El-Fal low, Lem-Gul mid, Vex-Zod high', () => {
+    const expectedBracket = (order: number) =>
+      order <= 19 ? 'low' : order <= 25 ? 'mid' : 'high'
+
+    expect(runes).toHaveLength(33)
+    for (const rune of runes) {
+      expect(rune.bracket, `${rune.name} bracket`).toBe(expectedBracket(rune.order))
+    }
+    expect(findRuneByName('El')?.bracket).toBe('low')
+    expect(findRuneByName('Fal')?.bracket).toBe('low')
+    expect(findRuneByName('Lem')?.bracket).toBe('mid')
+    expect(findRuneByName('Gul')?.bracket).toBe('mid')
+    expect(findRuneByName('Vex')?.bracket).toBe('high')
+    expect(findRuneByName('Zod')?.bracket).toBe('high')
+  })
+
+  it('gives every rune a valid difficulty, non-empty source and non-empty detail', () => {
+    const difficulties = new Set(['Normal', 'Nightmare', 'Hell'])
+    for (const rune of runes) {
+      expect(difficulties.has(rune.find.difficulty), `${rune.name} difficulty`).toBe(true)
+      expect(rune.find.source.trim(), `${rune.name} find source`).not.toBe('')
+      expect(rune.find.detail.trim(), `${rune.name} find detail`).not.toBe('')
+    }
+  })
+
+  it('uses the regular and special Countess drop wording for Ort to Io and Lum to Ist', () => {
+    const nightmareDetail =
+      'Nightmare difficulty: her regular rune drop covers El to Ko, and her special rune drop goes up to Io.'
+    const hellDetail =
+      'Hell difficulty: her regular rune drop covers El to Lo, and her special rune drop goes up to Ist.'
+
+    for (const rune of runes) {
+      if (rune.order >= 9 && rune.order <= 16) {
+        expect(rune.find.detail, `${rune.name} Nightmare detail`).toBe(nightmareDetail)
+      }
+      if (rune.order >= 17 && rune.order <= 24) {
+        expect(rune.find.detail, `${rune.name} Hell detail`).toBe(hellDetail)
+      }
+    }
+
+    expect(findRuneByName('Ort')?.find.detail).toBe(nightmareDetail)
+    expect(findRuneByName('Io')?.find.detail).toBe(nightmareDetail)
+    expect(findRuneByName('Lum')?.find.detail).toBe(hellDetail)
+    expect(findRuneByName('Ist')?.find.detail).toBe(hellDetail)
+  })
+
+  it('matches the Countess, Hellforge and high-level area find sources by rune tier', () => {
+    for (const rune of runes) {
+      if (rune.order <= 8) {
+        expect(rune.find.difficulty, `${rune.name} difficulty`).toBe('Normal')
+        expect(rune.find.source, `${rune.name} source`).toMatch(/Countess/)
+      } else if (rune.order <= 16) {
+        expect(rune.find.difficulty, `${rune.name} difficulty`).toBe('Nightmare')
+        expect(rune.find.source, `${rune.name} source`).toMatch(/Countess/)
+      } else if (rune.order <= 24) {
+        expect(rune.find.difficulty, `${rune.name} difficulty`).toBe('Hell')
+        expect(rune.find.source, `${rune.name} source`).toMatch(/Countess/)
+      } else if (rune.order === 25) {
+        expect(rune.find.difficulty, `${rune.name} difficulty`).toBe('Hell')
+        expect(rune.find.source, `${rune.name} source`).toMatch(/Countess/)
+        expect(rune.find.source, `${rune.name} source`).toMatch(/Hellforge/)
+      } else if (rune.order <= 28) {
+        expect(rune.find.difficulty, `${rune.name} difficulty`).toBe('Hell')
+        expect(rune.find.source, `${rune.name} source`).toMatch(/Countess/)
+        expect(rune.find.source, `${rune.name} source`).toMatch(/very rare/i)
+      } else {
+        expect(rune.find.difficulty, `${rune.name} difficulty`).toBe('Hell')
+        expect(rune.find.source, `${rune.name} source`).toMatch(/high-level/i)
+      }
+    }
+
+    expect(findRuneByName('El')?.find).toMatchObject({ difficulty: 'Normal' })
+    expect(findRuneByName('Ral')?.find).toMatchObject({ difficulty: 'Normal' })
+    expect(findRuneByName('Ort')?.find).toMatchObject({ difficulty: 'Nightmare' })
+    expect(findRuneByName('Io')?.find).toMatchObject({ difficulty: 'Nightmare' })
+    expect(findRuneByName('Lum')?.find).toMatchObject({ difficulty: 'Hell' })
+    expect(findRuneByName('Ist')?.find).toMatchObject({ difficulty: 'Hell' })
+    expect(findRuneByName('Gul')?.find.source).toContain('Hellforge')
+    expect(findRuneByName('Vex')?.find.source).toMatch(/very rare/i)
+    expect(findRuneByName('Lo')?.find.source).toMatch(/very rare/i)
+    expect(findRuneByName('Sur')?.find.source).toBe('Hell high-level areas')
+    expect(findRuneByName('Cham')?.find.source).toBe('Hell high-level areas')
+    expect(findRuneByName('Zod')?.find.source).toBe('Hell high-level areas')
+  })
 })

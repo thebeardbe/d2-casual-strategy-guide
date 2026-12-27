@@ -10,10 +10,15 @@ Start by picking a version. The destination menu then leads to three sections:
   Pick an act, click any area on the chart, and you get that area's card: map type,
   features (bosses, quests, super chests), where it is entered from, where it leads,
   the turn rule, and an example layout captured from the video.
-- **Runes**: all 33 runes in order, their weapon and armor effects, and the
-  Horadric Cube recipe that upgrades each one.
+- **Runes**: all 33 runes in order with their bracket (Low, Mid, High), weapon
+  and armor effects, where to find each one, which curated runewords use it, and
+  the Horadric Cube recipe that upgrades each one. Runes used by the curated
+  runewords are emphasised in bold; unused runes are plain.
 - **Runewords**: 24 curated runewords most builds use, grouped Early, Mid and
-  Endgame, with runes, bases, required level and key stats.
+  Endgame, with runes, bases, required level and key stats. Filter by class
+  (including the Warlock in Reign of the Warlock) or by character level, and
+  open any runeword for its own page with mercenary advice, a useful-until
+  window and vendor tips where they apply.
 
 ## Running it
 
@@ -77,7 +82,8 @@ Hash routes are parsed in `src/lib/route.ts`:
 | `#/<version>/act/<n>/<areaId>` | area detail |
 | `#/<version>/guide` | how to read a map |
 | `#/<version>/runes` | runes page |
-| `#/<version>/runewords` | runewords page |
+| `#/<version>/runewords` | runewords page with class and level filters |
+| `#/<version>/runewords/<id>` | runeword detail page (for example `#/lod/runewords/leaf`) |
 
 Unknown versions and paths fall back to the menu for the stored/default version;
 an empty hash lands on home.
@@ -87,7 +93,7 @@ an empty hash lands on home.
 | Key | Action |
 | --- | --- |
 | `Left` / `Right` | previous / next area in the act |
-| `Esc` | back to the chart |
+| `Esc` | back to the chart, or from a runeword detail page back to the runewords list |
 | `Enter` / `Space` | open the focused chart node |
 | `Tab` | move between chart nodes and tabs |
 
@@ -105,8 +111,9 @@ src/
     acts.ts              which acts are available, chart order helpers
     runes/
       types.ts           Rune, Runeword, RuneUpgradeRecipe and Source types
+      classes.ts         class and mercenary labels, version-gated class list
       sources.ts         source labels and URLs shared by the data and pages
-      runes.ts           all 33 runes, upgrade recipes and lookup helpers
+      runes.ts           all 33 runes, brackets, find sources, upgrade recipes and lookup helpers
       runewords-early.ts early runewords
       runewords-mid.ts   mid-game runewords
       runewords-endgame.ts endgame runewords
@@ -123,8 +130,9 @@ src/
     VersionHome.tsx      home version selection cards
     DestinationMenu.tsx  maps, runes and runewords menu for a version
     VersionSwitcher.tsx  header version pill and destination navigation
-    Runes.tsx            runes table and upgrade notes
-    Runewords.tsx        grouped runeword cards
+    Runes.tsx            runes table, rune sources, usage links and upgrade notes
+    Runewords.tsx        grouped runeword cards with class and level filters
+    RunewordDetail.tsx   single runeword page with useful window and vendor box
 ```
 
 Adding an act means adding one folder under `src/data/`, registering it in
@@ -139,18 +147,25 @@ arrow polygons, so the chart scales to any width.
 ## Adding runes and runewords
 
 Runes live in `src/data/runes/runes.ts`. Each entry carries its order, level
-requirement, weapon and armor effects, the upgrade recipe to the next rune and
-the source links. Add a rune there in order and give it an `id` that matches the
-`to` field of the previous recipe. The table on the Runes page reads the list
-directly, and `formatUpgradeRecipe` turns the recipe into the displayed
-`3 × Tal + chipped topaz → Amn` form.
+requirement, bracket (Low, Mid, High), weapon and armor effects, where it drops
+(`find`), the upgrade recipe to the next rune and the source links. Add a rune
+there in order and give it an `id` that matches the `to` field of the previous
+recipe. The table on the Runes page reads the list directly, and
+`formatUpgradeRecipe` turns the recipe into the displayed
+`3 × Tal + chipped topaz → Amn` form. Rune usage emphasis and the "Used in"
+column are derived from the curated runewords through `runewordsUsingRune`.
 
 Runewords are split by stage in `src/data/runes/runewords-early.ts`,
 `runewords-mid.ts` and `runewords-endgame.ts`, then combined in
 `runewords.ts`. Each entry has its rune order, socket count, base types, required
-level, key stats, a short `why` line and source links. Add an entry to the right
-stage file and the Runewords page picks it up automatically. Every rune and
-runeword points back to its source in `src/data/runes/sources.ts`.
+level, class and mercenary tags, a useful-until window, optional vendor advice,
+key stats, a short `why` line and source links. Add an entry to the right stage
+file and both the Runewords list and the runeword detail page pick it up
+automatically. Every rune and runeword points back to its source in
+`src/data/runes/sources.ts`.
+
+Class, mercenary and 'useful until' notes are guidance to help you decide; the
+rune order, bases, stats and level requirements are from the sources below.
 
 ## Example maps
 
@@ -208,8 +223,11 @@ opening a pull request.
   Every card links to its timestamp.
 - Area levels: [PureDiablo's area level table](https://www.purediablo.com/diablo-2/diablo-2-area-levels).
 - Rune effects and runeword levels: [diablo2.io rune and runeword cheat sheet](https://www.diablo2.io/forums/diablo-2-runewords-runes-cheat-sheet-new-s3-incoming-t8644.html).
+- Rune brackets and find sources: [Maxroll Runes](https://maxroll.gg/d2/items/runes).
 - Upgrade recipes: [Maxroll Horadric Cube recipes](https://maxroll.gg/d2/resources/horadric-cube-recipes).
 - Runeword stats and bases: [Maxroll Runewords](https://maxroll.gg/d2/items/runewords).
+- Mercenary types and mechanics: [Maxroll Mercenary mechanics](https://maxroll.gg/d2/resources/mercenary-mechanics).
+- Warlock class guidance: [Maxroll Fire Warlock build guide](https://maxroll.gg/d2/guides/fire-warlock-guide) and [Maxroll Echoing Strike Warlock build guide](https://maxroll.gg/d2/guides/echoing-strike-warlock-guide).
 - Cinzel is bundled via `@fontsource/cinzel` (SIL Open Font License).
 - Diablo II and its art belong to Blizzard Entertainment. This is an unofficial
   fan reference, not affiliated with or endorsed by Blizzard. Full notice in
