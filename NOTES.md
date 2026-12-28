@@ -351,32 +351,49 @@ reminders are level-tied (Den of Evil, Radament, Lam Esen, Izual, Akara respecs,
 Larzuk, Charsi, Anya). Data should be shared item/runeword entities so the same
 items can later power an Items section.
 
+Level pages stop at the last level the sources cover (Hell clear / plan
+complete) and end with an endgame suggestions page (final skills and stats,
+gear goals, farming spots). No invented levels past the sourced plan.
+
+Routes: builds stand on their own at `#/<version>/builds` and
+`#/<version>/builds/<build>`. The Character Planner is the separate quiz at
+`#/<version>/planner` that guides a visitor to the right build and links to it.
+
+**Pilot**: build one complete build first (Zealot Paladin) to validate the
+page layout, then the rest of batch 1: Blizzard Sorceress, Summon Necromancer,
+Lightning Fury Javazon, Trap Assassin, Warcry Singer Barbarian, Wind Druid,
+Magic/Abyss Warlock.
+
 **SC vs HC**: one build identity, construction differs by mode (stats, gear,
 resists, safer routes, HC notes). HC viability marker where a build is fragile.
 Sources decide the construction; do not invent HC differences when no HC source
 exists.
 
 **Catalog sources**: start from MrLlamaSC's D2R build guide playlist (33 videos),
- his D2R guided playthroughs (100 videos, incl. 5 Warlock runs), his RotW hardcore
- guided playthroughs (50+ videos), and How to Level D2R Characters (7 class
- videos). Cross-check every build against current text guides (Maxroll Season
- 16 build and leveling guides, updated Nov/Dec 2026) and other creators,
- comparing which makes more sense per build. Every claim cites video + timestamp
- or text source; derived advice marked as opinion.
+his D2R guided playthroughs (100 videos, incl. 5 Warlock runs), his RotW hardcore
+guided playthroughs (50+ videos), and How to Level D2R Characters (7 class
+videos). Cross-check every build against current text guides (Maxroll Season
+16 build and leveling guides, updated Nov/Dec 2026) and other creators,
+comparing which makes more sense per build. Every claim cites video + timestamp
+or text source; derived advice marked as opinion. Where an older guide and a
+newer RotW/Maxroll source conflict, the newer source wins and the difference
+is noted.
 
 **Quiz**: questions about how the player likes to experience the game (favourite
 moment, pets, risk/death preference, time and budget, hotkey appetite, solo or
 party, purpose, character fantasy, dealbreakers), in line with the owner's
 sample, not exact copies. Multiple-choice with checkboxes, plus an optional
-free-text box consumed by the AI/MCP layer. Character/class restriction pre-step
+free-text box consumed by the AI/MCP layer (stubbed for now, wire DeepSeek later
+when testing starts). Character/class restriction pre-step
 (e.g. all classes, female-only, Warlock). All matches shown with absolute
 compatibility percentages, why lines and awkward-truth warnings. Matching is a
- deterministic score, not a model; no AI keys server-side.
+deterministic score, not a model; no AI keys server-side.
 
 **Party planner**: share link for 2-4 players (later expandable); each player
 fills the quiz, results link to build guides, group view shows team gaps and
 optional swaps. Needs a small database of party sessions keyed by a short link
-with auto-expiry and no accounts; decide hosting when building.
+with no accounts and no expiry for now (add expiry later if needed); decide
+hosting when building.
 
 **MCP**: phase 2 waits for the catalog and build data model, so one MCP server
 exposes existing content plus `list_builds`, `recommend_builds` and
