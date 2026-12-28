@@ -12,7 +12,6 @@ import {
   resolveRefs,
   sourceMapFor,
 } from './resolveShared'
-import { QUEST_POINT_SCOPE } from './questPointScope'
 
 function mapSourced<T extends { sources: SourceRef[] }>(
   sources: ReturnType<typeof sourceMapFor>,
@@ -97,7 +96,7 @@ export function resolveBuildEndgame(build: CharacterBuild): BuildEndgamePage {
     buildName: build.name,
     classId: build.classId,
     mode: build.mode,
-    questPointScope: QUEST_POINT_SCOPE,
+    howToUse: [...build.howToUse],
     endgame: resolved,
     gearPriorities: gearGuide.gearPriorities,
     scepters: gearGuide.scepters,

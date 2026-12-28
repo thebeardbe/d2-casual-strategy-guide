@@ -26,7 +26,7 @@ export const zealotPaladinSc: CharacterBuild = {
   mode: 'softcore',
   versions: ['d2r', 'd2r-rotw'],
   summary:
-    'A physical Zealot Paladin for Softcore. You level with Holy Fire and one point in Zeal to 29, respec at 30 into Fanaticism, Zeal and Sacrifice, then build into a fast melee boss killer that reaches the endgame setup at 75.',
+    'A physical Zealot Paladin for Softcore. Level with Holy Fire and one point in Zeal to 29, respec at 30 into Fanaticism, Zeal and Sacrifice, then build into a fast boss killer by 75.',
   playstyleTags: [
     'Melee',
     'Physical damage',
@@ -39,18 +39,20 @@ export const zealotPaladinSc: CharacterBuild = {
   ],
   lastLevel: 75,
   overview: {
-    why: 'You want a straightforward melee character that runs up and deletes monsters with fast swings. The Zealot keeps it simple: turn on Fanaticism, Zeal through packs and Smite bosses when you need reliable damage.',
+    why: 'You want a simple melee character that charges in and deletes monsters with fast swings. Turn on Fanaticism, Zeal through packs and Smite bosses when you need reliable damage.',
     strengths: [
-      'Fast melee damage that clears packs and bosses well.',
+      'Fast melee damage that clears packs and bosses.',
       'Easy to learn and forgiving while leveling with Holy Fire.',
       'Strong boss killer with Crushing Blow and Smite.',
-      'Farms most areas and can take on Ubers with the right gear.',
+      'Farms most areas once geared.',
+      'Can take on Ubers with the right gear.',
     ],
     goodToKnow: [
       'You level with Holy Fire to 29, respec at 30 into Fanaticism, Zeal and Sacrifice, and reach the endgame setup at 75.',
       'Your damage is physical only, so keep Decrepify or Bone Break in mind for physical immunes.',
-      'You are gear dependent once Fanaticism takes over, especially on weapon damage and attack speed.',
-      'Normal-difficulty level pages assign only the four Normal quest skill points; Nightmare and Hell quest points are covered in the endgame plan.',
+      'You are gear dependent once Fanaticism takes over.',
+      'Weapon damage and attack speed matter most, so upgrade your weapon when you can.',
+      'Zeal does not use Faster Cast Rate; only chase FCR for a Teleport swap.',
     ],
     sources: [
       src(SOURCE.maxrollZealot),
@@ -60,11 +62,11 @@ export const zealotPaladinSc: CharacterBuild = {
     ],
   },
   howToUse: [
-    'Advice marked derived is inferred from the cited sources or from the level pacing, not stated word for word by a source.',
-    'Level pages assign only the four Normal-difficulty quest skill points (Den of Evil +1, Radament +1, Izual +2). The Nightmare and Hell versions add 4 further points in the endgame remaining plan.',
-    'Every guide section cites its sources. Open a source to jump to the matching video timestamp or read the article.',
-    'When sources disagree, the newer source wins and the notes call out older differences so you can choose.',
-    'Base item Strength, Dexterity and level requirements come from the blizzhackers d2data files.',
+    'Each level page starts with what to do at that level, then breaks it down into skills, stats, gear, shops, farms and quests.',
+    "Steps marked (derived) are worked out from the guide's general rules or from level pacing. They are not said word for word in a video.",
+    'Source links jump to the video timestamp or guide section. When two sources disagree, the newer one wins and the note tells you what the older one said.',
+    'Normal quest skill points land on the level where that quest usually happens. Nightmare and Hell quest points are saved for the Endgame page: 4 per difficulty, 8 across both.',
+    'Item Strength, Dexterity and level requirements come from the game data files.',
   ],
   phases: PHASES,
   gearPriorities: GEAR_PRIORITIES,

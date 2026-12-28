@@ -7,12 +7,78 @@ const STAT_LABELS: Record<keyof StatAllocation, string> = {
   energy: 'Energy',
 }
 
-function groupedSkills(steps: BuildLevelPage['skillSteps']): Array<{ skill: string; count: number }> {
-  const grouped: Array<{ skill: string; count: number }> = []
+const QUEST_LABELS: Record<string, string> = {
+  'den-of-evil': 'Den of Evil',
+  radament: 'Radament',
+  izual: 'Izual',
+}
+
+interface GroupedSkill {
+  skill: string
+  count: number
+  quest?: string
+}
+
+export function questLabel(quest: string): string {
+  return QUEST_LABELS[quest] ?? quest
+}
+
+export function questPointStatement(skill: string, quest: string, count = 1): string {
+  const label = questLabel(quest)
+  if (count === 2) return `Put both ${label} quest points into ${skill}.`
+  if (count > 1) return `Put ${count} ${label} quest points into ${skill}.`
+  return `Put the ${label} quest point into ${skill}.`
+}
+
+function questBreakdown(steps: BuildLevelPage['skillSteps']): string {
+  const grouped: Array<{ label: string; count: number }> = []
   for (const step of steps) {
-    const existing = grouped.find((entry) => entry.skill === step.skill)
-    if (existing) existing.count += step.count ?? 1
-    else grouped.push({ skill: step.skill, count: step.count ?? 1 })
+    if (!step.quest) continue
+    const label = questLabel(step.quest)
+    const count = step.count ?? 1
+    const existing = grouped.find((entry) => entry.label === label)
+    if (existing) existing.count += count
+    else grouped.push({ label, count })
+  }
+  return grouped.map((entry) => `${entry.count} from ${entry.label}`).join(' and ')
+}
+
+export function skillPointSummary(
+  page: Pick<BuildLevelPage, 'respec' | 'skillPoints' | 'skillSteps' | 'skillTotal' | 'level'>,
+): string {
+  if (page.respec) {
+    return `${page.respec.totalPoints} skill points at the level ${page.respec.level} respec, ${page.skillTotal} spent so far.`
+  }
+  const total = page.skillPoints.newTotal
+  if (total === 0) return `No skill points at level ${page.level} yet.`
+  const pointWord = total === 1 ? 'point' : 'points'
+  if (page.skillPoints.quest > 0) {
+    const parts: string[] = []
+    if (page.skillPoints.levelUp > 0) {
+      const levelUp = page.skillPoints.levelUp
+      parts.push(`${levelUp} level-up ${levelUp === 1 ? 'point' : 'points'}`)
+    }
+    parts.push(questBreakdown(page.skillSteps))
+    return `${total} skill ${pointWord} this level: ${parts.join(' and ')}. ${page.skillTotal} spent so far.`
+  }
+  return `${total} skill ${pointWord} this level, ${page.skillTotal} spent so far.`
+}
+
+function groupedSkills(steps: BuildLevelPage['skillSteps']): GroupedSkill[] {
+  const grouped: GroupedSkill[] = []
+  for (const step of steps) {
+    const count = step.count ?? 1
+    const existing = grouped.find(
+      (entry) => entry.skill === step.skill && entry.quest === step.quest,
+    )
+    if (existing) existing.count += count
+    else {
+      grouped.push({
+        skill: step.skill,
+        count,
+        ...(step.quest ? { quest: step.quest } : {}),
+      })
+    }
   }
   return grouped
 }
@@ -36,6 +102,7 @@ function skillActions(skill: { respec?: BuildLevelPage['respec']; skillSteps: Bu
     return [`Use the free Akara respec to reallocate ${skill.respec.totalPoints} skill points: ${summary}.`]
   }
   return groupedSkills(skill.skillSteps).map((entry) => {
+    if (entry.quest) return questPointStatement(entry.skill, entry.quest, entry.count)
     const pointWord = entry.count === 1 ? 'point' : 'points'
     return `Put ${entry.count} skill ${pointWord} into ${entry.skill}.`
   })
@@ -97,8 +164,21 @@ function gearActions(gear: GearMilestone[]): string[] {
   return gear.map(gearAction)
 }
 
-function questActions(quests: BuildLevelPage['quests']): string[] {
-  return quests.map((quest) => `Complete ${quest.name} in Act ${quest.act}: ${quest.action}`)
+function questActions(
+  quests: BuildLevelPage['quests'],
+  skillSteps: BuildLevelPage['skillSteps'],
+  hasRespec: boolean,
+): string[] {
+  return quests
+    .filter(
+      (quest) =>
+        !(hasRespec && quest.id === 'mid-akara-respec') &&
+        !skillSteps.some(
+          (step) =>
+            step.quest && (step.quest === quest.id || quest.id.endsWith(`-${step.quest}`)),
+        ),
+    )
+    .map((quest) => `Complete ${quest.name} in Act ${quest.act}: ${quest.action}`)
 }
 
 export function buildActions(
@@ -115,7 +195,7 @@ export function buildActions(
   actions.push(...skillActions(skill))
   actions.push(...statActions(stat))
   actions.push(...gearActions(gear))
-  actions.push(...questActions(quests))
+  actions.push(...questActions(quests, skill.skillSteps, Boolean(skill.respec)))
   return actions
 }
 

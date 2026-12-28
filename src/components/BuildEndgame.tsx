@@ -209,7 +209,11 @@ export function BuildEndgame({ version, page }: BuildEndgameProps) {
             How this plan works
           </span>
         </summary>
-        <p className="build-level__text">{page.questPointScope}</p>
+        <ul className="build-bullets">
+          {page.howToUse.map((line, index) => (
+            <li key={`${line}-${index}`}>{line}</li>
+          ))}
+        </ul>
         <p className="build-level__text">
           Use the Left and Right arrow keys to move between levels and Escape to return to the
           builds list.

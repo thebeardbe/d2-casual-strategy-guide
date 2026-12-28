@@ -24,7 +24,6 @@ import {
 import { baseStatsFor } from './classBaseStats'
 import { buildActions } from './levelActions'
 import { statCheckFor } from './gearStatCheck'
-import { QUEST_POINT_SCOPE } from './questPointScope'
 
 function cumulativePreRespec(plan: StatPlan, level: number): StatAllocation {
   const total = zeroStats()
@@ -317,13 +316,12 @@ export function resolveBuildLevel(build: CharacterBuild, level: number): BuildLe
     skillSteps: skill.skillSteps,
     skillTotals: skill.skillTotals,
     skillTotal: skill.skillTotal,
-    questPointScope: QUEST_POINT_SCOPE,
     statPoints: stat.statPoints,
     statTotals: stat.statTotals,
     baseStats,
     characterStats,
     ...(stat.statRuleNote ? { statRuleNote: stat.statRuleNote } : {}),
-    statRequirementReminder: build.statPlan.requirementReminder,
+    statRequirementReminder: [...build.statPlan.requirementReminder],
     gear: gearSet.gear,
     currentGear: gearSet.currentGear,
     nextGear: gearSet.nextGear,

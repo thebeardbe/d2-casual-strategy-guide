@@ -111,7 +111,7 @@ export interface StatPlan {
   respecNote: string
   respecSources: SourceRef[]
   late: StatRule[]
-  requirementReminder: string
+  requirementReminder: string[]
 }
 
 export interface GearMilestone {
@@ -347,7 +347,6 @@ export interface BuildLevelPage {
   skillSteps: ResolvedSkillStep[]
   skillTotals: Record<string, number>
   skillTotal: number
-  questPointScope: string
   statPoints: LevelStatPoints
   /** Stat points spent so far, excluding class base stats. */
   statTotals: StatAllocation
@@ -355,7 +354,7 @@ export interface BuildLevelPage {
   /** Class base stats plus stat points spent so far. */
   characterStats: StatAllocation
   statRuleNote?: string
-  statRequirementReminder: string
+  statRequirementReminder: string[]
   gear: ResolvedGearMilestone[]
   currentGear: ResolvedGearMilestone[]
   nextGear: ResolvedGearMilestone[]
@@ -390,7 +389,7 @@ export interface BuildEndgamePage {
   buildName: string
   classId: ClassId
   mode: BuildMode
-  questPointScope: string
+  howToUse: string[]
   endgame: ResolvedBuildEndgame
   gearPriorities: ResolvedGearPriority[]
   scepters: string[]

@@ -109,6 +109,10 @@ describe('gear priorities and scepter guidance', () => {
         `${priority.name} restricts FCR to swap or teleport`,
       ).toMatch(/teleport|swap/i)
     }
+    const fcrText = fcrPriorities.map((priority) => `${priority.name} ${priority.why}`).join(' ')
+    expect(fcrText).toMatch(/Zeal does not use FCR/i)
+    expect(fcrText).toMatch(/ignore it on your main weapon/i)
+    expect(fcrText).toMatch(/48%/)
   })
 
   it('cites the FCR Teleport swap advice at guide 57 and drops guide 353 from +skills', () => {
@@ -152,7 +156,10 @@ describe('gear priorities and scepter guidance', () => {
     expect(text).toMatch(/\+(?:Holy Fire|Zeal|Fanaticism)/i)
     expect(text).toMatch(/Faster Cast Rate|\bFCR\b/i)
     expect(text).toMatch(/Zeal/i)
-    expect(text).toMatch(/does not use|not needed|ignore/i)
+    expect(text).toMatch(/Weapon damage and attack speed matter more than Faster Cast Rate/i)
+    expect(text).toMatch(/plain white Scepter from Akara/i)
+    expect(text).toMatch(/Den of Evil/i)
+    expect(text).toMatch(/Reroll magic Scepters with chipped gems/i)
 
     const strings = collectStrings({
       phases: build.phases,

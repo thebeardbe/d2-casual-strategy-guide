@@ -126,9 +126,10 @@ describe('build guide content and wording', () => {
       expect(line.trim(), 'overview good to know').not.toBe('')
     }
 
-    expect(build.howToUse.length, 'howToUse').toBeGreaterThan(0)
+    expect(build.howToUse.length, 'howToUse').toBe(5)
     for (const line of build.howToUse) {
       expect(line.trim(), 'howToUse line').not.toBe('')
+      expect(line.length, `howToUse line length: ${line}`).toBeLessThanOrEqual(200)
     }
 
     expect(build.phases.length, 'phases').toBeGreaterThan(0)
@@ -138,6 +139,30 @@ describe('build guide content and wording', () => {
       expect(phase.wear.length, `${phase.id} wear`).toBeGreaterThan(0)
       expect(phase.lookFor.length, `${phase.id} lookFor`).toBeGreaterThan(0)
       expect(phase.sources.length, `${phase.id} sources`).toBeGreaterThan(0)
+    }
+  })
+
+  it('states the Normal quest point rule once in howToUse with no old scope wording', () => {
+    if (!build) throw new Error('Missing pilot build')
+    const scopeLinePattern =
+      /Normal quest skill points land on the level where that quest usually happens\. Nightmare and Hell quest points are saved for the Endgame page: 4 per difficulty, 8 across both\./
+    expect(build.howToUse).toHaveLength(5)
+    expect(build.howToUse.filter((line) => scopeLinePattern.test(line))).toHaveLength(1)
+    const scopeLine = build.howToUse.find((line) => scopeLinePattern.test(line))
+    expect(scopeLine).toContain('4 per difficulty, 8 across both')
+    for (const line of build.howToUse) {
+      expect(line.length, `howToUse line length: ${line}`).toBeLessThanOrEqual(200)
+    }
+
+    const pages = Array.from({ length: build.lastLevel }, (_, index) =>
+      resolveBuildLevel(build, index + 1),
+    )
+    const endgame = resolveBuildEndgame(build)
+    const strings = collectStrings({ build, pages, endgame })
+    for (const text of strings) {
+      expect(text, `old quest point scope wording in ${JSON.stringify(text)}`).not.toMatch(
+        /Level pages assign only the four Normal-difficulty quest skill points/,
+      )
     }
   })
 
@@ -204,11 +229,22 @@ describe('build guide content and wording', () => {
 
   it('gives plain Hardcore survivability advice without internal mode wording', () => {
     if (!build) throw new Error('Missing pilot build')
-    const note = build.endgame.notes.find((entry) => /hardcore/i.test(entry.title))
-    expect(note, 'Hardcore endgame note').toBeDefined()
-    expect(note?.text).toMatch(/resistances/i)
-    expect(note?.text).toMatch(/damage reduction/i)
-    expect(note?.text).not.toMatch(/mode\s*['"]hardcore['"]/i)
-    expect(note?.text).not.toMatch(/separate build entry/i)
+    const notes = build.endgame.notes.filter((entry) => /hardcore/i.test(entry.title))
+    expect(notes.length, 'Hardcore endgame notes').toBe(3)
+    const text = notes.map((note) => note.text).join(' ')
+    expect(text).toMatch(/resistances/i)
+    expect(text).toMatch(/175 total in Hell/i)
+    expect(text).toMatch(/85 extra resistance/i)
+    expect(text).toMatch(/damage reduction/i)
+    expect(text).toMatch(/35% damage reduction/i)
+    expect(text).toMatch(/Cannot Be Frozen/i)
+    expect(text).toMatch(/Thundergod's Vigor/i)
+    for (const note of notes) {
+      expect(note.title.trim(), 'Hardcore note title').not.toBe('')
+      expect(note.text.trim(), 'Hardcore note text').not.toBe('')
+      expect(note.sources.length, `${note.title} sources`).toBeGreaterThan(0)
+      expect(note.text, `${note.title} internal mode wording`).not.toMatch(/mode\s*['"]hardcore['"]/i)
+      expect(note.text, `${note.title} separate build entry`).not.toMatch(/separate build entry/i)
+    }
   })
 })

@@ -1,4 +1,5 @@
 import type { BuildLevelPage, SkillTree, StatAllocation } from '../data/builds/types'
+import { questPointStatement, skillPointSummary } from '../data/builds/levelActions'
 import type { VersionId } from '../lib/version'
 import {
   BuildRunewordLink,
@@ -58,6 +59,7 @@ function StatBox({ title, values, onlyNonZero = false, signed = false, emptyText
 }
 
 function skillStatement(step: BuildLevelPage['skillSteps'][number]): string {
+  if (step.quest) return questPointStatement(step.skill, step.quest, step.count ?? 1)
   const points = step.count ?? 1
   return `Put ${points} ${points === 1 ? 'point' : 'points'} into ${step.skill}.`
 }
@@ -65,11 +67,7 @@ function skillStatement(step: BuildLevelPage['skillSteps'][number]): string {
 export function BuildLevel({ version, page, lastLevel }: BuildLevelProps) {
   const phase = page.phase
   const skillTotals = Object.entries(page.skillTotals)
-  const skillLine = page.respec
-    ? `${page.respec.totalPoints} skill points at the level ${page.respec.level} respec, ${page.skillTotal} spent so far.`
-    : page.skillPoints.newTotal > 0
-      ? `${page.skillPoints.newTotal} skill ${page.skillPoints.newTotal === 1 ? 'point' : 'points'} this level, ${page.skillTotal} spent so far.`
-      : `No skill points at level ${page.level} yet.`
+  const skillLine = skillPointSummary(page)
   const respecStatText = STAT_ENTRIES
     .filter((entry) => page.statTotals[entry.key] > 0)
     .map((entry) => `${entry.label} ${page.statTotals[entry.key]}`)
@@ -373,8 +371,12 @@ export function BuildLevel({ version, page, lastLevel }: BuildLevelProps) {
             <li key={`${line}-${index}`}>{line}</li>
           ))}
         </ul>
-        <p className="build-level__text">{page.questPointScope}</p>
-        <p className="build-level__text">{page.statRequirementReminder}</p>
+        <h3 className="build-minor-heading">Stat requirements for gear</h3>
+        <ul className="build-bullets">
+          {page.statRequirementReminder.map((line, index) => (
+            <li key={`${line}-${index}`}>{line}</li>
+          ))}
+        </ul>
         <p className="build-level__text">
           Use the Left and Right arrow keys to move between levels and Escape to return to the
           builds list.

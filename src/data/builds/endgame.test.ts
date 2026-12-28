@@ -108,16 +108,40 @@ describe('resolveBuildEndgame', () => {
     }
   })
 
-  it('includes the Normal-only quest point scope note and remaining quest point wording', () => {
-    expect(page.questPointScope).toMatch(
-      /Level pages assign only the four Normal-difficulty quest skill points.*The Nightmare and Hell versions of Den of Evil, Radament and Izual add 4 further skill points, unassigned here and covered in the endgame remaining plan\./,
-    )
-    expect(page.endgame.skillPlan.remaining).toContain(
-      'the Nightmare and Hell versions of Den of Evil, Radament and Izual add 4 further points',
-    )
-    expect(page.endgame.skillPlan.differenceNote).toContain(
-      'the Nightmare and Hell versions of Den of Evil, Radament and Izual add 4 further points, unassigned on the level pages',
-    )
+  it('exposes the shared howToUse bullets on the endgame page', () => {
+    expect(Array.isArray(page.howToUse)).toBe(true)
+    expect(page.howToUse).toHaveLength(5)
+    expect(page.howToUse).toEqual(build.howToUse)
+    for (const line of page.howToUse) {
+      expect(line.trim(), `endgame howToUse line: ${line}`).not.toBe('')
+      expect(line.length, `endgame howToUse line length: ${line}`).toBeLessThanOrEqual(200)
+    }
+    expect(
+      page.howToUse.filter((line) =>
+        /Normal quest skill points land on the level where that quest usually happens\. Nightmare and Hell quest points are saved for the Endgame page: 4 per difficulty, 8 across both\./.test(
+          line,
+        ),
+      ),
+    ).toHaveLength(1)
+  })
+
+  it('removes the old quest point scope field and keeps the remaining quest point facts', () => {
+    expect(page).not.toHaveProperty('questPointScope')
+    expect(page.endgame.skillPlan.remaining).toContain('8 Nightmare and Hell quest points')
+    expect(page.endgame.skillPlan.remaining).toContain('4 in Nightmare and 4 in Hell')
+    expect(page.endgame.skillPlan.remaining).not.toContain('4 Nightmare and Hell quest points')
+    expect(page.endgame.skillPlan.remaining).toContain('Den of Evil, Radament and Izual')
+    expect(page.endgame.skillPlan.remaining).toContain('not on the level pages')
+    expect(page.endgame.skillPlan.remaining).toContain('10 points remain at level 75')
+    expect(page.endgame.skillPlan.remaining).toContain('Defiance and/or Resist Lightning')
+    expect(page.endgame.skillPlan.currentAt75).toMatch(/20 Zeal/)
+    expect(page.endgame.skillPlan.currentAt75).toMatch(/20 Fanaticism/)
+    expect(page.endgame.skillPlan.currentAt75).toMatch(/20 Sacrifice/)
+    expect(page.endgame.skillPlan.currentAt75).toMatch(/10 Holy Shield/)
+    expect(page.endgame.skillPlan.finalTarget).toMatch(/Zeal, Fanaticism, Sacrifice and Holy Shield/)
+    expect(page.endgame.skillPlan.finalTarget).toMatch(/past level 80/)
+    expect(page.endgame.skillPlan.differenceNote).toMatch(/Defiance and\/or Resist Lightning/)
+    expect(page.endgame.skillPlan.differenceNote).toMatch(/Resist Lightning and Resist Fire/)
   })
 
   it('resolves every endgame source reference to a label and valid url', () => {
@@ -249,15 +273,22 @@ describe('resolveBuildEndgame requirements and notes', () => {
     expect(crescentMoon?.requirement).not.toBe('Base varies: Bill 95 Str / level 25')
   })
 
-  it('gives the Hardcore endgame note plain survivability advice without internal mode wording', () => {
-    const note = page.endgame.notes.find((entry) => /hardcore/i.test(entry.title))
-    expect(note).toBeDefined()
-    expect(note?.text).toMatch(/stack resistances beyond 75/i)
-    expect(note?.text).toMatch(/damage reduction/i)
-    expect(note?.text).toMatch(/Cannot Be Frozen/i)
-    expect(note?.text).not.toMatch(/mode\s*['"]hardcore['"]/i)
-    expect(note?.text).not.toMatch(/separate build entry/i)
-    expect(note?.title).not.toMatch(/separate build entry/i)
+  it('gives the Hardcore endgame notes plain survivability advice without internal mode wording', () => {
+    const notes = page.endgame.notes.filter((entry) => /hardcore/i.test(entry.title))
+    expect(notes.length, 'Hardcore notes').toBe(3)
+    const hardcoreText = notes.map((note) => note.text).join(' ')
+    expect(hardcoreText).toMatch(/stack resistances beyond 75/i)
+    expect(hardcoreText).toMatch(/175 total in Hell/i)
+    expect(hardcoreText).toMatch(/85 extra resistance/i)
+    expect(hardcoreText).toMatch(/damage reduction/i)
+    expect(hardcoreText).toMatch(/35% damage reduction/i)
+    expect(hardcoreText).toMatch(/Cannot Be Frozen/i)
+    expect(hardcoreText).toMatch(/Thundergod's Vigor/i)
+    for (const note of notes) {
+      expect(note.text, `${note.title} internal mode wording`).not.toMatch(/mode\s*['"]hardcore['"]/i)
+      expect(note.text, `${note.title} separate build entry wording`).not.toMatch(/separate build entry/i)
+      expect(note.title, `${note.title} title wording`).not.toMatch(/separate build entry/i)
+    }
 
     const strings = collectRefs(page).flatMap((ref) => [ref.label, ref.url])
     for (const text of strings) {
@@ -265,5 +296,35 @@ describe('resolveBuildEndgame requirements and notes', () => {
       expect(text).not.toMatch(/mode\s*['"]hardcore['"]/i)
       expect(text).not.toMatch(/separate build entry/i)
     }
+  })
+
+  it('keeps endgame summary, mercenary and note facts after the editorial pass', () => {
+    const endgame = page.endgame
+    expect(endgame.summary).toMatch(/Fanaticism/i)
+    expect(endgame.summary).toMatch(/Smite/i)
+    expect(endgame.summary).toMatch(/Crushing Blow/i)
+    expect(endgame.mercenary.choice).toMatch(/Act 2.*Might/i)
+    expect(endgame.mercenary.note).toMatch(/The Reaper's Toll/)
+    expect(endgame.mercenary.note).toMatch(/Fortitude/)
+    expect(endgame.mercenary.note).toMatch(/Guillaume's Face/)
+    expect(endgame.mercenary.differenceNote).toMatch(/Lawbringer/)
+
+    const physicalImmunes = endgame.notes.find((note) => /physical immunes/i.test(note.title))
+    expect(physicalImmunes).toBeDefined()
+    expect(physicalImmunes?.text).toMatch(/Decrepify/i)
+    expect(physicalImmunes?.text).toMatch(/Bone Break/i)
+
+    const ubers = endgame.notes.find((note) => /ubers/i.test(note.title))
+    expect(ubers).toBeDefined()
+    expect(ubers?.text).toMatch(/Exile/)
+    expect(ubers?.text).toMatch(/Dracul's Grasp/)
+    expect(ubers?.text).toMatch(/Life Tap/)
+
+    const body = endgame.gear.find((slot) => slot.slot === 'body')
+    const fortitude = body?.options.find((option) => option.item === 'Fortitude')
+    expect(fortitude?.why).toMatch(/300% enhanced damage/i)
+    const weapon = endgame.gear.find((slot) => slot.slot === 'weapon')
+    const grief = weapon?.options.find((option) => option.item === 'Grief')
+    expect(grief?.why).toMatch(/Best in slot/i)
   })
 })

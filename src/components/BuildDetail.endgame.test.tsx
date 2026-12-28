@@ -66,7 +66,11 @@ describe('BuildDetail endgame page', () => {
     renderEndgame()
 
     expect(screen.getByText(page.endgame.summary)).toBeInTheDocument()
-    expect(screen.getByText('Act 2 Desert Mercenary with Might aura.')).toBeInTheDocument()
+    expect(screen.getByText(page.endgame.mercenary.choice)).toBeInTheDocument()
+    expect(screen.getByText(page.endgame.mercenary.note)).toBeInTheDocument()
+    if (page.endgame.mercenary.differenceNote) {
+      expect(screen.getByText(page.endgame.mercenary.differenceNote)).toBeInTheDocument()
+    }
     expect(screen.getByRole('link', { name: 'Grief' })).toHaveAttribute(
       'href',
       '#/d2r-rotw/runewords/grief',
@@ -129,8 +133,12 @@ describe('BuildDetail endgame page', () => {
     ).toBeTruthy()
   })
 
-  it('folds endgame sources once and includes the plain Hardcore advice note', () => {
-    const page = resolveBuildEndgame(requireBuild())
+  it('folds endgame sources once and includes the plain Hardcore advice notes', () => {
+    const build = requireBuild()
+    const page = resolveBuildEndgame(build)
+    expect(page).not.toHaveProperty('questPointScope')
+    expect(page.howToUse).toEqual(build.howToUse)
+    expect(page.howToUse).toHaveLength(5)
     renderEndgame()
 
     const sourceHeading = screen.getByRole('heading', { level: 2, name: 'Sources' })
@@ -148,14 +156,58 @@ describe('BuildDetail endgame page', () => {
       .getByRole('heading', { level: 2, name: 'How this plan works' })
       .closest('details')
     if (!guideFold) throw new Error('Missing How this plan works fold')
-    expect(within(guideFold).getByText(page.questPointScope)).toBeInTheDocument()
-    expect(screen.getAllByText(page.questPointScope)).toHaveLength(1)
+    expect(guideFold).not.toHaveTextContent(
+      /Level pages assign only the four Normal-difficulty quest skill points/,
+    )
+    expect(guideFold).not.toHaveTextContent(/Normal-difficulty quest skill points/)
+    const howLists = within(guideFold).getAllByRole('list')
+    expect(howLists, 'endgame howToUse list').toHaveLength(1)
+    const howItems = within(howLists[0]).getAllByRole('listitem')
+    expect(howItems.map((item) => item.textContent)).toEqual(page.howToUse)
+    expect(howItems.length, 'endgame howToUse bullet count').toBe(5)
+    for (const line of page.howToUse) {
+      expect(line.trim(), `endgame howToUse line: ${line}`).not.toBe('')
+      expect(within(guideFold).getByText(line), `rendered howToUse line: ${line}`).toBeInTheDocument()
+    }
+    expect(
+      howItems.filter((item) =>
+        /Normal quest skill points land on the level where that quest usually happens\. Nightmare and Hell quest points are saved for the Endgame page: 4 per difficulty, 8 across both\./.test(
+          item.textContent ?? '',
+        ),
+      ),
+      'endgame quest point scope line',
+    ).toHaveLength(1)
+    const keyboardHint = within(guideFold).getByText(
+      /Use the Left and Right arrow keys to move between levels and Escape to return to the builds list\./,
+    )
+    expect(keyboardHint).toBeInTheDocument()
+    expect(
+      howLists[0].compareDocumentPosition(keyboardHint) & Node.DOCUMENT_POSITION_FOLLOWING,
+      'howToUse bullets render above the keyboard hint',
+    ).toBeTruthy()
+    expect(
+      screen.queryByText(/Level pages assign only the four Normal-difficulty quest skill points/),
+    ).not.toBeInTheDocument()
 
-    const hardcoreNote = page.endgame.notes.find((note) => /hardcore/i.test(note.title))
-    expect(hardcoreNote).toBeDefined()
-    expect(screen.getByRole('heading', { level: 3, name: 'Hardcore survivability' })).toBeInTheDocument()
-    expect(screen.getByText(hardcoreNote!.text)).toBeInTheDocument()
-    expect(screen.getByText(hardcoreNote!.text)).toHaveTextContent(/stack resistances beyond 75/i)
-    expect(hardcoreNote!.text).not.toMatch(/mode\s*['"]hardcore['"]/i)
+    const hardcoreNotes = page.endgame.notes.filter((note) => /hardcore/i.test(note.title))
+    expect(hardcoreNotes.length, 'Hardcore endgame notes').toBe(3)
+    const hardcoreText = hardcoreNotes.map((note) => note.text).join(' ')
+    expect(hardcoreText).toMatch(/stack resistances beyond 75/i)
+    expect(hardcoreText).toMatch(/175 total in Hell/i)
+    expect(hardcoreText).toMatch(/85 extra resistance/i)
+    expect(hardcoreText).toMatch(/damage reduction/i)
+    expect(hardcoreText).toMatch(/35% damage reduction/i)
+    expect(hardcoreText).toMatch(/Cannot Be Frozen/i)
+    expect(hardcoreText).toMatch(/Thundergod's Vigor/i)
+    for (const note of hardcoreNotes) {
+      expect(
+        screen.getByRole('heading', { level: 3, name: note.title }),
+        `hardcore note heading ${note.title}`,
+      ).toBeInTheDocument()
+      expect(screen.getByText(note.text), `hardcore note text ${note.title}`).toBeInTheDocument()
+      expect(note.text, `${note.title} internal mode wording`).not.toMatch(
+        /mode\s*['"]hardcore['"]/i,
+      )
+    }
   })
 })

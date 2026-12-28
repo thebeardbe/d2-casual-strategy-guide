@@ -233,7 +233,8 @@ base boxes, Gear at this level with requirement numbers, stat checks, Wearing no
 and Coming up entries, What makes gear good, Which scepters to keep, the active
 Shop, Farm, Quest and Notes cards, then a collapsed `This stretch: <title>
 (levels X-Y)` fold containing How to play, Wear and Look out for, a collapsed
-How this plan works fold and a collapsed Sources for level N fold. The stretch
+How this plan works fold (how-to-use bullets, a Stat requirements for gear
+bullet list and the arrow-key hint) and a collapsed Sources for level N fold. The stretch
 block is collapsed and is no longer repeated at the top of the page. The gear
 guide is built from resolved `gearPriorities` and `scepters` with
 `scepterSources` on level and endgame pages. Secondary sections use collapsible
@@ -244,13 +245,14 @@ the existing dark surface, gold accents, underlined headings and details
 styling. The stat plan accounts for Lam Esen's Tome 5 stat points from level 25
 onward, so the level 30 respec has 150 points (58 Dexterity and 92 Vitality)
 and level 75 has 148 Dexterity and 227 Vitality. At the level 30 respec the
-skill line and callout report 33 skill points and 150 stat points. Level pages
-assign only the four Normal-difficulty quest skill points (Den of Evil +1,
-Radament +1, Izual +2);
-the Nightmare and Hell versions of Den of Evil, Radament and Izual add 4 further
-skill points, unassigned on level pages and covered by the endgame remaining
-plan. Both level and endgame pages carry a `questPointScope` note saying this,
-and the endgame status reads `Endgame · Level 75+`.
+skill line and callout report 33 skill points and 150 stat points. Quest skill
+steps render as quest-point instructions, separate from level-up points: for
+example level 3 has 1 level-up point into Sacrifice and the Den of Evil quest
+point into Resist Fire, and the Skills line states that mix. Normal quest skill
+points are placed on the level where each quest usually happens (Den of Evil +1,
+Radament +1, Izual +2); Nightmare and Hell add 4 quest skill points per
+difficulty (8 across both), covered on the endgame page. The endgame status
+reads `Endgame · Level 75+`.
 
 ## Agent access and machine-readable data
 
@@ -279,9 +281,9 @@ from the same data and helpers the site renders. Every version id (`lod`, `d2r`,
   return an empty builds list. Each build carries metadata, playstyle tags,
   sources, resolved level pages 1 to 75 and an endgame page, with per-level
   skill points, stat allocation and cumulative totals, gear, shop, farm and
-  quest milestones, notes, resolved source links and page URLs. Each level and
-  endgame page carries a `questPointScope` note stating that only the Normal
-  quest skill points are assigned. The shared resolved `gearPriorities`,
+  quest milestones, notes, resolved source links and page URLs. Level and
+  endgame pages carry `howToUse` bullets, and each level page also carries
+  `statRequirementReminder` gear requirement bullets. The shared resolved `gearPriorities`,
   `scepters` and `scepterSources` for the gear guide sections live once at the
   build root rather than being repeated on every level and endgame page, and the
   builds.json file is emitted as compact single-line JSON with a trailing newline.

@@ -136,8 +136,8 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
       )
       expectValidSources(build.sources, `${version} build`)
 
-      const questPointScopePattern =
-        /Level pages assign only the four Normal-difficulty quest skill points.*The Nightmare and Hell versions of Den of Evil, Radament and Izual add 4 further skill points, unassigned here and covered in the endgame remaining plan\./
+      expect(build).not.toHaveProperty('questPointScope')
+      expect(raw).not.toContain('questPointScope')
       expect(build.levels).toHaveLength(75)
       const seenUrls = new Set<string>()
       for (let level = 1; level <= 75; level += 1) {
@@ -145,9 +145,35 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
         expect(page.level, `${version} level ${level}`).toBe(level)
         expect(page.buildId).toBe(build.id)
         expect(page.buildName).toBe(build.name)
-        expect(page.questPointScope, `${version} level ${level} questPointScope`).toMatch(
-          questPointScopePattern,
+        expect(page, `${version} level ${level} questPointScope`).not.toHaveProperty(
+          'questPointScope',
         )
+        expect(
+          Array.isArray(page.statRequirementReminder),
+          `${version} level ${level} statRequirementReminder array`,
+        ).toBe(true)
+        expect(
+          page.statRequirementReminder.length,
+          `${version} level ${level} statRequirementReminder length`,
+        ).toBeGreaterThan(0)
+        for (const line of page.statRequirementReminder) {
+          expect(typeof line, `${version} level ${level} statRequirementReminder line type`).toBe(
+            'string',
+          )
+          expect(line.trim(), `${version} level ${level} statRequirementReminder line`).not.toBe(
+            '',
+          )
+        }
+        expect(
+          page.statRequirementReminder.some((line) => /25 Strength/.test(line)),
+          `${version} level ${level} 25 Strength fact`,
+        ).toBe(true)
+        expect(
+          page.statRequirementReminder.some((line) =>
+            /Phase Blade: 25 Strength and 136 Dexterity, level 54/.test(line),
+          ),
+          `${version} level ${level} Phase Blade fact`,
+        ).toBe(true)
         expect(page.url, `${version} level ${level} url`).toBe(
           `${SITE_URL}/#/${version}/builds/${build.id}/${level}`,
         )
@@ -168,9 +194,22 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
       expect(seenUrls.has(build.endgame.url)).toBe(false)
       expect(build.endgame.buildId).toBe(build.id)
       expect(build.endgame.buildName).toBe(build.name)
-      expect(build.endgame.questPointScope, `${version} endgame questPointScope`).toMatch(
-        questPointScopePattern,
-      )
+      expect(build.endgame).not.toHaveProperty('questPointScope')
+      expect(build.endgame).toHaveProperty('howToUse')
+      expect(build.endgame.howToUse).toEqual(build.howToUse)
+      expect(build.endgame.howToUse).toHaveLength(5)
+      for (const line of build.endgame.howToUse) {
+        expect(line.trim(), `${version} endgame howToUse line`).not.toBe('')
+        expect(line.length, `${version} endgame howToUse line length`).toBeLessThanOrEqual(200)
+      }
+      expect(
+        build.endgame.howToUse.filter((line) =>
+          /Normal quest skill points land on the level where that quest usually happens\. Nightmare and Hell quest points are saved for the Endgame page: 4 per difficulty, 8 across both\./.test(
+            line,
+          ),
+        ),
+        `${version} endgame quest point scope line`,
+      ).toHaveLength(1)
       expect(build.endgame.endgame.summary.trim()).not.toBe('')
       expectValidSources(build.endgame.sources, `${version} endgame`)
     })
@@ -187,10 +226,20 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
           'scepterSources',
         ]),
       )
-      expect(build.howToUse.length).toBeGreaterThan(0)
+      expect(build.howToUse).toHaveLength(5)
       for (const line of build.howToUse) {
         expect(line.trim(), `${version} howToUse line`).not.toBe('')
+        expect(line.length, `${version} howToUse line length`).toBeLessThanOrEqual(200)
       }
+      const questScopeLines = build.howToUse.filter((line) =>
+        /Normal quest skill points land on the level where that quest usually happens\. Nightmare and Hell quest points are saved for the Endgame page: 4 per difficulty, 8 across both\./.test(
+          line,
+        ),
+      )
+      expect(questScopeLines, `${version} quest point scope line`).toHaveLength(1)
+      expect(raw, `${version} old quest point scope wording`).not.toMatch(
+        /Level pages assign only the four Normal-difficulty quest skill points/,
+      )
       expect(build.overview.why.trim(), `${version} overview why`).not.toBe('')
       expect(build.overview.strengths.length, `${version} overview strengths`).toBeGreaterThan(0)
       expect(build.overview.goodToKnow.length, `${version} overview goodToKnow`).toBeGreaterThan(0)
@@ -253,7 +302,7 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
         for (const action of page.actions) {
           expect(action.trim(), `${version} level ${page.level} action`).not.toBe('')
         }
-        expect(page.howToUse.length, `${version} level ${page.level} howToUse`).toBeGreaterThan(0)
+        expect(page.howToUse, `${version} level ${page.level} howToUse`).toEqual(build.howToUse)
         expect(page.overview.why.trim(), `${version} level ${page.level} overview`).not.toBe('')
         expectValidSources(page.overview.sources, `${version} level ${page.level} overview`)
         expect(page.baseStats, `${version} level ${page.level} baseStats`).toEqual(paladinBase)

@@ -142,8 +142,10 @@ describe('resolveBuildLevel points accounting', () => {
     expect(level30.respec?.level).toBe(30)
     expect(level30.respec?.totalPoints).toBe(33)
     expect(level30.respec?.note.trim()).not.toBe('')
-    expect(level30.respec?.note).toContain('four Normal-difficulty quest points')
-    expect(level30.respec?.note).not.toContain('four quest points')
+    expect(level30.respec?.note).toContain('four Normal quest points')
+    expect(level30.respec?.note).toContain('29 level-up points')
+    expect(level30.respec?.note).toContain('Den of Evil, Radament and Izual')
+    expect(level30.respec?.note).not.toMatch(/Normal-difficulty/)
     expect(level30.respec?.sources.length).toBeGreaterThan(0)
     expect(level30.skillPoints.respec).toBe(true)
     expect(level30.skillPoints.respecTotal).toBe(33)
@@ -152,11 +154,49 @@ describe('resolveBuildLevel points accounting', () => {
     expect(level30.statTotals).toEqual({ strength: 0, dexterity: 58, vitality: 92, energy: 0 })
   })
 
-  it('includes the Normal-only quest point scope note on every level page', () => {
-    const notePattern =
-      /Level pages assign only the four Normal-difficulty quest skill points \(Den of Evil \+1, Radament \+1, Izual \+2\)\. The Nightmare and Hell versions of Den of Evil, Radament and Izual add 4 further skill points, unassigned here and covered in the endgame remaining plan\./
+  it('omits the removed questPointScope field from every level page', () => {
     for (const page of pages) {
-      expect(page.questPointScope, `level ${page.level} questPointScope`).toMatch(notePattern)
+      expect(page, `level ${page.level} questPointScope`).not.toHaveProperty('questPointScope')
+    }
+  })
+
+  it('resolves statRequirementReminder as a non-empty bullet list of gear facts', () => {
+    expect(Array.isArray(build.statPlan.requirementReminder)).toBe(true)
+    expect(build.statPlan.requirementReminder.length).toBeGreaterThan(1)
+    for (const line of build.statPlan.requirementReminder) {
+      expect(typeof line).toBe('string')
+      expect(line.trim(), 'empty stat requirement reminder').not.toBe('')
+    }
+
+    for (const page of pages) {
+      expect(page.statRequirementReminder, `level ${page.level} reminder`).toEqual(
+        build.statPlan.requirementReminder,
+      )
+    }
+
+    const reminder = build.statPlan.requirementReminder.join('\n')
+    expect(reminder).toMatch(/25 Strength, 20 Dexterity, 25 Vitality and 15 Energy/)
+    expect(reminder).toMatch(/Base 20 Dexterity plus the level 2 point gives 21/)
+    expect(reminder).toMatch(/Targe: 16 Strength, level 3/)
+    expect(reminder).toMatch(/Phase Blade: 25 Strength and 136 Dexterity, level 54/)
+    expect(reminder).toMatch(/4-socket body armor: Dusk Shroud 77 Strength/)
+    expect(reminder).toMatch(/3-socket helms: Mask 23 Strength, Crown 55/)
+    expect(reminder).toMatch(/Re-check 75% chance to block with Holy Shield active/)
+  })
+
+  it('states the Normal quest point rule once in howToUse instead of a scope field', () => {
+    const scopeLinePattern =
+      /Normal quest skill points land on the level where that quest usually happens\. Nightmare and Hell quest points are saved for the Endgame page: 4 per difficulty, 8 across both\./
+    const oldScopePattern = /Level pages assign only the four Normal-difficulty quest skill points/
+    expect(build.howToUse.length).toBe(5)
+    expect(build.howToUse.filter((line) => scopeLinePattern.test(line))).toHaveLength(1)
+    expect(build.howToUse.find((line) => scopeLinePattern.test(line))).toContain(
+      '4 per difficulty, 8 across both',
+    )
+    for (const page of pages) {
+      expect(page.howToUse, `level ${page.level} howToUse`).toEqual(build.howToUse)
+      expect(page.howToUse.filter((line) => scopeLinePattern.test(line))).toHaveLength(1)
+      expect(page.howToUse.join('\n')).not.toMatch(oldScopePattern)
     }
   })
 })
@@ -343,14 +383,11 @@ describe('resolveBuildLevel phases and actions', () => {
     )
 
     const level30 = resolveBuildLevel(build, 30)
-    expect(
-      level30.actions.some(
-        (action) => /respec/i.test(action) && action.includes('33 skill points'),
-      ),
-    ).toBe(true)
-    expect(level30.actions).toContain(
+    expect(level30.actions).toEqual([
+      'Use the free Akara respec to reallocate 33 skill points: Might 1, Blessed Aim 1, Concentration 1, Sacrifice 1, Smite 1, Zeal 7, Fanaticism 20, Holy Shield 1.',
       'Use the free respec to reallocate 150 stat points: 92 points into Vitality and 58 into Dexterity.',
-    )
+    ])
+    expect(level30.actions.some((action) => /^Complete Akara respec\b/.test(action))).toBe(false)
     expect(level30.statPoints.respecTotal).toBe(150)
 
     const level13Optional = resolveBuildLevel(build, 13)
@@ -391,6 +428,126 @@ describe('resolveBuildLevel phases and actions', () => {
     expect(level75.actions).toContain('Make Grief in a Phase Blade and equip it.')
     expect(level75.actions).toContain('Make Fortitude in a body armor and equip it.')
     expect(level75.actions.every((action) => !action.startsWith('Optional:'))).toBe(true)
+  })
+})
+
+describe('resolveBuildLevel action wording and quest cleanup', () => {
+  it('lists exactly the level 3 actions without a duplicate skill or Den of Evil quest action', () => {
+    const page = resolveBuildLevel(build, 3)
+    expect(page.actions).toEqual([
+      'Put 1 skill point into Sacrifice.',
+      'Put the Den of Evil quest point into Resist Fire.',
+      'Put all 5 stat points into Vitality.',
+      'Buy a plain Scepter from Akara after the Den of Evil and equip it.',
+    ])
+    expect(page.actions).not.toContain('Put 1 skill point into Resist Fire.')
+    expect(page.actions.some((action) => /^Complete Den of Evil\b/.test(action))).toBe(false)
+    expect(page.quests.some((quest) => quest.id === 'early-den-of-evil')).toBe(true)
+    expect(page.skillPoints).toMatchObject({
+      levelUp: 1,
+      quest: 1,
+      newTotal: 2,
+      questTotal: 1,
+    })
+    expect(page.skillTotal).toBe(3)
+  })
+
+  it('uses the Radament quest point action at level 19 with no plain duplicate', () => {
+    const page = resolveBuildLevel(build, 19)
+    expect(page.actions).toContain('Put 1 skill point into Holy Fire.')
+    expect(page.actions).toContain('Put the Radament quest point into Resist Fire.')
+    expect(page.actions).not.toContain('Put 1 skill point into Resist Fire.')
+    expect(page.actions.filter((action) => /Radament/i.test(action))).toHaveLength(1)
+    expect(page.skillSteps.find((step) => step.quest === 'radament')?.skill).toBe('Resist Fire')
+  })
+
+  it('puts 1 level-up point and both Izual quest points into Resist Fire at level 27', () => {
+    const page = resolveBuildLevel(build, 27)
+    expect(page.actions).toEqual([
+      'Put 1 skill point into Resist Fire.',
+      'Put both Izual quest points into Resist Fire.',
+      'Put all 5 stat points into Vitality.',
+    ])
+    expect(page.actions.some((action) => /^Complete Izual\b/.test(action))).toBe(false)
+    expect(page.actions.filter((action) => /Izual/i.test(action))).toHaveLength(1)
+    const resistFirePoints = page.skillSteps
+      .filter((step) => step.skill === 'Resist Fire')
+      .reduce((sum, step) => sum + (step.count ?? 1), 0)
+    expect(resistFirePoints).toBe(3)
+    expect(page.quests.some((quest) => quest.id === 'mid-izual')).toBe(true)
+    expect(page.skillPoints).toMatchObject({ levelUp: 1, quest: 2, newTotal: 3 })
+    expect(page.skillTotal).toBe(30)
+  })
+
+  it('keeps the cleaned quest actions for Larzuk, Anya, Akara, Charsi and the Ancients', () => {
+    const expectations: Array<{ level: number; action: string; questId: string }> = [
+      {
+        level: 28,
+        questId: 'mid-larzuk-socket',
+        action:
+          "Complete Larzuk socket reward (Act 5 Quest 1) in Act 5: Use the Normal socket reward on a white Paladin shield base for Ancient's Pledge, or save it for a 4-socket Spirit shield later.",
+      },
+      {
+        level: 29,
+        questId: 'mid-anya',
+        action:
+          'Complete Anya (Act 5) in Act 5: Rescue Anya in the Frozen River in Act 5 Normal, then talk to her in Harrogath for the resistance reward.',
+      },
+      {
+        level: 35,
+        questId: 'mid-charsi-imbue',
+        action:
+          'Complete Charsi imbue (Act 1 Quest 3) in Act 1: Save the Act 1 Normal imbue for a circlet in Nightmare to roll useful Paladin stats.',
+      },
+      {
+        level: 60,
+        questId: 'late-ancients',
+        action:
+          'Complete Ancients (Act 5) in Act 5: Wait until level 60 to start the Ancients in Hell.',
+      },
+    ]
+    for (const expectation of expectations) {
+      const page = resolveBuildLevel(build, expectation.level)
+      expect(page.actions, `level ${expectation.level}`).toContain(expectation.action)
+      expect(
+        page.quests.some((quest) => quest.id === expectation.questId),
+        `level ${expectation.level} quest card`,
+      ).toBe(true)
+    }
+
+    const level30 = resolveBuildLevel(build, 30)
+    expect(level30.actions).not.toContain(
+      "Complete Akara respec in Act 1: Use Akara's free respec at level 30.",
+    )
+    expect(
+      level30.quests.some((quest) => quest.id === 'mid-akara-respec'),
+      'level 30 Akara respec quest card',
+    ).toBe(true)
+  })
+
+  it('does not duplicate a quest action when the quest grants a skill point spent in the same level', () => {
+    for (const page of pages) {
+      const completed = page.actions.filter((action) => action.startsWith('Complete '))
+      expect(new Set(completed).size, `level ${page.level} duplicate Complete actions`).toBe(
+        completed.length,
+      )
+      for (const quest of page.quests) {
+        const hasCompleteAction = page.actions.includes(
+          `Complete ${quest.name} in Act ${quest.act}: ${quest.action}`,
+        )
+        const linkedSkillStep = page.skillSteps.some(
+          (step) =>
+            step.quest &&
+            (step.quest === quest.id || quest.id.endsWith(`-${step.quest}`)),
+        )
+        const respecQuestFiltered =
+          Boolean(page.respec) && quest.id === 'mid-akara-respec'
+        expect(
+          hasCompleteAction,
+          `level ${page.level} ${quest.name} completion action`,
+        ).toBe(!linkedSkillStep && !respecQuestFiltered)
+      }
+    }
   })
 })
 

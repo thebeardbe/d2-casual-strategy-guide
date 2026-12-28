@@ -448,8 +448,9 @@ now render What makes gear good and Which scepters to keep sections.
   exported in `builds.json` and shown as a short note in the UI): level pages
   assign only the four Normal-difficulty quest skill points (Den of Evil +1,
   Radament +1, Izual +2), while the Nightmare and Hell versions of Den of Evil,
-  Radament and Izual add 4 further skill points that are unassigned on level
-  pages and covered in the endgame remaining plan. The respec note and endgame
+  Radament and Izual add 4 skill points per difficulty (8 across Nightmare and
+  Hell) that are unassigned on level pages and covered in the endgame remaining
+  plan. The respec note and endgame
   `differenceNote`/`remaining` wording now makes the Normal-only scope clear.
 - The endgame status now reads `Endgame · Level 75+` instead of `Level 75 of 75`,
   and `public/llms.txt` lists `/#/<version>/builds`, level 1, level N and
@@ -495,6 +496,24 @@ now render What makes gear good and Which scepters to keep sections.
   `scepters` and `scepterSources` to the build root and switched `builds.json`
   to compact JSON. Hoisting the shared sources catalog to the build root and
   referencing it by id remains a possible later step.
+
+**Owner feedback fixes (2026-12-28, branch `feat/builds-planner`)**:
+- Quest skill steps now render as quest-point instructions (`Put the Den of
+  Evil quest point into Resist Fire.`, `Put both Izual quest points into Resist
+  Fire.`) instead of level-up wording. The Skills line states the level-up and
+  quest point mix (for example level 3: `2 skill points this level: 1 level-up
+  point and 1 from Den of Evil. 3 spent so far.`), and the level 3 checklist has
+  four actions without a duplicate Den of Evil quest action line. Quest cards
+  for Den of Evil and Izual still render and Radament appears as a quest skill
+  step, while other quest reminders keep a checklist line with shortened,
+  meta-free action text.
+- `questPointScope` was removed from resolved level and endgame pages, the
+  builds.json export and both How this plan works folds. Normal versus
+  Nightmare/Hell quest point scope now appears once in the five howToUse
+  bullets; endgame remaining text keeps its extra-quest-point explanation.
+- The level stat requirement paragraph moved to `statRequirementReminder:
+  string[]` and renders as short bullets under Stat requirements for gear in
+  the How this plan works fold.
 
 What is explicitly sourced vs derived:
 

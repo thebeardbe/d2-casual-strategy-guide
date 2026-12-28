@@ -218,17 +218,46 @@ describe('BuildDetail compact level pages', () => {
     const fold = foldHeading.closest('details')
     if (!fold) throw new Error('Missing How this plan works fold')
     expect(fold).not.toHaveAttribute('open')
-    expect(within(fold).getByText(page.questPointScope)).toBeInTheDocument()
-    expect(within(fold).getByText(page.statRequirementReminder)).toBeInTheDocument()
-    expect(within(fold).getByText(page.statRequirementReminder)).toHaveTextContent(/25 Strength/)
-    expect(within(fold).getByText(page.statRequirementReminder)).toHaveTextContent(/21 Dexterity/)
+    expect(fold).not.toHaveTextContent(
+      /Level pages assign only the four Normal-difficulty quest skill points/,
+    )
+    expect(
+      screen.queryByText(/Level pages assign only the four Normal-difficulty quest skill points/),
+    ).not.toBeInTheDocument()
 
-    const scopeMatches = screen.getAllByText(page.questPointScope)
-    expect(scopeMatches).toHaveLength(1)
-    expect(fold.contains(scopeMatches[0])).toBe(true)
-    const reminderMatches = screen.getAllByText(page.statRequirementReminder)
-    expect(reminderMatches).toHaveLength(1)
-    expect(fold.contains(reminderMatches[0])).toBe(true)
+    const foldLists = within(fold).getAllByRole('list')
+    expect(foldLists).toHaveLength(2)
+    const [howList, reminderList] = foldLists
+    const howItems = within(howList).getAllByRole('listitem')
+    expect(howItems.map((item) => item.textContent)).toEqual(page.howToUse)
+    for (const line of page.howToUse) {
+      expect(line.length, `howToUse line length: ${line}`).toBeLessThanOrEqual(200)
+    }
+    const questScopeLinePattern =
+      /Normal quest skill points land on the level where that quest usually happens\. Nightmare and Hell quest points are saved for the Endgame page: 4 per difficulty, 8 across both\./
+    expect(
+      howItems.filter((item) => questScopeLinePattern.test(item.textContent ?? '')),
+      'Normal quest point line rendered once in the how-to list',
+    ).toHaveLength(1)
+
+    const reminderHeading = within(fold).getByRole('heading', {
+      level: 3,
+      name: 'Stat requirements for gear',
+    })
+    expect(
+      reminderHeading.compareDocumentPosition(reminderList) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      'stat requirement list follows the Stat requirements heading',
+    ).toBeTruthy()
+    const reminderItems = within(reminderList).getAllByRole('listitem')
+    expect(reminderItems.map((item) => item.textContent)).toEqual(page.statRequirementReminder)
+    expect(reminderItems.length).toBe(page.statRequirementReminder.length)
+    expect(reminderItems.some((item) => item.textContent?.includes('25 Strength'))).toBe(true)
+    expect(reminderItems.some((item) => item.textContent?.includes('136 Dexterity'))).toBe(true)
+    for (const line of page.statRequirementReminder) {
+      expect(within(fold).getByText(line), `reminder line ${line}`).toBeInTheDocument()
+      expect(screen.getAllByText(line), `reminder line rendered once: ${line}`).toHaveLength(1)
+    }
   })
 
   it('shows the plain Scepter action and card at level 3 with no Base line or Simple Scepter wording', () => {
@@ -241,6 +270,31 @@ describe('BuildDetail compact level pages', () => {
         'Buy a plain Scepter from Akara after the Den of Evil and equip it.',
       ),
     ).toBeInTheDocument()
+    expect(within(actions).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Put 1 skill point into Sacrifice.',
+      'Put the Den of Evil quest point into Resist Fire.',
+      'Put all 5 stat points into Vitality.',
+      'Buy a plain Scepter from Akara after the Den of Evil and equip it.',
+    ])
+    expect(
+      within(actions).queryByText('Put 1 skill point into Resist Fire.'),
+    ).not.toBeInTheDocument()
+    expect(within(actions).queryByText(/^Complete Den of Evil/)).not.toBeInTheDocument()
+    expect(
+      screen.getByText(
+        '2 skill points this level: 1 level-up point and 1 from Den of Evil. 3 spent so far.',
+      ),
+    ).toBeInTheDocument()
+
+    const questsHeading = screen.getByRole('heading', { level: 2, name: 'Quests' })
+    const questsSection = questsHeading.closest('section')
+    if (!questsSection) throw new Error('Missing quests section at level 3')
+    const denOfEvilCard = within(questsSection)
+      .getByRole('heading', { level: 3, name: /^Den of Evil/ })
+      .closest('li')
+    if (!denOfEvilCard) throw new Error('Missing Den of Evil quest card')
+    expect(denOfEvilCard).toHaveTextContent('Clear the Den of Evil in Act 1.')
+    expect(denOfEvilCard).toHaveTextContent("+1 skill point and unlocks Akara's free respec.")
 
     const gearSection = screen
       .getByRole('heading', { level: 2, name: 'Gear at this level' })
@@ -298,16 +352,23 @@ describe('BuildDetail compact level pages', () => {
     expect(callout).toHaveTextContent('Respec at level 30')
     expect(callout).toHaveTextContent('33 skill points and 150 stat points')
     expect(callout).toHaveTextContent("Akara's free respec")
-    expect(callout).toHaveTextContent('four Normal-difficulty quest points')
+    expect(callout).toHaveTextContent('four Normal quest points')
+    expect(callout).toHaveTextContent('29 level-up points')
+    expect(callout).toHaveTextContent('Den of Evil, Radament and Izual')
+    expect(callout).not.toHaveTextContent('Normal-difficulty')
 
     const actions = screen.getByRole('region', { name: 'Do this at level 30' })
+    expect(within(actions).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Use the free Akara respec to reallocate 33 skill points: Might 1, Blessed Aim 1, Concentration 1, Sacrifice 1, Smite 1, Zeal 7, Fanaticism 20, Holy Shield 1.',
+      'Use the free respec to reallocate 150 stat points: 92 points into Vitality and 58 into Dexterity.',
+    ])
+    expect(within(actions).queryByText(/^Complete Akara respec/)).not.toBeInTheDocument()
+
+    const questsHeading = screen.getByRole('heading', { level: 2, name: 'Quests' })
+    const questsSection = questsHeading.closest('section')
+    if (!questsSection) throw new Error('Missing quests section at level 30')
     expect(
-      within(actions).getByText(/Use the free Akara respec to reallocate 33 skill points:/),
-    ).toBeInTheDocument()
-    expect(
-      within(actions).getByText(
-        'Use the free respec to reallocate 150 stat points: 92 points into Vitality and 58 into Dexterity.',
-      ),
+      within(questsSection).getByRole('heading', { level: 3, name: /^Akara respec/ }),
     ).toBeInTheDocument()
 
     expect(
@@ -318,6 +379,41 @@ describe('BuildDetail compact level pages', () => {
     ).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Level 30' })).toBeInTheDocument()
     expect(screen.queryByText(/Skill points this level:/)).not.toBeInTheDocument()
+  })
+
+  it('renders the Radament quest point action at level 19 without a plain duplicate', () => {
+    renderDetail(19)
+
+    const actions = screen.getByRole('region', { name: 'Do this at level 19' })
+    const items = within(actions)
+      .getAllByRole('listitem')
+      .map((item) => item.textContent)
+    expect(items).toContain('Put the Radament quest point into Resist Fire.')
+    expect(items).not.toContain('Put 1 skill point into Resist Fire.')
+    expect(items.filter((item) => /Radament/i.test(item ?? ''))).toHaveLength(1)
+  })
+
+  it('renders the level 27 Izual quest points, skill line and quest card', () => {
+    renderDetail(27)
+
+    const actions = screen.getByRole('region', { name: 'Do this at level 27' })
+    expect(within(actions).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Put 1 skill point into Resist Fire.',
+      'Put both Izual quest points into Resist Fire.',
+      'Put all 5 stat points into Vitality.',
+    ])
+    expect(
+      screen.getByText(
+        '3 skill points this level: 1 level-up point and 2 from Izual. 30 spent so far.',
+      ),
+    ).toBeInTheDocument()
+
+    const questsHeading = screen.getByRole('heading', { level: 2, name: 'Quests' })
+    const questsSection = questsHeading.closest('section')
+    if (!questsSection) throw new Error('Missing quests section at level 27')
+    expect(
+      within(questsSection).getByRole('heading', { level: 3, name: /^Izual/ }),
+    ).toBeInTheDocument()
   })
 
   it('shows optional gear action wording at level 47', () => {
