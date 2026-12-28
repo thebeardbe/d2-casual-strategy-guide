@@ -1,0 +1,3 @@
+# Crawlers are welcome. See /llms.txt for a guide to the machine-readable data.
+User-agent: *
+Allow: /

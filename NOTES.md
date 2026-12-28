@@ -304,6 +304,54 @@ The site footer shows `LAST_UPDATED` and `CHECKED_VERSIONS` from
 `src/data/siteMeta.ts` on every page. Bump `LAST_UPDATED` on every content
 update, and `CHECKED_VERSIONS` whenever a game patch changes.
 
+## Agent access: machine-readable data and MCP (Phase 1 shipped, Phase 2 pending)
+
+The owner wants agents and other LLMs to consult the site's structured content
+without scraping the rendered pages, and eventually to use the same data for a
+build finder feature (next section).
+
+- **Static data export (Phase 1 shipped)**: `tools/exportData.ts` is a pure
+  builder returning a map of relative path to JSON text, wired into
+  `vite.config.ts` as a small Vite plugin that emits assets during the build.
+  `dist/data/` now holds `index.json` (schema version 1, site metadata,
+  `lastUpdated`, `checkedVersions`, version ids and labels, file manifest) and,
+  for each of `lod`, `d2r`, `d2r-rotw` and `pd2`, `runewords.json`,
+  `runes.json`, `areas.json`, `recipes.json` and `bases.json`. The export reuses
+  the site's own data and helpers (version filtering, class gating, PD2 stats
+  resolution, area link clipping and `routeToHash`) so values and page links
+  match the UI. `public/llms.txt` describes the site, version ids, endpoints
+  and hash routes for LLMs, and `public/robots.txt` allows all crawlers and
+  points to it. A sitemap is skipped because the human routes are hash based
+  and crawlers see one document. `deploy/nginx.conf` serves `/data/` with a
+  one-hour cache, the usual security headers and a 404 for missing files.
+- **MCP server (Phase 2 pending)**: expose the same data through Model Context Protocol tools
+  (`list_versions`, `search_runewords`, `get_runeword`, `list_runes`,
+  `get_rune`, `find_areas`, `get_area`, `get_cube_recipes`), each response
+  carrying the version, last-updated date and page URL. Plan is one stateless
+  server package that can serve Streamable HTTP at
+  `https://diablo2.strategy-guide.net/mcp` (tiny container behind nginx, public,
+  read-only, no auth or secrets) and stdio locally for agents that prefer a
+  command; decide the transport and SDK dependency before building. Every tool
+  response must state the version because stats differ across LoD, D2R, RotW
+  and PD2.
+- No AI or API keys server-side: the MCP layer only serves the static content.
+
+## Build finder and party planner (future feature, from the owner)
+
+Goal: a visitor answers a short questionnaire (playstyle preferences, budget,
+complexity, solo or party, version) and the site proposes builds they would
+enjoy, then helps a group build a team where everyone plays a style they want.
+
+- Needs a new structured build catalog: archetypes per version with class,
+  playstyle dimensions (melee, caster, summoner, bow, trap, aura, etc.), budget,
+  complexity, key runewords and level curve, role in a party.
+- Recommendation engine can be a deterministic scoring script over the catalog,
+  with an optional small AI layer for the free-text parts; party planner matches
+  players' answers to a balanced team.
+- The MCP tools for this (`list_builds`, `recommend_builds`, `plan_party`) come
+  after the catalog exists; the static JSON export above should be the single
+  data source so the site, the finder and MCP stay in sync.
+
 ## Known rough edges
 
 - `public/examples/*.webp` are screenshots from the video, so a few still include

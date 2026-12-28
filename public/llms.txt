@@ -1,0 +1,49 @@
+# Diablo II Casual Strategy Guide
+
+> Casual strategy guide for Diablo II: Lord of Destruction, Diablo II: Resurrected (including Reign of the Warlock) and Project Diablo II. Version first: pick the game you play, then read maps, runes, runewords and base advice.
+
+Base URL: https://diablo2.strategy-guide.net
+
+## Versions
+
+Use one of these version ids in every data URL and human route:
+
+- lod: Diablo II: Lord of Destruction (1.14d)
+- d2r: Diablo II: Resurrected (3.3 Reign of the Warlock, Season 16)
+- d2r-rotw: Diablo II: Resurrected with Reign of the Warlock (Warlock class included)
+- pd2: Project Diablo II (Season 14)
+
+Stats, classes and available runewords differ across versions. Always state which version an answer uses.
+
+## Machine-readable data
+
+All JSON endpoints are static files under /data/ and are regenerated at build time from the same typed data the site renders:
+
+- https://diablo2.strategy-guide.net/data/index.json - schema version, site metadata, last updated date, checked patches, version labels and the file manifest
+- https://diablo2.strategy-guide.net/data/<version>/runewords.json - every runeword makeable in the version, with runes, bases, base guides, cube recipes, stats, classes, mercenaries, a useful window, sources and a page URL
+- https://diablo2.strategy-guide.net/data/<version>/runes.json - all 33 runes with weapon and armor effects, upgrade recipes, drop start, best farm, used-in runewords and a page URL
+- https://diablo2.strategy-guide.net/data/<version>/areas.json - acts and areas with area levels, waypoints, navigation rules, maps and page URLs
+- https://diablo2.strategy-guide.net/data/<version>/recipes.json - rune upgrade recipes, wasteful upgrades and version-filtered cube recipes and notes
+- https://diablo2.strategy-guide.net/data/<version>/bases.json - item guides, base notes, item kinds and socket guide data
+
+Replace <version> with lod, d2r, d2r-rotw or pd2. For example:
+https://diablo2.strategy-guide.net/data/d2r/runewords.json
+
+## Human pages
+
+Human routes are hash based:
+
+- /#/<version> - version menu
+- /#/<version>/act/<actNumber> - act map
+- /#/<version>/act/<actNumber>/<areaId> - area detail
+- /#/<version>/areas - areas by level
+- /#/<version>/runes - runes table
+- /#/<version>/runes/<runeId> - focused rune row
+- /#/<version>/runewords - runewords list
+- /#/<version>/runewords/<runewordId> - runeword detail
+
+## What the data covers
+
+Runewords, runes and upgrade recipes, base and socketing advice, and act maps with area levels, waypoints, map types and navigation rules. The guide is a curated selection of commonly used runewords, not every runeword in the game. Every fact carries source links in the JSON where the site has them.
+
+Last updated: 2026-12-28

@@ -24,6 +24,7 @@ function makeArea(id: string, row: number, column: number): Area {
     entrance: ['entrance'],
     exit: ['exit'],
     rules: [{ turn: 'fixed' }],
+    videoTime: 0,
   }
 }
 

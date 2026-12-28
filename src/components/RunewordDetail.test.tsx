@@ -15,7 +15,7 @@ function detailsFor(prefix: string) {
   )
   const details = summary?.parentElement
   if (!details) throw new Error(`No details section starting with ${prefix}`)
-  return details as HTMLElement
+  return details as HTMLDetailsElement
 }
 
 function usefulDetails() {

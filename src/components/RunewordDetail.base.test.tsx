@@ -16,7 +16,7 @@ function baseDetails() {
   )
   const details = summary?.parentElement
   if (!details) throw new Error('No Base details section')
-  return details as HTMLElement
+  return details as HTMLDetailsElement
 }
 
 function directChild(element: Element, tagName: string): HTMLElement | undefined {

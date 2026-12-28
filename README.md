@@ -200,6 +200,39 @@ unknown difficulty or level ranges on the areas page fall back to the unfiltered
 areas page, and an empty hash lands on home. Legacy links without a version
 prefix (such as `#/areas/normal/26-40`) use the stored version.
 
+## Agent access and machine-readable data
+
+`npm run build` emits a static, version-first JSON export under `dist/data/`
+from the same data and helpers the site renders. Every version id (`lod`, `d2r`,
+`d2r-rotw`, `pd2`) has its own directory:
+
+- `/data/index.json`: schema version, site name and URL, `lastUpdated` and
+  `checkedVersions` from `src/data/siteMeta.ts`, the version ids and labels, and
+  a manifest of the files available per version.
+- `/data/<version>/runewords.json`: every runeword makeable in that version,
+  with version-gated classes and mercenaries, a useful window, resolved stats,
+  base requirements and notes, item kinds and base guides, cube recipes,
+  sources and a page URL.
+- `/data/<version>/runes.json`: all 33 runes with weapon and armor effects,
+  upgrade and make recipes, drop start, best farm, version-filtered `usedIn`
+  links to runewords, and a page URL.
+- `/data/<version>/areas.json`: acts and areas with area levels, waypoint and
+  random flags, navigation rules, example image paths, and area page URLs.
+- `/data/<version>/recipes.json`: rune upgrade recipes, wasteful upgrades, and
+  version-filtered runeword cube recipes with notes.
+- `/data/<version>/bases.json`: item guides, base notes, item kinds, and the
+  socket guide data for the version.
+
+Human pages stay hash based, so exported page links look like
+`https://diablo2.strategy-guide.net/#/<version>/runewords/<id>`,
+`/#/<version>/runes/<runeId>`, and
+`/#/<version>/act/<actNumber>/<areaId>`. `public/llms.txt` is a short guide for
+LLMs describing the site, version ids, endpoints and routes, and
+`public/robots.txt` allows all crawlers and points to it. There is no sitemap
+because the human routes are hash fragments. Static hosting therefore needs no
+server or API for the data files; `deploy/nginx.conf` serves `/data/` with a
+one-hour cache and returns 404 for missing files.
+
 ## Keyboard
 
 | Key | Action |

@@ -51,7 +51,7 @@ describe('areas by level routes', () => {
   })
 
   it('round-trips both areas route forms through routeToHash', () => {
-    const routes: Route[] = [
+    const routes: Extract<Route, { kind: 'areas' }>[] = [
       { kind: 'areas', version: 'lod' },
       { kind: 'areas', version: 'd2r' },
       { kind: 'areas', version: 'd2r-rotw' },

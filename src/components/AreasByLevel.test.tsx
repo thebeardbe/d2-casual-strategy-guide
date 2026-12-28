@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { AreasByLevel } from './AreasByLevel'
 import { availableActs, ROMAN_NUMERALS } from '../data/acts'
 import type { AreaLevelFilter } from '../lib/route'
+import type { VersionId } from '../lib/version'
 
 afterEach(() => {
   cleanup()
@@ -40,7 +41,7 @@ function areaNamesInTable() {
   )
 }
 
-function renderPage(version: 'lod' | 'pd2' = 'lod', filter?: AreaLevelFilter, onNavigate = vi.fn()) {
+function renderPage(version: VersionId = 'lod', filter?: AreaLevelFilter, onNavigate = vi.fn()) {
   render(<AreasByLevel version={version} filter={filter} onNavigate={onNavigate} />)
   return onNavigate
 }
