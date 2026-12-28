@@ -89,7 +89,7 @@ stays on `river-of-flame-end` (the start area keeps `waypoint: undefined`).
   rune's upgrade under its name, a Farm from column using `startsAt` plus the source label,
   a Used in list, and the upgrade and
   drop notes moved to footnotes at the bottom. The Runewords page carries 59
-  curated entries across LoD, D2R (including Reign of the Warlock) and PD2 in
+  catalog entries across LoD, D2R (including Reign of the Warlock) and PD2 in
   two sorted views: Most used (now a version-aware `shortlist`) and All runewords.
   The detail page puts Why use it first, collapses Useful for and Base, and shows
   PD2 stat lines directly in Stats; Base carries the requirement line, optional
@@ -109,7 +109,7 @@ stays on `river-of-flame-end` (the start area keeps `waypoint: undefined`).
   and the pages show them in place of the classic list. They were checked against
   the PD2 wiki Before/After tables.
 - **Remaining runewords**: the site now covers the runewords most builds use
-  across the three games, not every runeword. Other non-curated runewords can be
+  across the three games, not every runeword. Other runewords outside the catalog can be
   added later once each has a source and a clear place in the sorted list.
 - **Quiver runewords**: PD2's quiver runewords (Ancient's Scripture, Ancient's
   Foresight and Echo) are deferred because the guide has no quiver base or
@@ -380,7 +380,30 @@ page plus page URLs under `#/<version>/builds/zealot-paladin-sc/<level>` and
 `/endgame`. LoD and PD2 export an empty builds list. The UI and routes landed in
 the pilot UI pass below; the route scheme is in the exported URLs.
 
+**Guide phases and level sheet data (2026-12-28, branch `feat/builds-planner`)**:
+`zealot-paladin-sc/phases.ts` now defines ten `phases` covering levels 1-75
+with no gaps: 1-5, 6-11, 12-17, 18-24, 25-29, 30-43, 44-54, 55-66, 67-74 and
+75. Each phase carries `play`, `wear` and `lookFor` guidance plus resolved
+source refs, and phase prose is marked derived. Resolved level pages now carry
+`phase`, ordered `actions` built from the skill, stat, gear and quest data,
+`characterStats` plus `baseStats` (Paladin base 25 Str, 20 Dex, 25 Vit,
+15 Energy), `currentGear` (latest milestone per slot), `nextGear` (next two
+milestones), `howToUse` and the resolved build `overview`. Every resolved gear
+milestone carries a `statCheck` computed against the planned stats at that
+level. `itemRequirements.ts` holds the d2data `reqstr`, `reqdex`, `levelreq` and armor
+`gemsockets` values for the bases this build names, with the d2data source URL,
+and `baseRequirement` fills socket-aware requirement text and single-base
+metadata for level milestones and endgame options. `gearStatCheck.ts` uses the
+same socket-aware base lists for stat checks. `classBaseStats.ts` holds the
+class base stats from `charstats.json`. `tools/buildsExport.ts` exports the new
+fields on the build root and on all 75 level pages. Content fixes removed the
+Normal cow farm and Spirit sword route, moved Lam Esen's Tome to Act 3 Normal
+with its +5 attribute points (5 stat points to spend), corrected Anya, Charsi
+and Larzuk rewards, replaced the Hardcore internal note with Maxroll advice and
+removed internal runeword-list wording.
+
 **Pilot UI (done 2026-12-28, branch `feat/builds-planner`, not deployed)**:
+
 `src/lib/route.ts` now parses `#/<version>/builds`,
 `#/<version>/builds/<buildId>`, `#/<version>/builds/<buildId>/<level>` and
 `#/<version>/builds/<buildId>/endgame`. Legacy `#/builds/...` links use the
@@ -418,6 +441,20 @@ Character Planner quiz at `#/<version>/planner` is still not built.
 - The endgame status now reads `Endgame · Level 75+` instead of `Level 75 of 75`,
   and `public/llms.txt` lists `/#/<version>/builds`, level 1, level N and
   `/endgame` routes accurately.
+- **Reviewer fixes (round 2)**: Lam Esen's Tome now correctly grants +5
+  attribute points (5 stat points to spend), not a flat bonus to every
+  attribute. The 5
+  stat points are allocated into Vitality from level 25 and included in the
+  level 25-29 totals, the level 30 respec (now 150 points: 58 Dexterity and 92
+  Vitality) and late levels (level 75: 148 Dexterity, 227 Vitality, 375 total).
+  Crescent Moon's sword/axe/polearm requirement now lists low sword/axe bases
+  before polearm alternatives. Generic body armor, helm and Paladin shield
+  requirement and stat-check advice now respects d2data `gemsockets` and the
+  socket count needed by the runeword, including Paladin shield base levels.
+  Level page source folds now also collect current and next gear citations.
+  Gear actions render optional milestones with an `Optional:` prefix and phrase
+  alternative items naturally instead of forcing the `Make X in a Y` template.
+  README describes the redesigned level-page layout.
 - **Follow-up (builds.json size optimisation)**: `builds.json` repeats the full
   resolved sources and verbose page objects across all 75 levels plus endgame.
   Later, hoist the shared sources catalog to the build root and reference it by
@@ -432,12 +469,15 @@ What is explicitly sourced vs derived:
   Akara, Ormus, Nightmare vendors), farm stops, quest reminders and the endgame
   skill, gear, mercenary, breakpoint and farming claims, each with a video
 timestamp or Maxroll article reference.
-- Derived and marked `derived: true`: exact per-level stat split after level 30,
-  exact level placement of the 3 Vitality / 2 Dexterity ratio, quest point
-  placement (Den of Evil and Radament into Resist Fire, Izual into Resist Fire),
-  the level 27-29 Resist Fire points after Holy Fire hits the 20 point cap,
-  post-30 ordering and 40s utility placement, and the D2 prerequisite one-points
-  for Fanaticism, Cleansing and Vigor.
+- Derived and marked `derived: true`: the ten guide phases and their prose,
+  exact per-level stat split after level 30, exact level placement of the
+  3 Vitality / 2 Dexterity ratio, quest point placement (Den of Evil and
+  Radament into Resist Fire, Izual into Resist Fire), the level 27-29 Resist
+  Fire points after Holy Fire hits the 20 point cap, post-30 ordering and 40s
+  utility placement, and the D2 prerequisite one-points for Fanaticism,
+  Cleansing and Vigor. Approximate gear levels, shop windows and farm ranges
+  are marked `derived: true` with a note when the source gives a general rule
+  or a video segment rather than an exact level.
 - Source conflicts noted in the data: Maxroll's generic Paladin leveling guide
   respecs at 19 into Blessed Hammer (not used here); MrLlamaSC's Hell
   playthrough respecs late while the Zealot guide respecs at level 30; MrLlamaSC
@@ -447,12 +487,13 @@ timestamp or Maxroll article reference.
   Resist Lightning past 80.
 - Gaps: Splendor was mentioned in the task brief but does not appear in the
   local source files, so it is omitted. Exile, Sanctuary, Honor, Lawbringer,
-  Phoenix, Pride, Crescent Moon and Last Wish are not in the curated runewords
-  data, so they are plain text with no `runewordId`. Item-specific Strength and
-  Dexterity requirement numbers are not in the local sources, so gear entries
-  say to check the item tooltip. Radament, Izual, Lam Esen and Anya exact
-  timestamps are thin in the playthroughs, so those reminders cite the Maxroll
-  articles or the nearest playthrough mention.
+  Phoenix, Pride, Crescent Moon and Last Wish are not in the runeword data, so
+  they are plain text with no `runewordId`. Base item Strength, Dexterity and
+  level requirements come from the blizzhackers d2data files in
+  `.extract/paladin/armor.json`, `weapons.json` and `charstats.json`, with the
+  source URL exported by `itemRequirements.ts`. Radament, Izual, Lam Esen and
+  Anya exact timestamps are thin in the playthroughs, so those reminders cite
+  the nearest playthrough mention or mark the placement derived.
 
 **SC vs HC**: one build identity, construction differs by mode (stats, gear,
 resists, safer routes, HC notes). HC viability marker where a build is fragile.

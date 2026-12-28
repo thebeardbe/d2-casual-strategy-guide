@@ -29,6 +29,9 @@ interface ExportedBuild {
   versions: VersionId[]
   summary: string
   playstyleTags: string[]
+  howToUse: string[]
+  overview: BuildLevelPage['overview']
+  phases: BuildLevelPage['phase'][]
   lastLevel: number
   url: string
   sources: BuildSource[]
@@ -126,6 +129,114 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
       )
       expect(build.endgame.endgame.summary.trim()).not.toBe('')
       expectValidSources(build.endgame.sources, `${version} endgame`)
+    })
+
+    it('exports phases, actions, guide fields, character stats and resolved gear metadata', () => {
+      const build = data.builds[0]
+      expect(Object.keys(build)).toEqual(
+        expect.arrayContaining(['howToUse', 'overview', 'phases']),
+      )
+      expect(build.howToUse.length).toBeGreaterThan(0)
+      for (const line of build.howToUse) {
+        expect(line.trim(), `${version} howToUse line`).not.toBe('')
+      }
+      expect(build.overview.why.trim(), `${version} overview why`).not.toBe('')
+      expect(build.overview.strengths.length, `${version} overview strengths`).toBeGreaterThan(0)
+      expect(build.overview.goodToKnow.length, `${version} overview goodToKnow`).toBeGreaterThan(0)
+      expectValidSources(build.overview.sources, `${version} overview`)
+
+      expect(build.phases.length, `${version} phases`).toBeGreaterThan(0)
+      expect(build.phases[0].fromLevel).toBe(1)
+      expect(build.phases[build.phases.length - 1].toLevel).toBe(75)
+      for (let index = 0; index < build.phases.length; index += 1) {
+        const phase = build.phases[index]
+        expect(phase.title.trim(), `${version} phase ${phase.id} title`).not.toBe('')
+        expect(phase.play.length, `${version} phase ${phase.id} play`).toBeGreaterThan(0)
+        expect(phase.wear.length, `${version} phase ${phase.id} wear`).toBeGreaterThan(0)
+        expect(phase.lookFor.length, `${version} phase ${phase.id} lookFor`).toBeGreaterThan(0)
+        expectValidSources(phase.sources, `${version} phase ${phase.id}`)
+        if (index > 0) expect(phase.fromLevel).toBe(build.phases[index - 1].toLevel + 1)
+      }
+
+      const paladinBase = { strength: 25, dexterity: 20, vitality: 25, energy: 15 }
+      for (const page of build.levels) {
+        expect(Object.keys(page)).toEqual(
+          expect.arrayContaining([
+            'phase',
+            'actions',
+            'howToUse',
+            'overview',
+            'baseStats',
+            'characterStats',
+            'currentGear',
+            'nextGear',
+          ]),
+        )
+        expect(page.phase, `${version} level ${page.level} phase`).toBeDefined()
+        expect(page.phase.title.trim(), `${version} level ${page.level} phase title`).not.toBe('')
+        expect(page.phase.fromLevel, `${version} level ${page.level} phase from`).toBeLessThanOrEqual(
+          page.level,
+        )
+        expect(page.phase.toLevel, `${version} level ${page.level} phase to`).toBeGreaterThanOrEqual(
+          page.level,
+        )
+        expect(page.actions.length, `${version} level ${page.level} actions`).toBeGreaterThan(0)
+        for (const action of page.actions) {
+          expect(action.trim(), `${version} level ${page.level} action`).not.toBe('')
+        }
+        expect(page.howToUse.length, `${version} level ${page.level} howToUse`).toBeGreaterThan(0)
+        expect(page.overview.why.trim(), `${version} level ${page.level} overview`).not.toBe('')
+        expectValidSources(page.overview.sources, `${version} level ${page.level} overview`)
+        expect(page.baseStats, `${version} level ${page.level} baseStats`).toEqual(paladinBase)
+        expect(page.characterStats, `${version} level ${page.level} characterStats`).toEqual({
+          strength: page.baseStats.strength + page.statTotals.strength,
+          dexterity: page.baseStats.dexterity + page.statTotals.dexterity,
+          vitality: page.baseStats.vitality + page.statTotals.vitality,
+          energy: page.baseStats.energy + page.statTotals.energy,
+        })
+
+        for (const item of page.currentGear) {
+          expect(item.level, `${version} level ${page.level} current ${item.item}`).toBeLessThanOrEqual(
+            page.level,
+          )
+          expect(item.requirement.trim(), `${version} level ${page.level} ${item.item} req`).not.toBe('')
+          expect(item.statCheck?.trim(), `${version} level ${page.level} ${item.item} statCheck`).not.toBe('')
+        }
+        for (const item of page.nextGear) {
+          expect(item.level, `${version} level ${page.level} next ${item.item}`).toBeGreaterThan(
+            page.level,
+          )
+          expect(item.statCheck?.trim(), `${version} level ${page.level} ${item.item} statCheck`).not.toBe('')
+        }
+        for (const item of page.gear) {
+          expect(item.requirement, `${version} level ${page.level} ${item.item} req`).toMatch(/\d/)
+          expect(item.requirement, `${version} level ${page.level} ${item.item} placeholder`).not.toMatch(
+            /check the item tooltip/i,
+          )
+          expect(item.statCheck?.trim(), `${version} level ${page.level} ${item.item} statCheck`).not.toBe('')
+        }
+      }
+
+      const gameEndgame = build.endgame.endgame
+      const endgameOptions = [
+        ...gameEndgame.gear,
+        ...gameEndgame.mercenary.gear,
+      ].flatMap((slot) => slot.options)
+      expect(endgameOptions.length, `${version} endgame options`).toBeGreaterThan(0)
+      for (const option of endgameOptions) {
+        expect(option.requirement.trim(), `${version} endgame ${option.item} req`).not.toBe('')
+        expect(option.requirement, `${version} endgame ${option.item} placeholder`).not.toMatch(
+          /check the item tooltip/i,
+        )
+      }
+      const grief = gameEndgame.gear
+        .find((slot) => slot.slot === 'weapon')
+        ?.options.find((option) => option.item === 'Grief')
+      expect(grief?.requirement, `${version} endgame Grief requirement`).toBe(
+        '25 Str / 136 Dex / level 54',
+      )
+      expect(grief?.requiredStrength, `${version} endgame Grief Strength`).toBe(25)
+      expect(grief?.requiredDexterity, `${version} endgame Grief Dexterity`).toBe(136)
     })
   }
 })

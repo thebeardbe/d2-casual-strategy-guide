@@ -20,38 +20,49 @@ interface BuildEndgameProps {
   page: BuildEndgamePage
 }
 
-function GearSlots({ version, slots }: { version: VersionId; slots: EndgameGearSlot[] }) {
+function GearSlots({
+  version,
+  slots,
+  openFirst = false,
+}: {
+  version: VersionId
+  slots: EndgameGearSlot[]
+  openFirst?: boolean
+}) {
   return (
     <div className="build-endgame__slots">
-      {slots.map((slot) => (
+      {slots.map((slot, slotIndex) => (
         <section key={slot.slot} className="build-endgame__slot">
-          <h3 className="build-entry__title">
-            {slot.label || slot.slot}
-          </h3>
-          <ul className="build-gear-list">
-            {slot.options.map((option, index) => (
-              <li key={`${slot.slot}-${option.item}-${index}`} className="build-gear-card">
-                <p className="build-gear-card__item">
-                  <span className={`build-tier build-tier--${option.tier}`}>
-                    {TIER_LABELS[option.tier]}
-                  </span>{' '}
-                  <strong>
-                    <BuildRunewordLink version={version} runewordId={option.runewordId}>
-                      {option.item}
-                    </BuildRunewordLink>
-                  </strong>
-                </p>
-                {option.base && (
-                  <p className="build-gear-card__base">Base: {option.base}</p>
-                )}
-                <p className="build-gear-card__note">{option.why}</p>
-                <p className="build-gear-card__requirement">
-                  Requirement: {option.requirement}
-                </p>
-                <SourceRefList sources={option.sources} inline />
-              </li>
-            ))}
-          </ul>
+          <details className="build-details build-endgame__slot-details" open={openFirst && slotIndex === 0}>
+            <summary className="build-details__summary build-endgame__slot-summary">
+              <span role="heading" aria-level={3}>
+                {slot.label || slot.slot}
+              </span>
+            </summary>
+            <ul className="build-gear-list">
+              {slot.options.map((option, index) => (
+                <li key={`${slot.slot}-${option.item}-${index}`} className="build-gear-card">
+                  <p className="build-gear-card__item">
+                    <span className={`build-tier build-tier--${option.tier}`}>
+                      {TIER_LABELS[option.tier]}
+                    </span>{' '}
+                    <strong>
+                      <BuildRunewordLink version={version} runewordId={option.runewordId}>
+                        {option.item}
+                      </BuildRunewordLink>
+                    </strong>
+                  </p>
+                  {option.base && (
+                    <p className="build-gear-card__base">Base: {option.base}</p>
+                  )}
+                  <p className="build-gear-card__note">{option.why}</p>
+                  <p className="build-gear-card__requirement">
+                    Requirement: {option.requirement}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </details>
         </section>
       ))}
     </div>
@@ -69,33 +80,15 @@ function FarmEntries({ farms }: { farms: EndgameFarm[] }) {
               <span className="build-chip build-chip--small">Starter friendly</span>
             )}
           </h3>
-          <dl className="build-facts">
-            <div>
-              <dt>Difficulty</dt>
-              <dd>
-                <DifficultyLabel difficulty={farm.difficulty} />
-              </dd>
-            </div>
-            <div>
-              <dt>Act</dt>
-              <dd>Act {farm.act}</dd>
-            </div>
-            <div>
-              <dt>Target</dt>
-              <dd>{farm.target}</dd>
-            </div>
-            <div>
-              <dt>Why</dt>
-              <dd>{farm.why}</dd>
-            </div>
-            {farm.players && (
-              <div>
-                <dt>Players</dt>
-                <dd>{farm.players}</dd>
-              </div>
-            )}
-          </dl>
-          <SourceRefList sources={farm.sources} inline />
+          <p className="build-entry__lead">
+            <strong>Do this:</strong> Farm {farm.name} on{' '}
+            <DifficultyLabel difficulty={farm.difficulty} /> Act {farm.act} for {farm.target}
+          </p>
+          <p className="build-entry__note">{farm.why}</p>
+          <p className="build-entry__meta">
+            Act {farm.act}
+            {farm.players ? ` · ${farm.players}` : ''}
+          </p>
         </li>
       ))}
     </ul>
@@ -111,11 +104,7 @@ export function BuildEndgame({ version, page }: BuildEndgameProps) {
         <h2 className="build-level__title">Endgame</h2>
       </header>
 
-      <section className="build-section">
-        <h2 className="build-section__heading">Summary</h2>
-        <p className="build-level__text">{endgame.summary}</p>
-        <SourceRefList sources={endgame.summarySources} inline />
-      </section>
+      <p className="build-level__text build-endgame__summary">{endgame.summary}</p>
 
       <section className="build-section">
         <h2 className="build-section__heading">Skill plan</h2>
@@ -139,8 +128,6 @@ export function BuildEndgame({ version, page }: BuildEndgameProps) {
             </div>
           )}
         </dl>
-        <p className="build-entry__note">{page.questPointScope}</p>
-        <SourceRefList sources={endgame.skillPlan.sources} inline />
       </section>
 
       <section className="build-section">
@@ -149,9 +136,10 @@ export function BuildEndgame({ version, page }: BuildEndgameProps) {
           {endgame.statTargets.map((target) => (
             <li key={target.stat} className="build-entry">
               <h3 className="build-entry__title">{target.stat}</h3>
-              <p className="build-entry__text">{target.target}</p>
+              <p className="build-entry__lead">
+                <strong>Target:</strong> {target.target}
+              </p>
               <p className="build-entry__note">{target.note}</p>
-              <SourceRefList sources={target.sources} inline />
             </li>
           ))}
         </ul>
@@ -159,18 +147,17 @@ export function BuildEndgame({ version, page }: BuildEndgameProps) {
 
       <section className="build-section">
         <h2 className="build-section__heading">Gear</h2>
-        <GearSlots version={version} slots={endgame.gear} />
+        <GearSlots version={version} slots={endgame.gear} openFirst />
       </section>
 
       <section className="build-section">
         <h2 className="build-section__heading">Mercenary</h2>
-        <p className="build-entry__text">{endgame.mercenary.choice}</p>
+        <p className="build-entry__lead">{endgame.mercenary.choice}</p>
         <p className="build-entry__note">{endgame.mercenary.note}</p>
         {endgame.mercenary.differenceNote && (
           <p className="build-entry__note">{endgame.mercenary.differenceNote}</p>
         )}
-        <SourceRefList sources={endgame.mercenary.sources} inline />
-        <GearSlots version={version} slots={endgame.mercenary.gear} />
+        <GearSlots version={version} slots={endgame.mercenary.gear} openFirst />
       </section>
 
       <section className="build-section">
@@ -179,15 +166,16 @@ export function BuildEndgame({ version, page }: BuildEndgameProps) {
           {endgame.breakpoints.map((breakpoint) => (
             <li key={breakpoint.name} className="build-entry">
               <h3 className="build-entry__title">{breakpoint.name}</h3>
-              <p className="build-entry__text">{breakpoint.target}</p>
+              <p className="build-entry__lead">
+                <strong>Target:</strong> {breakpoint.target}
+              </p>
               <p className="build-entry__note">{breakpoint.note}</p>
-              <SourceRefList sources={breakpoint.sources} inline />
             </li>
           ))}
         </ul>
       </section>
 
-      <details className="build-details" open>
+      <details className="build-details">
         <summary className="build-details__summary">
           <span role="heading" aria-level={2}>
             Farming spots
@@ -196,24 +184,44 @@ export function BuildEndgame({ version, page }: BuildEndgameProps) {
         <FarmEntries farms={endgame.farmingSpots} />
       </details>
 
-      <section className="build-section">
-        <h2 className="build-section__heading">Notes</h2>
+      <details className="build-details">
+        <summary className="build-details__summary">
+          <span role="heading" aria-level={2}>
+            Notes
+          </span>
+        </summary>
         <ul className="build-list">
           {endgame.notes.map((note, index) => (
             <li key={`${note.title}-${index}`} className="build-entry">
               <h3 className="build-entry__title">{note.title}</h3>
               <p className="build-entry__text">{note.text}</p>
-              <SourceRefList sources={note.sources} inline />
             </li>
           ))}
         </ul>
-      </section>
+      </details>
+
+      <details className="build-details build-guide-fold">
+        <summary className="build-details__summary">
+          <span role="heading" aria-level={2}>
+            How this plan works
+          </span>
+        </summary>
+        <p className="build-level__text">{page.questPointScope}</p>
+        <p className="build-level__text">
+          Use the Left and Right arrow keys to move between levels and Escape to return to the
+          builds list.
+        </p>
+      </details>
 
       {page.sources.length > 0 && (
-        <footer className="build-level__sources">
-          <h2 className="build-section__heading">Sources</h2>
+        <details className="build-details build-guide-fold">
+          <summary className="build-details__summary">
+            <span role="heading" aria-level={2}>
+              Sources
+            </span>
+          </summary>
           <SourceRefList sources={page.sources} />
-        </footer>
+        </details>
       )}
     </div>
   )

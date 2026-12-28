@@ -1,20 +1,21 @@
 import type { BuildMilestones, GearMilestone, ShopWindow, FarmStop, QuestReminder, LevelNote } from '../types'
 import { SOURCE, src } from './sources'
+import { baseRequirement } from '../itemRequirements'
 
 const maxrollLeveling = () => src(SOURCE.maxrollLeveling)
 const normal = (at: number) => src(SOURCE.normal, at)
 const paladinLeveling = (at: number) => src(SOURCE.paladinLeveling, at)
 const guide = (at: number) => src(SOURCE.zealotGuide, at)
 
-const requirement = 'Check the item tooltip for Strength and Dexterity.'
-
 const gear: GearMilestone[] = [
   {
     level: 3,
     slot: 'weapon',
     item: 'Simple Scepter',
-    requirement,
-    note: 'Buy a plain scepter from Akara after Den of Evil for early Holy Fire damage; MrLlamaSC buys a simple scepter before the Cave.',
+    base: 'Scepter',
+    ...baseRequirement('Scepter'),
+    derived: true,
+    note: 'Level 3 placement is derived from buying a scepter after the Den of Evil; MrLlamaSC buys a plain scepter before the Cave.',
     sources: [maxrollLeveling(), normal(524)],
   },
   {
@@ -23,7 +24,8 @@ const gear: GearMilestone[] = [
     item: 'Steel',
     base: '2-socket Scimitar',
     runewordId: 'steel',
-    requirement: 'Check the item tooltip. One early point in Dexterity covers a Scimitar; leave Strength alone.',
+    runes: 'Tir + El',
+    ...baseRequirement('2-socket Scimitar'),
     note: 'Tir + El in a white 2-socket Scimitar. Maxroll creates it at level 13; MrLlamaSC farms the runes from the Countess.',
     sources: [maxrollLeveling(), normal(1843), normal(1922), paladinLeveling(383), guide(670)],
   },
@@ -33,8 +35,11 @@ const gear: GearMilestone[] = [
     item: 'Nadir',
     base: '2-socket helm',
     runewordId: 'nadir',
-    requirement,
-    note: 'Optional Nef + Tir helm while farming the Countess; save a white 2-socket helm for Lore later.',
+    runes: 'Nef + Tir',
+    ...baseRequirement('2-socket helm'),
+    optional: true,
+    derived: true,
+    note: 'Optional Nef + Tir helm while farming the Countess; save a white 2-socket helm for Lore later. Level 13 is a derived placement around Countess farming.',
     sources: [paladinLeveling(432), maxrollLeveling()],
   },
   {
@@ -43,7 +48,8 @@ const gear: GearMilestone[] = [
     item: 'Stealth',
     base: '2-socket body armor',
     runewordId: 'stealth',
-    requirement,
+    runes: 'Tal + Eth',
+    ...baseRequirement('2-socket body armor'),
     note: 'Tal + Eth. Maxroll creates it at 17; MrLlamaSC makes one from Countess runes in Act 3 Normal.',
     sources: [maxrollLeveling(), normal(1922), normal(6311)],
   },
@@ -52,8 +58,8 @@ const gear: GearMilestone[] = [
     slot: 'helm',
     item: 'Gemmed Cap (2 Ral runes)',
     base: '2-socket white helm',
-    requirement,
-    note: 'Two Ral runes in a white 2-socket helm for fire resistance. MrLlamaSC lists Ral as a Countess target for a fire resist helm.',
+    ...baseRequirement('2-socket white helm'),
+    note: 'Two Ral runes in a white 2-socket helm for fire resistance. Maxroll lists Ral as a Countess target for a fire resist helm.',
     sources: [maxrollLeveling(), normal(1931)],
   },
   {
@@ -61,8 +67,8 @@ const gear: GearMilestone[] = [
     slot: 'weapon-swap',
     item: 'Staff of Teleportation',
     base: 'staff with Teleport charges',
-    requirement: 'Requires character level 24. Check the tooltip and the Teleport charges; MrLlamaSC wants 30+ charges if possible.',
-    note: 'Shop Ormus in Act 3 Normal between level 20 and 23 and equip the staff at 24.',
+    ...baseRequirement('staff with Teleport charges'),
+    note: 'Shop Ormus in Act 3 Normal between level 20 and 23 and equip the staff at 24. MrLlamaSC wants level 1 Teleport with 30+ charges if possible.',
     sources: [maxrollLeveling(), normal(5374), normal(5663), normal(6239)],
   },
 ]
@@ -76,7 +82,8 @@ const shops: ShopWindow[] = [
     location: 'Act 1 Normal',
     difficulty: 'normal',
     what: 'White 2-socket body armor, 2-socket helm and 2-socket Scimitar. Not magic items.',
-    note: 'Check Charsi at the start of each Countess run. MrLlamaSC shops open-socket bases and finds a 2-socket armor in the Cave.',
+    note: 'Check Charsi at the start of each Countess run. MrLlamaSC shops open-socket bases and finds a 2-socket armor in the Cave. The level window is derived from the early Normal pacing.',
+    derived: true,
     sources: [maxrollLeveling(), normal(931), normal(1974), paladinLeveling(383)],
   },
   {
@@ -87,7 +94,8 @@ const shops: ShopWindow[] = [
     location: 'Act 1 Normal',
     difficulty: 'normal',
     what: 'Scepter after Den of Evil; Tome of Town Portal and Tome of Identify if gold allows.',
-    note: 'Maxroll buys a Scepter at Akara after Den of Evil; MrLlamaSC buys a plain scepter for the early Cave.',
+    note: 'Maxroll buys a Scepter at Akara after Den of Evil; MrLlamaSC buys a plain scepter for the early Cave. The 3-5 level window is derived from that sequence.',
+    derived: true,
     sources: [maxrollLeveling(), normal(524)],
   },
   {
@@ -114,6 +122,8 @@ const farms: FarmStop[] = [
     target: 'Tal, Eth, Tir, El, Ral and Nef runes for Stealth, Steel, a Gemmed Cap and Nadir.',
     why: 'MrLlamaSC kills her on players 1 for the best rune chance; Maxroll farms her for the key early runeword runes.',
     players: 'players 1 for the kill',
+    derived: true,
+    note: 'The 8-17 level range is a derived farming window around the early Countess stretch.',
     sources: [maxrollLeveling(), normal(1546), normal(1863), normal(1911)],
   },
   {
@@ -126,6 +136,8 @@ const farms: FarmStop[] = [
     target: 'Experience and early uniques or sets.',
     why: 'MrLlamaSC recommends killing Andariel on players 3; Maxroll kills her to open Act 2.',
     players: 'players 3 recommended',
+    derived: true,
+    note: 'The 17-19 level range is a derived window around the Act 1 clear.',
     sources: [normal(3367), normal(3383), maxrollLeveling()],
   },
 ]
@@ -138,6 +150,8 @@ const quests: QuestReminder[] = [
     act: 1,
     reward: '+1 skill point and unlocks Akara\'s free respec.',
     action: 'Put the skill point into Resist Fire per Maxroll. MrLlamaSC notes the respec can be saved for later.',
+    derived: true,
+    note: 'Placed at level 3 as the first quest point in the Normal route.',
     sources: [maxrollLeveling(), normal(545), normal(691)],
   },
 ]

@@ -8,14 +8,17 @@ afterEach(() => {
 })
 
 describe('Builds overview', () => {
-  it('renders the header and a build card linking to the versioned build route', () => {
+  it('renders a single Builds heading and a build card with tags linking to the build route', () => {
     render(<Builds version="d2r-rotw" />)
 
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByRole('heading', { level: 1, name: 'Builds' })).toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Character Planner' }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: 'Builds' })).toBeInTheDocument()
-    expect(screen.getByText(/Showing 1 of 1 builds for/)).toBeInTheDocument()
+      screen.queryByRole('heading', { name: 'Character Planner' }),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 2, name: 'Builds' })).not.toBeInTheDocument()
+    expect(screen.getByText(/Pick a build and follow it level by level/)).toBeInTheDocument()
+    expect(screen.getByText('Showing 1 of 1 builds for D2R · Reign of the Warlock.')).toBeInTheDocument()
 
     const cardLink = screen.getByRole('link', { name: 'Zealot Paladin' })
     expect(cardLink).toHaveAttribute('href', '#/d2r-rotw/builds/zealot-paladin-sc')
@@ -23,12 +26,25 @@ describe('Builds overview', () => {
     if (!card) throw new Error('Missing build card')
     expect(within(card).getByText('Paladin')).toBeInTheDocument()
     expect(within(card).getByText('Softcore')).toBeInTheDocument()
-    expect(within(card).getByText('melee')).toBeInTheDocument()
+    for (const tag of [
+      'Melee',
+      'Physical damage',
+      'Fast attacks',
+      'Tanky',
+      'Boss killer',
+      'Easy to learn',
+      'Gear dependent',
+      'Solo friendly',
+    ]) {
+      expect(within(card).getByText(tag), `card tag ${tag}`).toBeInTheDocument()
+    }
+    expect(within(card).getByText('More details')).toBeInTheDocument()
   })
 
   it('uses the active version in build card links', () => {
     render(<Builds version="d2r" />)
 
+    expect(screen.getByRole('heading', { level: 1, name: 'Builds' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Zealot Paladin' })).toHaveAttribute(
       'href',
       '#/d2r/builds/zealot-paladin-sc',
@@ -46,6 +62,7 @@ describe('Builds overview', () => {
     fireEvent.click(softcore)
     expect(softcore).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('link', { name: 'Zealot Paladin' })).toBeInTheDocument()
+    expect(screen.getByText(/Showing 1 of 1 builds/)).toBeInTheDocument()
 
     fireEvent.click(all)
     expect(all).toHaveAttribute('aria-pressed', 'true')
@@ -55,6 +72,7 @@ describe('Builds overview', () => {
     expect(hardcore).toHaveAttribute('aria-pressed', 'true')
     expect(screen.queryByRole('link', { name: 'Zealot Paladin' })).not.toBeInTheDocument()
     expect(screen.getByText('No builds match these filters.')).toBeInTheDocument()
+    expect(screen.getByText(/Showing 0 of 1 builds/)).toBeInTheDocument()
   })
 
   it('omits the class filter while there is only one class', () => {
@@ -70,6 +88,7 @@ describe('Builds overview', () => {
       ['pd2', 'PD2'],
     ] as const) {
       const { unmount } = render(<Builds version={version} />)
+      expect(screen.getByRole('heading', { level: 1, name: 'Builds' })).toBeInTheDocument()
       expect(screen.getByText(`No builds are available for ${label} yet.`)).toBeInTheDocument()
       expect(screen.queryByRole('link', { name: 'Zealot Paladin' })).not.toBeInTheDocument()
       expect(

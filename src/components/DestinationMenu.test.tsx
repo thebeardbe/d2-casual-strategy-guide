@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { DestinationMenu } from './DestinationMenu'
 import { VERSION_IDS, versionName } from '../lib/version'
 
@@ -90,10 +90,11 @@ describe('DestinationMenu', () => {
   it('shows the Character Planner card only for versions with builds', () => {
     for (const version of ['d2r', 'd2r-rotw'] as const) {
       const { unmount } = render(<DestinationMenu version={version} onNavigate={() => {}} />)
-      expect(destinationLink('Character Planner')).toHaveAttribute(
-        'href',
-        `#/${version}/builds`,
-      )
+      const card = destinationLink('Character Planner')
+      expect(card).toHaveAttribute('href', `#/${version}/builds`)
+      expect(
+        within(card).getByText('Level-by-level character builds, skills, stats and gear'),
+      ).toBeInTheDocument()
       unmount()
     }
 

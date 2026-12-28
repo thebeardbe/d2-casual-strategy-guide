@@ -46,7 +46,11 @@ describe('App build routes and header', () => {
   it('renders the builds list and shows the Builds link for D2R versions only', () => {
     for (const version of ['d2r', 'd2r-rotw'] as const) {
       const { unmount } = loadAt(`#/${version}/builds`)
-      expect(screen.getByRole('heading', { level: 1, name: 'Character Planner' })).toBeInTheDocument()
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+      expect(screen.getByRole('heading', { level: 1, name: 'Builds' })).toBeInTheDocument()
+      expect(
+        screen.queryByRole('heading', { name: 'Character Planner' }),
+      ).not.toBeInTheDocument()
       const nav = sectionsNav()
       const buildsLink = within(nav).getByRole('link', { name: 'Builds' })
       expect(buildsLink, `${version} Builds link`).toHaveAttribute(
@@ -84,7 +88,10 @@ describe('App build routes and header', () => {
     fireEvent.click(card as HTMLElement)
 
     expect(window.location.hash).toBe('#/d2r/builds')
-    expect(screen.getByRole('heading', { level: 1, name: 'Character Planner' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Builds' })).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: 'Character Planner' }),
+    ).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Zealot Paladin' })).toHaveAttribute(
       'href',
       '#/d2r/builds/zealot-paladin-sc',
@@ -111,7 +118,7 @@ describe('App build routes and header', () => {
   it('falls back to the builds list empty state for a LoD direct build URL', () => {
     loadAt('#/lod/builds/zealot-paladin-sc')
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Character Planner' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Builds' })).toBeInTheDocument()
     expect(screen.getByText('No builds are available for LoD yet.')).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Zealot Paladin' })).not.toBeInTheDocument()
     expect(
@@ -122,7 +129,7 @@ describe('App build routes and header', () => {
   it('falls back to the builds list for an unknown build id URL', () => {
     loadAt('#/d2r/builds/not-a-build')
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Character Planner' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Builds' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Zealot Paladin' })).toHaveAttribute(
       'href',
       '#/d2r/builds/zealot-paladin-sc',
@@ -136,7 +143,7 @@ describe('App build routes and header', () => {
     fireEvent.keyDown(window, { key: 'Escape' })
 
     expect(window.location.hash).toBe('#/d2r-rotw/builds')
-    expect(screen.getByRole('heading', { level: 1, name: 'Character Planner' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Builds' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Zealot Paladin' })).toBeInTheDocument()
   })
 

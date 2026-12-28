@@ -1,5 +1,6 @@
 import type { BuildMilestones, GearMilestone, ShopWindow, FarmStop, QuestReminder, LevelNote } from '../types'
 import { SOURCE, src } from './sources'
+import { baseRequirement } from '../itemRequirements'
 
 const maxrollLeveling = () => src(SOURCE.maxrollLeveling)
 const maxrollZealot = () => src(SOURCE.maxrollZealot)
@@ -7,8 +8,7 @@ const normal = (at: number) => src(SOURCE.normal, at)
 const nightmare = (at: number) => src(SOURCE.nightmare, at)
 const paladinLeveling = (at: number) => src(SOURCE.paladinLeveling, at)
 const guide = (at: number) => src(SOURCE.zealotGuide, at)
-
-const requirement = 'Check the item tooltip for Strength and Dexterity.'
+const hell = (at: number) => src(SOURCE.hell, at)
 
 const gear: GearMilestone[] = [
   {
@@ -17,19 +17,11 @@ const gear: GearMilestone[] = [
     item: "Ancient's Pledge",
     base: '3-socket Paladin shield',
     runewordId: 'ancients-pledge',
-    requirement,
-    note: 'Ral + Ort + Tal. MrLlamaSC puts it in a Paladin shield for the extra resistances and wants it once Act 5 arrives.',
+    runes: 'Ral + Ort + Tal',
+    ...baseRequirement('3-socket Paladin shield'),
+    derived: true,
+    note: 'Ral + Ort + Tal. MrLlamaSC puts it in a Paladin shield for the extra resistances and wants it once Act 5 arrives. Level 25 is a derived placement around Act 5 Normal.',
     sources: [paladinLeveling(447), normal(6739), normal(6747), guide(855)],
-  },
-  {
-    level: 25,
-    slot: 'weapon',
-    item: 'Spirit',
-    base: '4-socket Crystal Sword, Broad Sword or Long Sword',
-    runewordId: 'spirit',
-    requirement: 'Check the item tooltip. Maxroll notes a Broadsword may need more Strength.',
-    note: "Tal + Thul + Ort + Amn. This is the generic Maxroll Hammerdin leveling route: make it from a Normal cow sword socketed by Larzuk. This Zealot keeps Steel and Holy Fire until the level 30 respec, so treat the sword as optional and consider saving Larzuk for a Paladin shield.",
-    sources: [maxrollLeveling(), paladinLeveling(638), paladinLeveling(660)],
   },
   {
     level: 35,
@@ -37,8 +29,10 @@ const gear: GearMilestone[] = [
     item: 'Lore',
     base: '2-socket helm',
     runewordId: 'lore',
-    requirement,
-    note: 'Ort + Sol. Maxroll creates Lore after the Nightmare Countess run; MrLlamaSC makes one in Nightmare when Ort and Sol are available.',
+    runes: 'Ort + Sol',
+    ...baseRequirement('2-socket helm'),
+    derived: true,
+    note: 'Ort + Sol. Maxroll creates Lore after the Nightmare Countess run; MrLlamaSC makes one in Nightmare when Ort and Sol are available. Level 35 is a derived placement.',
     sources: [maxrollLeveling(), nightmare(3947)],
   },
   {
@@ -46,8 +40,9 @@ const gear: GearMilestone[] = [
     slot: 'weapon',
     item: 'Honor',
     base: 'melee weapon',
-    requirement,
-    note: "MrLlamaSC likes Honor as a mid-tier weapon entering Nightmare Act 1. It is not in the site's curated runeword list, so there is no runeword link.",
+    ...baseRequirement('melee weapon'),
+    derived: true,
+    note: 'MrLlamaSC likes Honor as a mid-tier weapon entering Nightmare Act 1. Level 35 is a derived placement.',
     sources: [guide(681), nightmare(1065)],
   },
   {
@@ -56,8 +51,10 @@ const gear: GearMilestone[] = [
     item: 'Rhyme',
     base: '2-socket Paladin shield with resistances',
     runewordId: 'rhyme',
-    requirement,
-    note: 'Shael + Eth. Cannot Be Frozen. MrLlamaSC holds a 2-socket 5 all-res Paladin shield from Act 3 Normal, aims for Rhyme in Nightmare, and farms Shael from the Nightmare Countess.',
+    runes: 'Shael + Eth',
+    ...baseRequirement('2-socket Paladin shield with resistances'),
+    derived: true,
+    note: 'Shael + Eth. Cannot Be Frozen. MrLlamaSC holds a 2-socket 5 all-res Paladin shield from Act 3 Normal, aims for Rhyme in Nightmare, and farms Shael from the Nightmare Countess. Level 38 is a derived placement.',
     sources: [guide(855), normal(6659), normal(9373), nightmare(1289), nightmare(1494), nightmare(3226)],
   },
   {
@@ -66,8 +63,11 @@ const gear: GearMilestone[] = [
     item: 'Smoke',
     base: '2-socket body armor',
     runewordId: 'smoke',
-    requirement,
-    note: 'Nef + Lum. Budget resistance armor if the Treachery runes are not ready yet.',
+    runes: 'Nef + Lum',
+    ...baseRequirement('2-socket body armor'),
+    optional: true,
+    derived: true,
+    note: 'Nef + Lum. Budget resistance armor if the Treachery runes are not ready yet. Level 38 is a derived placement.',
     sources: [paladinLeveling(620), nightmare(1305), nightmare(8877)],
   },
   {
@@ -76,8 +76,10 @@ const gear: GearMilestone[] = [
     item: 'Insight',
     base: '4-socket polearm, for example a Bill',
     runewordId: 'insight',
-    requirement,
-    note: 'Ral + Tir + Tal + Sol. MrLlamaSC sockets a Bill for Insight and says the main reason is the mercenary damage, not the Meditation aura.',
+    runes: 'Ral + Tir + Tal + Sol',
+    ...baseRequirement('4-socket polearm, for example a Bill'),
+    derived: true,
+    note: 'Ral + Tir + Tal + Sol. MrLlamaSC sockets a Bill for Insight and says the main reason is the mercenary damage, not the Meditation aura. Level 42 is a derived placement.',
     sources: [nightmare(6748), nightmare(6825), nightmare(6936), guide(1014), maxrollZealot()],
   },
   {
@@ -86,8 +88,10 @@ const gear: GearMilestone[] = [
     item: 'Treachery',
     base: '3-socket body armor',
     runewordId: 'treachery',
-    requirement,
-    note: 'Shael + Thul + Lem. MrLlamaSC makes it from the Nightmare Forge and calls the Fade, IAS and survivability fantastic.',
+    runes: 'Shael + Thul + Lem',
+    ...baseRequirement('3-socket body armor'),
+    derived: true,
+    note: 'Shael + Thul + Lem. MrLlamaSC makes it from the Nightmare Forge and calls the Fade, IAS and survivability fantastic. Level 43 is a derived placement.',
     sources: [guide(755), nightmare(9532), nightmare(9841), nightmare(9854), maxrollZealot()],
   },
   {
@@ -96,8 +100,10 @@ const gear: GearMilestone[] = [
     item: 'Spirit',
     base: '4-socket Paladin shield with the highest resistances',
     runewordId: 'spirit',
-    requirement,
-    note: 'Tal + Thul + Ort + Amn. Maxroll uses the Act 5 Nightmare Quest 1 Larzuk reward on the highest-resistance Paladin shield. MrLlamaSC mentions Spirit in Paladin shields and weighs his one socket quest.',
+    runes: 'Tal + Thul + Ort + Amn',
+    ...baseRequirement('4-socket Paladin shield with the highest resistances'),
+    derived: true,
+    note: 'Tal + Thul + Ort + Amn. Maxroll uses the Act 5 Nightmare Quest 1 Larzuk reward on the highest-resistance Paladin shield. MrLlamaSC mentions Spirit in Paladin shields and weighs his one socket quest. Level 44 is a derived placement.',
     sources: [maxrollLeveling(), normal(73), nightmare(1212), nightmare(6648), maxrollZealot()],
   },
   {
@@ -106,8 +112,11 @@ const gear: GearMilestone[] = [
     item: 'Duress',
     base: '3-socket body armor',
     runewordId: 'duress',
-    requirement,
-    note: 'Shael + Um + Thul. Optional if an Um drops. MrLlamaSC says Duress is really good; Maxroll lists it as a mid armor option.',
+    runes: 'Shael + Um + Thul',
+    ...baseRequirement('3-socket body armor'),
+    optional: true,
+    derived: true,
+    note: 'Shael + Um + Thul. Optional if an Um drops. MrLlamaSC says Duress is really good; Maxroll lists it as a mid armor option. Level 47 is a derived placement.',
     sources: [guide(753), maxrollZealot()],
   },
 ]
@@ -121,7 +130,8 @@ const shops: ShopWindow[] = [
     location: 'Act 1 Nightmare',
     difficulty: 'nightmare',
     what: 'Belts, gloves and boots with Lightning and Fire resistances; boots with Faster Run/Walk.',
-    note: 'Maxroll lists Garnet belts, Garnet gloves and Ocher boots of Haste as shop targets. MrLlamaSC crafts and shops for early Nightmare gear.',
+    note: 'Maxroll lists Garnet belts, Garnet gloves and Ocher boots of Haste as shop targets. MrLlamaSC crafts and shops for early Nightmare gear. The 33-43 level window is derived from the Nightmare Act 1 stretch.',
+    derived: true,
     sources: [maxrollLeveling(), nightmare(1505)],
   },
 ]
@@ -136,18 +146,9 @@ const farms: FarmStop[] = [
     act: 3,
     target: 'Uniques, sets and experience.',
     why: 'MrLlamaSC clears Act 3 Normal and fights Mephisto before moving to Act 4.',
+    derived: true,
+    note: 'The 25-27 level range is a derived window around the Act 3 Normal clear.',
     sources: [normal(7291)],
-  },
-  {
-    id: 'mid-normal-cows',
-    fromLevel: 25,
-    toLevel: 27,
-    name: 'The Secret Cow Level',
-    difficulty: 'normal',
-    act: 1,
-    target: 'Crystal Sword, Broad Sword or Long Sword base for Spirit.',
-    why: "Maxroll's leveling guide opens cows after Baal and looks for a sword base while leveling to 25, then uses Larzuk for four sockets. MrLlamaSC's Zealot route does not need a Spirit sword, so treat this as optional.",
-    sources: [maxrollLeveling(), normal(2002)],
   },
   {
     id: 'mid-nightmare-countess',
@@ -159,6 +160,8 @@ const farms: FarmStop[] = [
     target: 'Shael, Io, Lem and the Tal, Thul, Ort, Amn and Sol runes for Rhyme, Lore, Spirit and Treachery; also experience.',
     why: 'MrLlamaSC spends time on the Nightmare Countess for runes and experience, kills her on players 1, and farms Shael and Io there.',
     players: 'players 1 for the kill',
+    derived: true,
+    note: 'The 33-44 level range is a derived window around the Nightmare Countess farming stretch.',
     sources: [nightmare(1049), nightmare(1494), nightmare(1996), nightmare(3918), maxrollLeveling()],
   },
   {
@@ -171,6 +174,8 @@ const farms: FarmStop[] = [
     target: 'Uniques, sets and jewelry.',
     why: 'MrLlamaSC farms Nightmare Andariel and notes she has -50 fire resistance in every difficulty, so fire damage hits hard.',
     players: 'players 3 recommended',
+    derived: true,
+    note: 'The 43-47 level range is a derived window around the Nightmare Andariel farming stretch.',
     sources: [nightmare(4647), nightmare(4702), nightmare(4707), nightmare(4710)],
   },
   {
@@ -182,11 +187,24 @@ const farms: FarmStop[] = [
     act: 3,
     target: 'Runes, runeword bases, charms, gems, jewels and jewelry from the super chests.',
     why: 'MrLlamaSC farms Lower Kurast in Nightmare for runes and bases before pushing Act 3 and Mephisto.',
+    derived: true,
+    note: 'The 48-50 level range is a derived window around the Nightmare Lower Kurast stop.',
     sources: [nightmare(7231)],
   },
 ]
 
 const quests: QuestReminder[] = [
+  {
+    id: 'mid-lam-esen',
+    level: 25,
+    name: "Lam Esen's Tome",
+    act: 3,
+    reward: '+5 attribute points.',
+    action: "Pick up Lam Esen's Tome in the Ruined Temple in Act 3 Normal and turn it in to Alkor for 5 stat points to spend.",
+    derived: true,
+    note: 'Placed in Act 3 Normal around level 25 where the Ruined Temple happens in the route; MrLlamaSC also passes it in Nightmare. Reward details are the in-game quest reward.',
+    sources: [normal(6796), nightmare(8088)],
+  },
   {
     id: 'mid-izual',
     level: 27,
@@ -195,6 +213,7 @@ const quests: QuestReminder[] = [
     reward: '+2 skill points.',
     action: 'Both points go into Resist Fire before the level 30 respec. This allocation is derived from the Holy Fire synergy rule.',
     derived: true,
+    note: 'Level 27 placement follows the Act 4 Normal pace and the two points go into Resist Fire before the level 30 respec.',
     sources: [maxrollLeveling(), normal(7846), normal(2853)],
   },
   {
@@ -202,9 +221,22 @@ const quests: QuestReminder[] = [
     level: 28,
     name: 'Larzuk socket reward (Act 5 Quest 1)',
     act: 5,
-    reward: 'One socketing reward per difficulty.',
-    action: 'Maxroll keeps the socket reward for a Normal cow sword or a Nightmare Spirit Paladin shield. The Zealot route can save it for a Paladin shield; MrLlamaSC later weighs spending his only socket quest on a Bill or Paladin shield.',
-    sources: [maxrollLeveling(), nightmare(6648)],
+    reward: 'Adds sockets to one white item, one reward per difficulty.',
+    action: "Save the Normal socket reward for a good white Paladin shield base. You can use it on a 3-socket shield for Ancient's Pledge or hold it for a 4-socket Spirit shield later; MrLlamaSC used his Normal socket reward on a shield.",
+    derived: true,
+    note: 'Placed at the end of Act 5 Normal around level 28; the route saves the reward for a Paladin shield base.',
+    sources: [maxrollLeveling(), nightmare(6648), hell(7142), hell(7161)],
+  },
+  {
+    id: 'mid-anya',
+    level: 29,
+    name: 'Anya (Act 5)',
+    act: 5,
+    reward: '+10% to all resistances and lets you personalise your character name.',
+    action: 'Rescue Anya in the Frozen River in Act 5 Normal, then talk to her in Harrogath for the resistance reward. You can do the same in Nightmare.',
+    derived: true,
+    note: 'Reward details are in-game facts; MrLlamaSC rescues Anya in Normal and collects the reward again in Nightmare.',
+    sources: [normal(8795), nightmare(12009)],
   },
   {
     id: 'mid-akara-respec',
@@ -220,37 +252,15 @@ const quests: QuestReminder[] = [
     level: 35,
     name: 'Charsi imbue (Act 1 Quest 3)',
     act: 1,
-    reward: 'Imbue one item to rare.',
-    action: 'MrLlamaSC holds the imbue and uses it on a circlet in Nightmare.',
+    reward: 'Imbues one normal item into a rare item, one reward per difficulty.',
+    action: 'Hold the reward from Act 1 Normal and use it on a circlet in Nightmare like MrLlamaSC does; a rare circlet can roll useful Paladin stats.',
+    derived: true,
+    note: 'Level 35 placement is approximate; MrLlamaSC holds the Normal imbue until he finds a circlet in Nightmare.',
     sources: [nightmare(748), nightmare(7787)],
-  },
-  {
-    id: 'mid-anya',
-    level: 29,
-    name: 'Anya (Act 5)',
-    act: 5,
-    reward: 'Rescue Anya in the Frozen River and collect her scroll reward.',
-    action: 'MrLlamaSC gets Anya in Act 5 Normal and collects the Anya scroll again in Nightmare.',
-    sources: [normal(8795), nightmare(12009)],
-  },
-  {
-    id: 'mid-lam-esen',
-    level: 47,
-    name: "Lam Esen's Tome",
-    act: 3,
-    reward: 'Optional quest reward; check the quest log.',
-    action: 'MrLlamaSC notes the Tome in the Ruined Temple while farming Act 3 Nightmare.',
-    sources: [nightmare(8088)],
   },
 ]
 
 const notes: LevelNote[] = [
-  {
-    level: 25,
-    title: 'Normal cows and the socket quest',
-    text: "Maxroll's generic leveling guide makes a Spirit sword from a Normal cow sword with the Larzuk reward, but its plan is a level 19 Hammerdin respec. This Zealot keeps Holy Fire and Steel until level 30, so the sword is optional; the same Larzuk reward can socket a Paladin shield.",
-    sources: [maxrollLeveling(), paladinLeveling(638), guide(204), normal(2002)],
-  },
   {
     level: 27,
     title: 'Holy Fire reaches the cap',

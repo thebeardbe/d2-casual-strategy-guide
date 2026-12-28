@@ -1,10 +1,5 @@
 /* Character Planner: build overview, level pages and endgame pages. */
 
-.builds__subheading {
-  margin: 0 0 10px; font-family: var(--display); font-size: 20px;
-  font-weight: 700; letter-spacing: 0.08em; color: var(--gold);
-}
-
 .builds__filters { display: flex; flex-wrap: wrap; gap: 14px 26px; margin-top: 24px; }
 .builds__filter-group { display: flex; flex-direction: column; gap: 6px; }
 .builds__filter-label {
@@ -95,7 +90,7 @@
 }
 .build-card:hover .build-card__more { color: #e6c987; }
 
-/* Build detail shell and navigation */
+/* Build detail shell, compact header and navigation */
 
 .build-detail__back {
   display: inline-block; margin-bottom: 18px; font-family: var(--display);
@@ -109,10 +104,21 @@
   font-family: var(--display); font-size: 13px; letter-spacing: 0.06em;
   color: var(--ink-soft);
 }
+.build-detail__header--compact { max-width: none; }
+.build-detail__name {
+  margin: 0; font-family: var(--display); font-size: clamp(21px, 2.6vw, 28px);
+  font-weight: 700; letter-spacing: 0.05em; color: #fff;
+}
+.build-detail__header--compact .build-detail__meta { margin: 6px 0 0; }
+.build-detail__context {
+  margin: 6px 0 0; font-family: var(--sans); font-size: 13px;
+  letter-spacing: 0.03em; color: var(--gold);
+}
 .build-detail__status {
-  margin: 16px 0 0; font-family: var(--display); font-size: 13px;
+  margin: 6px 0 0; font-family: var(--display); font-size: 13px;
   letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold);
 }
+.build-detail__about { margin-top: 16px; }
 
 .build-nav {
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
@@ -141,26 +147,26 @@
 }
 .build-nav__picker select:hover { border-color: var(--gold); }
 
-/* Level and endgame content */
+/* Level and endgame guide content */
 
 .build-level__header, .build-endgame > .build-level__header { margin-top: 26px; }
 .build-level__title {
   margin: 0; font-family: var(--display); font-size: clamp(24px, 3vw, 34px);
   font-weight: 700; letter-spacing: 0.05em; color: #fff;
 }
+.build-level__subtitle {
+  margin: 4px 0 0; font-family: var(--display); font-size: clamp(18px, 2vw, 22px);
+  font-weight: 700; letter-spacing: 0.04em; color: var(--gold);
+}
 .build-level__progress {
   margin: 4px 0 0; font-family: var(--sans); font-size: 13.5px;
-  letter-spacing: 0.04em; color: var(--gold);
+  letter-spacing: 0.04em; color: var(--muted);
 }
 .build-section { max-width: 82ch; margin-top: 28px; }
 .build-section__heading {
   margin: 0 0 12px; padding-bottom: 6px; font-family: var(--display);
   font-size: 19px; font-weight: 700; letter-spacing: 0.06em; color: #fff;
   border-bottom: 1px solid #2a241c;
-}
-.build-subheading {
-  margin: 18px 0 8px; font-family: var(--display); font-size: 16px;
-  font-weight: 700; letter-spacing: 0.06em; color: var(--gold);
 }
 .build-minor-heading {
   margin: 14px 0 5px; font-family: var(--display); font-size: 13px;
@@ -171,12 +177,36 @@
 .build-level__text, .build-entry__text {
   margin: 0 0 6px; font-size: 15.5px; line-height: 1.55; color: var(--ink-soft);
 }
+.build-entry__lead {
+  margin: 0 0 5px; font-size: 15px; line-height: 1.5; color: var(--ink);
+}
+.build-entry__meta {
+  margin: 0 0 5px; font-family: var(--sans); font-size: 12.5px;
+  line-height: 1.5; color: var(--muted);
+}
 .build-entry__note, .build-gear-card__note {
   margin: 0 0 6px; font-size: 14px; line-height: 1.5; color: var(--muted);
 }
+.build-note {
+  margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted);
+}
+.build-flag { font-family: var(--sans); font-size: 12.5px; font-weight: 700; color: var(--gold); }
+
+/* Primary action checklist and respec callout */
+
+.build-actions {
+  max-width: 82ch; margin-top: 22px; padding: 16px 18px 18px;
+  border: 1px solid #6b5a3e; border-left: 4px solid var(--gold);
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(60, 48, 28, 0.35) 0%, #0d0b09 100%);
+}
+.build-actions .build-section__heading { border-bottom-color: #4a3a28; }
+.build-actions__list { margin: 8px 0 0; padding-left: 22px; }
+.build-actions__list li { font-size: 16px; line-height: 1.55; color: var(--ink); }
+.build-actions__list li + li { margin-top: 8px; }
 
 .build-respec {
-  max-width: 82ch; margin-top: 22px; padding: 16px 18px;
+  margin-top: 14px; padding: 14px 16px;
   border: 1px solid #6b5a3e; border-left: 4px solid var(--gold);
   border-radius: 3px;
   background: linear-gradient(180deg, rgba(60, 48, 28, 0.35) 0%, #0d0b09 100%);
@@ -190,34 +220,84 @@
   font-weight: 700; color: var(--gold);
 }
 .build-respec__note { margin: 0 0 6px; font-size: 15px; line-height: 1.55; color: var(--ink-soft); }
-.build-flag { font-family: var(--sans); font-size: 12.5px; font-weight: 700; color: var(--gold); }
 
-.build-skill-list, .build-list, .build-gear-list, .build-total-list, .build-stat-list {
+.build-bullets { margin: 8px 0 0; padding-left: 20px; max-width: 82ch; }
+.build-bullets li { font-size: 15px; line-height: 1.55; color: var(--ink-soft); }
+.build-bullets li + li { margin-top: 6px; }
+
+/* Wear and look out for */
+
+.build-wear-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 22px; margin-top: 8px;
+}
+.build-wear-grid .build-minor-heading { margin-top: 0; color: var(--gold); }
+.build-wear-block { margin-top: 16px; max-width: 82ch; }
+.build-wear-block .build-minor-heading { margin-top: 0; color: var(--gold); }
+.build-wear-list {
+  display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 0; padding: 0;
+  list-style: none;
+}
+.build-wear-list li {
+  padding: 4px 9px; font-family: var(--sans); font-size: 13px;
+  color: var(--ink-soft); background: #120f0c; border: 1px solid #3a3228;
+  border-radius: 3px;
+}
+
+/* Skills and stat boxes */
+
+.build-skill-list, .build-list, .build-gear-list {
   margin: 8px 0 0; padding: 0; list-style: none;
 }
 .build-skill-list li + li, .build-list li + li, .build-gear-list li + li { margin-top: 10px; }
 .build-skill-step, .build-entry, .build-gear-card {
   padding: 12px 14px; border: 1px solid #241f18; border-radius: 4px; background: #070606;
 }
-.build-skill-step__head {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
-  margin: 0; font-size: 15.5px; color: var(--ink);
+.build-skill-step__statement {
+  margin: 0; font-size: 15.5px; line-height: 1.45; color: var(--ink);
 }
-.build-skill-step__meta { font-family: var(--sans); font-size: 13px; color: var(--gold); }
-.build-skill-step__note { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
-.build-total-list, .build-stat-list {
-  display: flex; flex-wrap: wrap; gap: 5px 8px; margin-top: 4px;
+.build-skill-step__meta {
+  margin-left: 8px; font-family: var(--sans); font-size: 12.5px;
+  color: var(--gold);
 }
-.build-total-list li, .build-stat-list li {
+.build-skill-step__note { margin: 5px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.build-total-list {
+  display: flex; flex-wrap: wrap; gap: 5px 8px; margin: 4px 0 0; padding: 0;
+  list-style: none;
+}
+.build-total-list li {
   padding: 3px 9px; font-family: var(--sans); font-size: 13px;
   color: var(--ink-soft); background: #120f0c; border: 1px solid #3a3228;
   border-radius: 3px;
 }
-.build-reminder {
-  margin-top: 14px; padding: 12px 14px; border: 1px solid #3d342a;
-  border-left: 3px solid var(--gold); border-radius: 3px; background: #0d0b09;
+
+.build-stat-boxes {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px; margin-top: 12px;
 }
-.build-reminder .build-minor-heading { margin-top: 0; color: var(--gold); }
+.build-stat-box {
+  padding: 12px 14px; border: 1px solid #241f18; border-radius: 4px; background: #070606;
+}
+.build-stat-box__label {
+  margin: 0 0 8px; font-family: var(--display); font-size: 12.5px;
+  font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold);
+}
+.build-stat-box__list {
+  display: flex; flex-wrap: wrap; gap: 5px 8px; margin: 0; padding: 0;
+  list-style: none;
+}
+.build-stat-box__list li {
+  padding: 3px 8px; font-family: var(--sans); font-size: 13px;
+  color: var(--ink-soft); background: #120f0c; border: 1px solid #3a3228;
+  border-radius: 3px;
+}
+.build-stat-respec {
+  margin: 0; padding: 10px 12px; border: 1px solid #6b5a3e;
+  border-left: 3px solid var(--gold); border-radius: 3px; background: #0d0b09;
+  font-size: 14px; line-height: 1.5; color: var(--ink-soft);
+}
+
+/* Gear cards */
 
 .build-gear-card__title {
   margin: 0 0 4px; font-family: var(--display); font-size: 12.5px;
@@ -230,6 +310,9 @@
 .build-gear-card__base, .build-gear-card__requirement {
   margin: 0 0 4px; font-size: 14px; line-height: 1.45; color: var(--ink-soft);
 }
+.build-gear-card__stat-check {
+  margin: 0 0 4px; font-size: 13.5px; line-height: 1.45; color: var(--gold);
+}
 .build-tier {
   display: inline-block; padding: 1px 7px; font-family: var(--sans);
   font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
@@ -239,6 +322,8 @@
 .build-tier--budget { color: #9fd7a8; border-color: #3a5a3f; }
 .build-tier--mid { color: var(--gold); border-color: #4a3a28; }
 .build-tier--best { color: #e8c69f; border-color: #6b5a3e; }
+
+/* Guide folds, sources and endgame slots */
 
 .build-details { max-width: 82ch; margin-top: 26px; }
 .build-details__summary {
@@ -251,6 +336,9 @@
 .build-details__summary:hover { color: var(--gold); }
 .build-details[open] > .build-details__summary { border-bottom-color: var(--gold); }
 .build-details > .build-list { margin-top: 12px; }
+.build-guide-fold > .build-bullets { margin-top: 12px; }
+.build-guide-fold > .build-level__text { margin-top: 12px; }
+.build-guide-fold > .build-sources { margin-top: 12px; }
 .build-entry__title {
   margin: 0 0 6px; font-family: var(--display); font-size: 16px;
   font-weight: 700; letter-spacing: 0.04em; color: #fff;
@@ -273,16 +361,18 @@
 .build-sources li + li { margin-top: 2px; }
 .build-sources__time { color: var(--gold); }
 .build-sources__note { color: var(--dim); }
-.build-level__sources {
-  max-width: 82ch; margin-top: 32px; padding-top: 16px; border-top: 1px solid #241f18;
-}
-.build-level__sources .build-sources { margin-top: 0; }
+.build-endgame__summary { margin-top: 12px; }
 .build-endgame__slots { margin-top: 12px; }
-.build-endgame__slot + .build-endgame__slot { margin-top: 18px; }
+.build-endgame__slot + .build-endgame__slot { margin-top: 12px; }
+.build-endgame__slot-details { margin-top: 0; max-width: none; }
+.build-endgame__slot-summary > span { font-size: 16px; }
+.build-endgame__slot-details > .build-gear-list { margin-top: 10px; }
 
 @media (max-width: 760px) {
   .builds__grid { grid-template-columns: 1fr; }
   .build-nav__picker { order: 3; width: 100%; margin: 0; }
   .build-nav__picker select { flex: 1; }
   .build-facts > div { grid-template-columns: 1fr; gap: 1px; }
+  .build-wear-grid { grid-template-columns: 1fr; }
+  .build-stat-boxes { grid-template-columns: 1fr; }
 }

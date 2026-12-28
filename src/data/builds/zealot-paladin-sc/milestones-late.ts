@@ -1,13 +1,12 @@
 import type { BuildMilestones, GearMilestone, ShopWindow, FarmStop, QuestReminder, LevelNote } from '../types'
 import { SOURCE, src } from './sources'
+import { baseRequirement } from '../itemRequirements'
 
 const maxrollLeveling = () => src(SOURCE.maxrollLeveling)
 const maxrollZealot = () => src(SOURCE.maxrollZealot)
 const hell = (at: number) => src(SOURCE.hell, at)
 const nightmare = (at: number) => src(SOURCE.nightmare, at)
 const guide = (at: number) => src(SOURCE.zealotGuide, at)
-
-const requirement = 'Check the item tooltip for Strength and Dexterity.'
 
 const gear: GearMilestone[] = [
   {
@@ -16,8 +15,9 @@ const gear: GearMilestone[] = [
     item: 'Rhyme (or Spirit Paladin shield)',
     base: '2-socket or 4-socket Paladin shield',
     runewordId: 'rhyme',
-    requirement,
-    note: "MrLlamaSC starts Hell with Rhyme for Cannot Be Frozen and keeps a 30 all-res Paladin shield ready for four perfect diamonds or Spirit. Keep the shield with the best resistances.",
+    ...baseRequirement('2-socket or 4-socket Paladin shield'),
+    derived: true,
+    note: "MrLlamaSC starts Hell with Rhyme for Cannot Be Frozen and keeps a 30 all-res Paladin shield ready for four perfect diamonds or Spirit. Keep the shield with the best resistances. Level 55 is a derived Hell entry placement.",
     sources: [hell(70), hell(93), maxrollZealot()],
   },
   {
@@ -26,8 +26,9 @@ const gear: GearMilestone[] = [
     item: 'Oath or a better weapon',
     base: 'melee weapon',
     runewordId: 'oath',
-    requirement,
-    note: 'MrLlamaSC starts Hell at level 55 with his Holy Fire gear and wants a slightly better weapon before shifting to Fanaticism. Maxroll lists Oath and other mid options; Grief is the endgame target.',
+    ...baseRequirement('melee weapon'),
+    derived: true,
+    note: 'MrLlamaSC starts Hell at level 55 with his Holy Fire gear and wants a slightly better weapon before shifting to Fanaticism. Maxroll lists Oath and other mid options; Grief is the endgame target. Level 55 is a derived placement.',
     sources: [hell(20), hell(50), hell(10013), nightmare(821), maxrollZealot()],
   },
   {
@@ -36,8 +37,9 @@ const gear: GearMilestone[] = [
     item: 'Grief',
     base: 'Phase Blade',
     runewordId: 'grief',
-    requirement,
-    note: 'Endgame weapon target. MrLlamaSC calls Grief the best weapon and the endgame goal; Maxroll lists Grief Phase Blade first.',
+    ...baseRequirement('Phase Blade'),
+    derived: true,
+    note: 'Endgame weapon target. MrLlamaSC calls Grief the best weapon and the endgame goal; Maxroll lists Grief Phase Blade first. Level 75 is the derived endgame transition point.',
     sources: [guide(495), nightmare(821), hell(10728), maxrollZealot()],
   },
   {
@@ -46,8 +48,10 @@ const gear: GearMilestone[] = [
     item: 'Fortitude',
     base: 'body armor',
     runewordId: 'fortitude',
-    requirement,
-    note: 'Endgame armor target. MrLlamaSC calls Fortitude best in slot for the Zealot; Maxroll lists Fortitude and Enigma among the top body armors.',
+    sockets: 4,
+    ...baseRequirement('body armor', 4),
+    derived: true,
+    note: 'Endgame armor target. MrLlamaSC calls Fortitude best in slot for the Zealot; Maxroll lists Fortitude and Enigma among the top body armors. Level 75 is the derived endgame transition point.',
     sources: [guide(570), maxrollZealot()],
   },
 ]
@@ -64,6 +68,8 @@ const farms: FarmStop[] = [
     act: 3,
     target: 'Uniques, sets, jewelry and gear upgrades before Hell.',
     why: 'MrLlamaSC farms Nightmare Mephisto late in Nightmare and before entering Hell.',
+    derived: true,
+    note: 'The 51-55 level range is a derived window before the Hell entry at 55.',
     sources: [nightmare(8203), hell(20), maxrollZealot()],
   },
   {
@@ -75,6 +81,8 @@ const farms: FarmStop[] = [
     act: 1,
     target: 'Charms, runeword bases and runes.',
     why: "Maxroll's Hardcore notes recommend farming the Nightmare Secret Cow Level or Flayer Jungle for charms; MrLlamaSC also mentions farming the Nightmare Cow King.",
+    derived: true,
+    note: 'The 51-55 level range is a derived window before the Hell entry at 55.',
     sources: [maxrollLeveling(), hell(6300)],
   },
   {
@@ -87,6 +95,8 @@ const farms: FarmStop[] = [
     target: 'Uniques, sets and jewelry.',
     why: 'Maxroll marks Hell Andariel as a starter-friendly farming stop for uniques, sets and jewelry.',
     starter: true,
+    derived: true,
+    note: 'The 55-75 level range is a derived Hell farming window.',
     sources: [maxrollZealot()],
   },
   {
@@ -99,6 +109,8 @@ const farms: FarmStop[] = [
     target: 'Uniques and sets.',
     why: 'MrLlamaSC calls Hell Mephisto nice farming and Maxroll lists Mephisto as a starter-friendly stop.',
     starter: true,
+    derived: true,
+    note: 'The 55-75 level range is a derived Hell farming window.',
     sources: [hell(11490), maxrollZealot()],
   },
   {
@@ -111,6 +123,8 @@ const farms: FarmStop[] = [
     target: 'Runes, runeword bases, charms, gems, jewels and jewelry from the super chests.',
     why: 'Maxroll lists Lower Kurast as a starter-friendly rune and base stop; MrLlamaSC shows the super chests and notes Lower Kurast for runes and bases.',
     starter: true,
+    derived: true,
+    note: 'The 55-75 level range is a derived Hell farming window.',
     sources: [maxrollZealot(), hell(10737), nightmare(7231)],
   },
   {
@@ -122,6 +136,8 @@ const farms: FarmStop[] = [
     act: 4,
     target: 'All item types, maximum area level and experience.',
     why: 'Maxroll lists Chaos Sanctuary for all item types and leveling; MrLlamaSC clears Hell Chaos Sanctuary and Diablo around level 58.',
+    derived: true,
+    note: 'The 58-75 level range is a derived window starting near the playthrough Hell Diablo level.',
     sources: [hell(12465), hell(14052), maxrollZealot()],
   },
   {
@@ -133,6 +149,8 @@ const farms: FarmStop[] = [
     act: 5,
     target: 'All item types, maximum area level, experience, uniques and sets.',
     why: 'Maxroll lists Worldstone Keep and the Baal waves as a maximum area level stop; MrLlamaSC starts Hell Act 5 and the Ancients at level 60.',
+    derived: true,
+    note: 'The 60-75 level range is a derived window starting at the Hell Ancients level.',
     sources: [hell(18520), hell(15856), maxrollZealot()],
   },
 ]

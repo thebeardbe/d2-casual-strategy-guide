@@ -2,6 +2,8 @@ import {
   buildsForVersion,
   resolveBuildEndgame,
   resolveBuildLevel,
+  resolveBuildOverview,
+  resolveBuildPhases,
 } from '../src/data/builds'
 import type {
   BuildEndgamePage,
@@ -62,6 +64,9 @@ function exportBuild(build: CharacterBuild, version: VersionId) {
     versions: [...build.versions],
     summary: build.summary,
     playstyleTags: [...build.playstyleTags],
+    howToUse: [...build.howToUse],
+    overview: resolveBuildOverview(build),
+    phases: resolveBuildPhases(build),
     lastLevel: build.lastLevel,
     url: buildUrl(version, build.id),
     sources: build.sources.map((source) => ({ ...source })),

@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { findBuildById, resolveBuildEndgame, resolveBuildLevel } from '../data/builds'
+import type { BuildLevelPage } from '../data/builds/types'
 import { CLASS_LABELS } from '../data/runes/classes'
 import type { Route } from '../lib/route'
 import { versionLabel, type VersionId } from '../lib/version'
@@ -24,6 +25,10 @@ function isFormElement(target: EventTarget | null): boolean {
     tag === 'BUTTON' ||
     target.isContentEditable
   )
+}
+
+function targetLabel(target: number | 'endgame'): string {
+  return target === 'endgame' ? 'Endgame' : `Level ${target}`
 }
 
 export function BuildDetail({ version, buildId, level, onNavigate }: BuildDetailProps) {
@@ -125,7 +130,7 @@ export function BuildDetail({ version, buildId, level, onNavigate }: BuildDetail
   const levels = Array.from({ length: available.lastLevel }, (_, index) => index + 1)
   const selectValue = currentLevel === 'endgame' ? 'endgame' : String(currentLevel)
 
-  const prevButton = (
+  const prevTopButton = (
     <button
       type="button"
       className="build-nav__button"
@@ -137,7 +142,7 @@ export function BuildDetail({ version, buildId, level, onNavigate }: BuildDetail
     </button>
   )
 
-  const nextButton = (
+  const nextTopButton = (
     <button
       type="button"
       className="build-nav__button"
@@ -149,40 +154,107 @@ export function BuildDetail({ version, buildId, level, onNavigate }: BuildDetail
     </button>
   )
 
+  const prevBottomLabel =
+    prevLevel !== undefined ? `Previous: ${targetLabel(prevLevel)}` : 'Previous'
+  const nextBottomLabel = nextLevel !== undefined ? `Next: ${targetLabel(nextLevel)}` : 'Next'
+
+  const prevBottomButton = (
+    <button
+      type="button"
+      className="build-nav__button"
+      aria-label={prevLevel !== undefined ? prevBottomLabel : 'Previous level'}
+      disabled={prevLevel === undefined}
+      onClick={() => prevLevel !== undefined && goTo(prevLevel)}
+    >
+      <span aria-hidden="true">←</span> {prevBottomLabel}
+    </button>
+  )
+
+  const nextBottomButton = (
+    <button
+      type="button"
+      className="build-nav__button"
+      aria-label={nextLevel !== undefined ? nextBottomLabel : 'Next level'}
+      disabled={nextLevel === undefined}
+      onClick={() => nextLevel !== undefined && goTo(nextLevel)}
+    >
+      {nextBottomLabel} <span aria-hidden="true">→</span>
+    </button>
+  )
+
   const page =
     currentLevel === 'endgame'
       ? resolveBuildEndgame(available)
       : resolveBuildLevel(available, currentLevel)
+  const levelPage = currentLevel === 'endgame' ? undefined : (page as BuildLevelPage)
+  const phaseTitle = levelPage?.phase.title
+  const overview = levelPage?.overview
+  const context =
+    currentLevel === 'endgame'
+      ? `Endgame · Level ${available.lastLevel}+`
+      : `Level ${currentLevel} of ${available.lastLevel} · ${phaseTitle}`
 
   return (
     <article className="page build-detail">
       {backLink}
 
-      <header className="page__header build-detail__header">
-        <h1 className="page__title">{available.name}</h1>
-        <p className="build-detail__meta">
-          <span className="build-detail__class">{CLASS_LABELS[available.classId]}</span>
-          <ModeBadge mode={available.mode} />
-          <span className="build-detail__version">{versionLabel(version)}</span>
-        </p>
-        <p className="page__lede">{available.summary}</p>
-        <ul className="build-detail__tags">
-          {available.playstyleTags.map((tag) => (
-            <li key={tag} className="build-card__tag">
-              {tag}
-            </li>
-          ))}
-        </ul>
-      </header>
-
-      {currentLevel === 'endgame' && (
-        <p className="build-detail__status" role="status" aria-live="polite">
-          Endgame · Level {available.lastLevel}+
-        </p>
+      {currentLevel === 1 ? (
+        <header className="page__header build-detail__header build-detail__header--full">
+          <h1 className="page__title">{available.name}</h1>
+          <p className="build-detail__meta">
+            <span className="build-detail__class">{CLASS_LABELS[available.classId]}</span>
+            <ModeBadge mode={available.mode} />
+            <span className="build-detail__version">{versionLabel(version)}</span>
+          </p>
+          <p className="page__lede">{available.summary}</p>
+          <ul className="build-detail__tags">
+            {available.playstyleTags.map((tag) => (
+              <li key={tag} className="build-card__tag">
+                {tag}
+              </li>
+            ))}
+          </ul>
+          <details className="build-details build-detail__about">
+            <summary className="build-details__summary">
+              <span role="heading" aria-level={2}>
+                About this build
+              </span>
+            </summary>
+            <p className="build-level__text">{overview?.why}</p>
+            <h3 className="build-minor-heading">Strengths</h3>
+            <ul className="build-bullets">
+              {overview?.strengths.map((line, index) => (
+                <li key={`${line}-${index}`}>{line}</li>
+              ))}
+            </ul>
+            <h3 className="build-minor-heading">Good to know</h3>
+            <ul className="build-bullets">
+              {overview?.goodToKnow.map((line, index) => (
+                <li key={`${line}-${index}`}>{line}</li>
+              ))}
+            </ul>
+          </details>
+        </header>
+      ) : (
+        <header className="build-detail__header build-detail__header--compact">
+          <h1 className="build-detail__name">{available.name}</h1>
+          <p className="build-detail__meta">
+            <span className="build-detail__class">{CLASS_LABELS[available.classId]}</span>
+            <ModeBadge mode={available.mode} />
+            <span className="build-detail__version">{versionLabel(version)}</span>
+          </p>
+          {currentLevel === 'endgame' ? (
+            <p className="build-detail__status" role="status" aria-live="polite">
+              {context}
+            </p>
+          ) : (
+            <p className="build-detail__context">{context}</p>
+          )}
+        </header>
       )}
 
       <nav className="build-nav build-nav--top" aria-label="Level navigation">
-        {prevButton}
+        {prevTopButton}
         <div className="build-nav__picker">
           <label htmlFor="build-level-picker">Level</label>
           <select
@@ -208,7 +280,7 @@ export function BuildDetail({ version, buildId, level, onNavigate }: BuildDetail
             <option value="endgame">Endgame</option>
           </select>
         </div>
-        {nextButton}
+        {nextTopButton}
       </nav>
 
       {currentLevel === 'endgame' ? (
@@ -222,8 +294,8 @@ export function BuildDetail({ version, buildId, level, onNavigate }: BuildDetail
       )}
 
       <nav className="build-nav build-nav--bottom" aria-label="Level navigation">
-        {prevButton}
-        {nextButton}
+        {prevBottomButton}
+        {nextBottomButton}
       </nav>
     </article>
   )

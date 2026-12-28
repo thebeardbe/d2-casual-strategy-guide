@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { BUILDS, buildsForVersion, findBuildById } from './index'
+import {
+  BUILDS,
+  buildsForVersion,
+  findBuildById,
+  resolveBuildEndgame,
+  resolveBuildLevel,
+} from './index'
 import type { CharacterBuild } from './types'
 import { runewordsForVersion } from '../runes/runewords'
 
@@ -101,5 +107,108 @@ describe('build data integrity', () => {
         expect(() => new URL(source.url), `${build.id} ${source.id} parses`).not.toThrow()
       }
     }
+  })
+})
+
+describe('build guide content and wording', () => {
+  const build = BUILDS.find((entry) => entry.id === 'zealot-paladin-sc')
+
+  it('ships overview, how-to-use notes and complete phase guidance', () => {
+    if (!build) throw new Error('Missing pilot build')
+    expect(build.overview.why.trim(), 'overview why').not.toBe('')
+    expect(build.overview.strengths.length, 'overview strengths').toBeGreaterThan(0)
+    expect(build.overview.goodToKnow.length, 'overview goodToKnow').toBeGreaterThan(0)
+    expect(build.overview.sources.length, 'overview sources').toBeGreaterThan(0)
+    for (const line of build.overview.strengths) {
+      expect(line.trim(), 'overview strength').not.toBe('')
+    }
+    for (const line of build.overview.goodToKnow) {
+      expect(line.trim(), 'overview good to know').not.toBe('')
+    }
+
+    expect(build.howToUse.length, 'howToUse').toBeGreaterThan(0)
+    for (const line of build.howToUse) {
+      expect(line.trim(), 'howToUse line').not.toBe('')
+    }
+
+    expect(build.phases.length, 'phases').toBeGreaterThan(0)
+    for (const phase of build.phases) {
+      expect(phase.title.trim(), `${phase.id} title`).not.toBe('')
+      expect(phase.play.length, `${phase.id} play`).toBeGreaterThan(0)
+      expect(phase.wear.length, `${phase.id} wear`).toBeGreaterThan(0)
+      expect(phase.lookFor.length, `${phase.id} lookFor`).toBeGreaterThan(0)
+      expect(phase.sources.length, `${phase.id} sources`).toBeGreaterThan(0)
+    }
+  })
+
+  it('uses the corrected Anya and Lam Esen quest rewards with no quest-log placeholder', () => {
+    if (!build) throw new Error('Missing pilot build')
+    const quests = build.milestones.quests
+    const anya = quests.find((quest) => /anya/i.test(quest.name))
+    expect(anya, 'Anya reminder').toBeDefined()
+    expect(`${anya?.reward} ${anya?.action}`).toMatch(/\+10%?.*resistance/i)
+
+    const lamEsen = quests.find((quest) => /lam esen/i.test(quest.name))
+    expect(lamEsen, 'Lam Esen reminder').toBeDefined()
+    expect(`${lamEsen?.reward} ${lamEsen?.action}`).toMatch(/\+5 attribute points/i)
+    expect(`${lamEsen?.reward} ${lamEsen?.action}`).toMatch(/5 stat points/i)
+    expect(`${lamEsen?.reward} ${lamEsen?.action}`).not.toMatch(/\+5.*attributes/i)
+
+    const pages = Array.from({ length: build.lastLevel }, (_, index) =>
+      resolveBuildLevel(build, index + 1),
+    )
+    const strings = collectStrings({ build, pages, endgame: resolveBuildEndgame(build) })
+    for (const text of strings) {
+      expect(text, `quest-log placeholder in ${JSON.stringify(text)}`).not.toMatch(
+        /check the quest log/i,
+      )
+    }
+  })
+
+  it('removes the Normal cow farm and Spirit sword route', () => {
+    if (!build) throw new Error('Missing pilot build')
+    const normalCows = build.milestones.farms.filter(
+      (farm) => farm.difficulty === 'normal' && /cow/i.test(farm.name),
+    )
+    expect(normalCows).toEqual([])
+    const spiritSword = build.milestones.gear.filter(
+      (item) => /spirit/i.test(item.item) && /sword/i.test(item.base ?? ''),
+    )
+    expect(spiritSword).toEqual([])
+  })
+
+  it('avoids internal wording in user-facing build strings and humanises tags', () => {
+    if (!build) throw new Error('Missing pilot build')
+    const pages = Array.from({ length: build.lastLevel }, (_, index) =>
+      resolveBuildLevel(build, index + 1),
+    )
+    const strings = collectStrings({ build, pages, endgame: resolveBuildEndgame(build) })
+    for (const text of strings) {
+      expect(text, `curated runeword wording in ${JSON.stringify(text)}`).not.toMatch(
+        /curated runeword list/i,
+      )
+      expect(text, `internal mode wording in ${JSON.stringify(text)}`).not.toMatch(
+        /mode\s*['"]hardcore['"]/i,
+      )
+      expect(text, `separate build entry wording in ${JSON.stringify(text)}`).not.toMatch(
+        /separate build entry/i,
+      )
+    }
+
+    expect(build.playstyleTags.length).toBeGreaterThan(0)
+    for (const tag of build.playstyleTags) {
+      expect(tag, `humanised tag ${tag}`).toMatch(/^[A-Z][A-Za-z ]+$/)
+      expect(tag, `separator in tag ${tag}`).not.toMatch(/[-_]/)
+    }
+  })
+
+  it('gives plain Hardcore survivability advice without internal mode wording', () => {
+    if (!build) throw new Error('Missing pilot build')
+    const note = build.endgame.notes.find((entry) => /hardcore/i.test(entry.title))
+    expect(note, 'Hardcore endgame note').toBeDefined()
+    expect(note?.text).toMatch(/resistances/i)
+    expect(note?.text).toMatch(/damage reduction/i)
+    expect(note?.text).not.toMatch(/mode\s*['"]hardcore['"]/i)
+    expect(note?.text).not.toMatch(/separate build entry/i)
   })
 })

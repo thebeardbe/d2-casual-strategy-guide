@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findBuildById, resolveBuildLevel } from './index'
+import { findBuildById, resolveBuildLevel, resolveBuildPhases } from './index'
 import type { CharacterBuild } from './types'
 
 function requireBuild(id: string): CharacterBuild {
@@ -40,6 +40,15 @@ function allocationTotal(allocation: {
   return allocation.strength + allocation.dexterity + allocation.vitality + allocation.energy
 }
 
+function expectedStatTotal(level: number): number {
+  const levelUpPoints = (level - 1) * 5
+  return level >= 25 ? levelUpPoints + 5 : levelUpPoints
+}
+
+function refKey(ref: ResolvedRefLike & { derived?: boolean; note?: string }): string {
+  return `${ref.sourceId}|${ref.at ?? ''}|${ref.derived ? '1' : '0'}|${ref.note ?? ''}`
+}
+
 const build = requireBuild('zealot-paladin-sc')
 const pages = Array.from({ length: build.lastLevel }, (_, index) =>
   resolveBuildLevel(build, index + 1),
@@ -73,11 +82,13 @@ describe('resolveBuildLevel points accounting', () => {
     expect(allocationTotal(page.statTotals)).toBe(0)
   })
 
-  it('gives every level from 2 to 75 exactly 5 stat points', () => {
+  it('gives every level from 2 to 75 5 level-up stat points, plus 5 Lam Esen points at level 25', () => {
     for (const page of pages) {
       const total = allocationTotal(page.statPoints.allocation)
       if (page.level === 1) {
         expect(total, `level ${page.level}`).toBe(0)
+      } else if (page.level === 25) {
+        expect(total, `level ${page.level}`).toBe(10)
       } else {
         expect(total, `level ${page.level}`).toBe(5)
       }
@@ -85,12 +96,14 @@ describe('resolveBuildLevel points accounting', () => {
     }
   })
 
-  it('keeps cumulative stat totals at (level - 1) * 5', () => {
+  it('keeps cumulative stat totals at level-up points plus the 5 Lam Esen points from level 25', () => {
     for (const page of pages) {
       expect(allocationTotal(page.statTotals), `level ${page.level}`).toBe(
-        (page.level - 1) * 5,
+        expectedStatTotal(page.level),
       )
     }
+    expect(allocationTotal(pages[24].statTotals), 'level 25 total spent').toBe(125)
+    expect(allocationTotal(pages[74].statTotals), 'level 75 total spent').toBe(375)
   })
 
   it('matches skill point totals to level-up points plus quest points', () => {
@@ -135,7 +148,8 @@ describe('resolveBuildLevel points accounting', () => {
     expect(level30.skillPoints.respec).toBe(true)
     expect(level30.skillPoints.respecTotal).toBe(33)
     expect(level30.statPoints.respec).toBe(true)
-    expect(level30.statPoints.respecTotal).toBe(145)
+    expect(level30.statPoints.respecTotal).toBe(150)
+    expect(level30.statTotals).toEqual({ strength: 0, dexterity: 58, vitality: 92, energy: 0 })
   })
 
   it('includes the Normal-only quest point scope note on every level page', () => {
@@ -168,6 +182,36 @@ describe('resolveBuildLevel sources and derived flags', () => {
             `level ${page.level} ${ref.sourceId} timestamp ${ref.url}`,
           ).toBe(true)
         }
+      }
+    }
+  })
+
+  it('includes currentGear and nextGear sources in page sources between gear milestones', () => {
+    const level10 = resolveBuildLevel(build, 10)
+    expect(level10.currentGear.map((item) => item.item)).toEqual(['Simple Scepter'])
+    expect(level10.nextGear.map((item) => item.item)).toEqual(['Steel', 'Nadir'])
+    const level10PageKeys = new Set(level10.sources.map(refKey))
+    for (const item of [...level10.currentGear, ...level10.nextGear]) {
+      for (const ref of item.sources) {
+        expect(
+          level10PageKeys.has(refKey(ref)),
+          `level 10 page source for ${item.item} ${refKey(ref)}`,
+        ).toBe(true)
+      }
+    }
+
+    const level14 = resolveBuildLevel(build, 14)
+    const currentItems = level14.currentGear.map((item) => item.item)
+    const nextItems = level14.nextGear.map((item) => item.item)
+    expect(currentItems).toContain('Steel')
+    expect(nextItems).toContain('Stealth')
+    const level14PageKeys = new Set(level14.sources.map(refKey))
+    for (const item of [...level14.currentGear, ...level14.nextGear]) {
+      for (const ref of item.sources) {
+        expect(
+          level14PageKeys.has(refKey(ref)),
+          `level 14 page source for ${item.item} ${refKey(ref)}`,
+        ).toBe(true)
       }
     }
   })
@@ -222,11 +266,122 @@ describe('resolveBuildLevel milestones by level', () => {
     const level13 = resolveBuildLevel(build, 13)
     expect(level13.gear.map((item) => item.item)).toEqual(['Steel', 'Nadir'])
     const level25 = resolveBuildLevel(build, 25)
-    expect(level25.gear.map((item) => item.item)).toEqual(["Ancient's Pledge", 'Spirit'])
+    expect(level25.gear.map((item) => item.item)).toEqual(["Ancient's Pledge"])
     const level75 = resolveBuildLevel(build, 75)
     expect(level75.gear.map((item) => item.item)).toEqual(['Grief', 'Fortitude'])
     expect(level75.notes.some((note) => note.level === 75)).toBe(true)
     expect(level75.farms.some((farm) => farm.id === 'late-hell-andariel')).toBe(true)
+  })
+})
+
+
+describe('resolveBuildLevel phases and actions', () => {
+  it('covers levels 1 to 75 with contiguous phases and complete guidance lists', () => {
+    const phases = resolveBuildPhases(build)
+    expect(phases.length).toBeGreaterThan(0)
+    expect(phases[0].fromLevel).toBe(1)
+    expect(phases[phases.length - 1].toLevel).toBe(build.lastLevel)
+    for (let index = 0; index < phases.length; index += 1) {
+      const phase = phases[index]
+      expect(phase.fromLevel).toBeLessThanOrEqual(phase.toLevel)
+      if (index > 0) expect(phase.fromLevel).toBe(phases[index - 1].toLevel + 1)
+      expect(phase.title.trim(), `phase ${phase.id} title`).not.toBe('')
+      expect(phase.play.length, `phase ${phase.id} play`).toBeGreaterThan(0)
+      expect(phase.wear.length, `phase ${phase.id} wear`).toBeGreaterThan(0)
+      expect(phase.lookFor.length, `phase ${phase.id} lookFor`).toBeGreaterThan(0)
+      for (const line of [...phase.play, ...phase.wear, ...phase.lookFor]) {
+        expect(line.trim(), `phase ${phase.id} line`).not.toBe('')
+      }
+    }
+
+    for (let level = 1; level <= build.lastLevel; level += 1) {
+      const page = resolveBuildLevel(build, level)
+      const expected = phases.find(
+        (phase) => level >= phase.fromLevel && level <= phase.toLevel,
+      )
+      expect(expected, `phase for level ${level}`).toBeDefined()
+      expect(page.phase.id).toBe(expected?.id)
+      expect(page.phase.title).toBe(expected?.title)
+      expect(page.phase.fromLevel).toBeLessThanOrEqual(level)
+      expect(page.phase.toLevel).toBeGreaterThanOrEqual(level)
+    }
+
+    expect(resolveBuildLevel(build, 1).phase.title).toBe('Start in Act 1')
+    expect(resolveBuildLevel(build, 10).phase.title).toBe('Holy Fire carries')
+    expect(resolveBuildLevel(build, 30).phase.title).toBe('Fanaticism switch in Nightmare')
+    expect(resolveBuildLevel(build, 75).phase.title).toBe('Endgame transition')
+  })
+
+  it('builds non-empty, meaningful actions at key levels', () => {
+    for (const page of pages) {
+      expect(page.actions.length, `level ${page.level} actions`).toBeGreaterThan(0)
+      for (const action of page.actions) {
+        expect(action.trim(), `level ${page.level} action`).not.toBe('')
+        expect(action, `level ${page.level} placeholder`).not.toMatch(/check the item tooltip/i)
+      }
+    }
+
+    const level1 = resolveBuildLevel(build, 1)
+    expect(level1.actions.some((action) => /create the paladin/i.test(action))).toBe(true)
+
+    const level10 = resolveBuildLevel(build, 10)
+    expect(level10.actions).toContain('Put 1 skill point into Holy Fire.')
+    expect(level10.actions).toContain('Put all 5 stat points into Vitality.')
+
+    const level13 = resolveBuildLevel(build, 13)
+    expect(level13.actions).toContain(
+      'Make Steel in a 2-socket Scimitar (Tir + El) and equip it.',
+    )
+
+    const level30 = resolveBuildLevel(build, 30)
+    expect(
+      level30.actions.some(
+        (action) => /respec/i.test(action) && action.includes('33 skill points'),
+      ),
+    ).toBe(true)
+    expect(level30.actions).toContain(
+      'Use the free respec to reallocate 150 stat points: 92 points into Vitality and 58 into Dexterity.',
+    )
+    expect(level30.statPoints.respecTotal).toBe(150)
+
+    const level13Optional = resolveBuildLevel(build, 13)
+    expect(level13Optional.actions).toContain(
+      'Optional: Make Nadir in a 2-socket helm (Nef + Tir) and equip it.',
+    )
+
+    const level38 = resolveBuildLevel(build, 38)
+    expect(level38.actions).toContain(
+      'Optional: Make Smoke in a 2-socket body armor (Nef + Lum) and equip it.',
+    )
+
+    const level43 = resolveBuildLevel(build, 43)
+    expect(level43.actions).toContain(
+      'Make Treachery in a 3-socket body armor (Shael + Thul + Lem) and equip it.',
+    )
+    expect(level43.actions.every((action) => !action.startsWith('Optional:'))).toBe(true)
+
+    const level44 = resolveBuildLevel(build, 44)
+    expect(level44.actions).toContain(
+      'Make Spirit in a 4-socket Paladin shield with the highest resistances (Tal + Thul + Ort + Amn) and equip it.',
+    )
+
+    const level47 = resolveBuildLevel(build, 47)
+    expect(level47.actions).toContain(
+      'Optional: Make Duress in a 3-socket body armor (Shael + Um + Thul) and equip it.',
+    )
+
+    const level55 = resolveBuildLevel(build, 55)
+    expect(level55.actions).toContain(
+      'Get Rhyme or Spirit in a Paladin shield and equip it.',
+    )
+    expect(level55.actions).toContain('Get Oath or a better weapon.')
+
+    const level75 = resolveBuildLevel(build, 75)
+    expect(level75.actions).toContain('Put 1 skill point into Holy Shield.')
+    expect(level75.actions).toContain('Put 3 points into Vitality and 2 into Dexterity.')
+    expect(level75.actions).toContain('Make Grief in a Phase Blade and equip it.')
+    expect(level75.actions).toContain('Make Fortitude in a body armor and equip it.')
+    expect(level75.actions.every((action) => !action.startsWith('Optional:'))).toBe(true)
   })
 })
 

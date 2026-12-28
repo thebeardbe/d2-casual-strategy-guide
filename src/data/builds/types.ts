@@ -3,6 +3,25 @@ import type { ClassId } from '../runes/types'
 
 export type BuildMode = 'softcore' | 'hardcore'
 
+export interface BuildPhase {
+  id: string
+  fromLevel: number
+  toLevel: number
+  title: string
+  play: string[]
+  wear: string[]
+  lookFor: string[]
+  derived?: boolean
+  sources: SourceRef[]
+}
+
+export interface BuildOverview {
+  why: string
+  strengths: string[]
+  goodToKnow: string[]
+  sources: SourceRef[]
+}
+
 export type GearSlot =
   | 'weapon'
   | 'offhand'
@@ -102,7 +121,13 @@ export interface GearMilestone {
   item: string
   base?: string
   runewordId?: string
+  runes?: string
+  sockets?: number
   requirement: string
+  requiredStrength?: number
+  requiredDexterity?: number
+  statCheck?: string
+  optional?: boolean
   note?: string
   derived?: boolean
   sources: SourceRef[]
@@ -132,6 +157,8 @@ export interface FarmStop {
   why: string
   players?: string
   starter?: boolean
+  derived?: boolean
+  note?: string
   sources: SourceRef[]
 }
 
@@ -143,6 +170,7 @@ export interface QuestReminder {
   reward: string
   action: string
   derived?: boolean
+  note?: string
   sources: SourceRef[]
 }
 
@@ -167,8 +195,11 @@ export interface EndgameGearOption {
   item: string
   base?: string
   runewordId?: string
+  sockets?: number
   why: string
   requirement: string
+  requiredStrength?: number
+  requiredDexterity?: number
   sources: SourceRef[]
 }
 
@@ -235,6 +266,9 @@ export interface CharacterBuild {
   summary: string
   playstyleTags: string[]
   lastLevel: number
+  overview: BuildOverview
+  howToUse: string[]
+  phases: BuildPhase[]
   sources: BuildSource[]
   skillPlan: SkillPlan
   statPlan: StatPlan
@@ -266,6 +300,14 @@ export interface ResolvedLevelNote extends Omit<LevelNote, 'sources'> {
   sources: ResolvedSourceRef[]
 }
 
+export interface ResolvedBuildPhase extends Omit<BuildPhase, 'sources'> {
+  sources: ResolvedSourceRef[]
+}
+
+export interface ResolvedBuildOverview extends Omit<BuildOverview, 'sources'> {
+  sources: ResolvedSourceRef[]
+}
+
 export interface LevelSkillPoints {
   levelUp: number
   quest: number
@@ -290,16 +332,26 @@ export interface BuildLevelPage {
   mode: BuildMode
   level: number
   summary: string
+  phase: ResolvedBuildPhase
+  actions: string[]
+  howToUse: string[]
+  overview: ResolvedBuildOverview
   skillPoints: LevelSkillPoints
   skillSteps: ResolvedSkillStep[]
   skillTotals: Record<string, number>
   skillTotal: number
   questPointScope: string
   statPoints: LevelStatPoints
+  /** Stat points spent so far, excluding class base stats. */
   statTotals: StatAllocation
+  baseStats: StatAllocation
+  /** Class base stats plus stat points spent so far. */
+  characterStats: StatAllocation
   statRuleNote?: string
   statRequirementReminder: string
   gear: ResolvedGearMilestone[]
+  currentGear: ResolvedGearMilestone[]
+  nextGear: ResolvedGearMilestone[]
   shops: ResolvedShopWindow[]
   farms: ResolvedFarmStop[]
   quests: ResolvedQuestReminder[]

@@ -135,3 +135,88 @@ describe('resolveBuildEndgame', () => {
     }
   })
 })
+
+describe('resolveBuildEndgame requirements and notes', () => {
+  const allOptions = [
+    ...page.endgame.gear,
+    ...page.endgame.mercenary.gear,
+  ].flatMap((slot) => slot.options)
+
+  it('gives endgame gear options real requirement text instead of the tooltip placeholder', () => {
+    expect(allOptions.length).toBeGreaterThan(0)
+    for (const option of allOptions) {
+      expect(option.requirement.trim(), `${option.item} requirement`).not.toBe('')
+      expect(option.requirement, `${option.item} placeholder`).not.toMatch(
+        /check the item tooltip/i,
+      )
+      if (option.base) {
+        expect(option.requirement, `${option.item} base ${option.base} numbers`).toMatch(/\d/)
+      }
+    }
+  })
+
+  it('resolves known endgame base requirements with Strength and Dexterity values', () => {
+    const weapon = page.endgame.gear.find((slot) => slot.slot === 'weapon')
+    const grief = weapon?.options.find((option) => option.item === 'Grief')
+    expect(grief).toBeDefined()
+    expect(grief?.requirement).toBe('25 Str / 136 Dex / level 54')
+    expect(grief?.requiredStrength).toBe(25)
+    expect(grief?.requiredDexterity).toBe(136)
+
+    const shield = page.endgame.gear.find((slot) => slot.slot === 'offhand')
+    const herald = shield?.options.find((option) => option.item === 'Herald of Zakarum')
+    expect(herald).toBeDefined()
+    expect(herald?.base).toBe('Gilded Shield')
+    expect(herald?.requirement).toBe('89 Str / level 38')
+    expect(herald?.requiredStrength).toBe(89)
+
+    const spirit = shield?.options.find((option) => option.item === 'Spirit')
+    expect(spirit?.sockets).toBe(4)
+    expect(spirit?.requirement).toContain('4-socket Paladin shield bases')
+    expect(spirit?.requirement).toContain('Targe 16 Str / level 3')
+    expect(spirit?.requirement).toContain('all Paladin shields have 4 sockets')
+  })
+
+  it('uses socket-aware requirements for Fortitude, Treachery and Crescent Moon', () => {
+    const body = page.endgame.gear.find((slot) => slot.slot === 'body')
+    const fortitude = body?.options.find((option) => option.item === 'Fortitude')
+    expect(fortitude?.sockets).toBe(4)
+    expect(fortitude?.requirement).toContain('4 sockets')
+    expect(fortitude?.requirement).toContain('Dusk Shroud 77')
+
+    const treachery = body?.options.find((option) => option.item === 'Treachery')
+    expect(treachery?.sockets).toBe(3)
+    expect(treachery?.requirement).toBe(
+      'Base varies for 3 sockets: Breast Plate 30, Ring Mail 36, Light Plate 41, Mage Plate 55 Str',
+    )
+
+    const mercArmor = page.endgame.mercenary.gear.find((slot) => slot.slot === 'merc-armor')
+    const mercTreachery = mercArmor?.options.find((option) => option.item === 'Treachery')
+    expect(mercTreachery?.requirement).toContain('3 sockets')
+    expect(mercTreachery?.requirement).toContain('Breast Plate 30')
+
+    const weapon = page.endgame.gear.find((slot) => slot.slot === 'weapon')
+    const crescentMoon = weapon?.options.find((option) => option.item === 'Crescent Moon')
+    expect(crescentMoon?.requirement).toContain('Crystal Sword 43')
+    expect(crescentMoon?.requirement).toContain('Broad Sword 48')
+    expect(crescentMoon?.requirement).not.toBe('Base varies: Bill 95 Str / level 25')
+  })
+
+  it('gives the Hardcore endgame note plain survivability advice without internal mode wording', () => {
+    const note = page.endgame.notes.find((entry) => /hardcore/i.test(entry.title))
+    expect(note).toBeDefined()
+    expect(note?.text).toMatch(/stack resistances beyond 75/i)
+    expect(note?.text).toMatch(/damage reduction/i)
+    expect(note?.text).toMatch(/Cannot Be Frozen/i)
+    expect(note?.text).not.toMatch(/mode\s*['"]hardcore['"]/i)
+    expect(note?.text).not.toMatch(/separate build entry/i)
+    expect(note?.title).not.toMatch(/separate build entry/i)
+
+    const strings = collectRefs(page).flatMap((ref) => [ref.label, ref.url])
+    for (const text of strings) {
+      expect(text).not.toMatch(/curated runeword list/i)
+      expect(text).not.toMatch(/mode\s*['"]hardcore['"]/i)
+      expect(text).not.toMatch(/separate build entry/i)
+    }
+  })
+})

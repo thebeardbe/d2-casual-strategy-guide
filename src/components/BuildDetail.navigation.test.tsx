@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { BuildDetail } from './BuildDetail'
 
 function renderDetail(level: number | 'endgame' | undefined) {
@@ -15,23 +15,33 @@ function renderDetail(level: number | 'endgame' | undefined) {
   return onNavigate
 }
 
+function navigationBars() {
+  const navs = screen.getAllByRole('navigation', { name: 'Level navigation' })
+  if (navs.length !== 2) throw new Error(`Expected 2 level navigation bars, got ${navs.length}`)
+  return { top: navs[0], bottom: navs[1] }
+}
+
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
 })
 
 describe('BuildDetail navigation controls', () => {
-  it('disables Previous and enables Next on level 1, and Next navigates to level 2', () => {
+  it('disables Previous and enables Next on level 1, with the bottom Next naming Level 2', () => {
     const onNavigate = renderDetail(undefined)
+    const { top, bottom } = navigationBars()
 
-    const previous = screen.getAllByRole('button', { name: 'Previous level' })
-    const next = screen.getAllByRole('button', { name: 'Next level' })
-    expect(previous).toHaveLength(2)
-    expect(next).toHaveLength(2)
-    for (const button of previous) expect(button).toBeDisabled()
-    for (const button of next) expect(button).toBeEnabled()
+    const topPrevious = within(top).getByRole('button', { name: 'Previous level' })
+    const topNext = within(top).getByRole('button', { name: 'Next level' })
+    expect(topPrevious).toBeDisabled()
+    expect(topNext).toBeEnabled()
 
-    fireEvent.click(next[0])
+    expect(within(bottom).getByRole('button', { name: 'Previous level' })).toBeDisabled()
+    const bottomNext = within(bottom).getByRole('button', { name: 'Next: Level 2' })
+    expect(bottomNext).toBeEnabled()
+    expect(bottomNext).toHaveTextContent('Next: Level 2')
+
+    fireEvent.click(bottomNext)
     expect(onNavigate).toHaveBeenCalledWith({
       kind: 'build',
       version: 'd2r-rotw',
@@ -40,12 +50,25 @@ describe('BuildDetail navigation controls', () => {
     })
   })
 
-  it('navigates from level 75 Next to endgame', () => {
-    const onNavigate = renderDetail(75)
+  it('shows adjacent level names in the bottom navigation on a middle level', () => {
+    renderDetail(2)
+    const { bottom } = navigationBars()
 
-    const next = screen.getAllByRole('button', { name: 'Next level' })
-    for (const button of next) expect(button).toBeEnabled()
-    fireEvent.click(next[0])
+    const previous = within(bottom).getByRole('button', { name: 'Previous: Level 1' })
+    const next = within(bottom).getByRole('button', { name: 'Next: Level 3' })
+    expect(previous).toHaveTextContent('Previous: Level 1')
+    expect(next).toHaveTextContent('Next: Level 3')
+  })
+
+  it('navigates from level 75 Next to endgame and labels the bottom control Endgame', () => {
+    const onNavigate = renderDetail(75)
+    const { top, bottom } = navigationBars()
+
+    expect(within(top).getByRole('button', { name: 'Next level' })).toBeEnabled()
+    const bottomNext = within(bottom).getByRole('button', { name: 'Next: Endgame' })
+    expect(bottomNext).toBeEnabled()
+    expect(bottomNext).toHaveTextContent('Next: Endgame')
+    fireEvent.click(bottomNext)
 
     expect(onNavigate).toHaveBeenCalledWith({
       kind: 'build',
@@ -57,11 +80,14 @@ describe('BuildDetail navigation controls', () => {
 
   it('navigates from endgame Previous to level 75 and disables Next', () => {
     const onNavigate = renderDetail('endgame')
+    const { top, bottom } = navigationBars()
 
-    const previous = screen.getAllByRole('button', { name: 'Previous level' })
-    const next = screen.getAllByRole('button', { name: 'Next level' })
-    for (const button of next) expect(button).toBeDisabled()
-    fireEvent.click(previous[0])
+    expect(within(top).getByRole('button', { name: 'Next level' })).toBeDisabled()
+    expect(within(bottom).getByRole('button', { name: 'Next level' })).toBeDisabled()
+    const bottomPrevious = within(bottom).getByRole('button', { name: 'Previous: Level 75' })
+    expect(bottomPrevious).toBeEnabled()
+    expect(bottomPrevious).toHaveTextContent('Previous: Level 75')
+    fireEvent.click(bottomPrevious)
 
     expect(onNavigate).toHaveBeenCalledWith({
       kind: 'build',

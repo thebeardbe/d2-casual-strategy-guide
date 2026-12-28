@@ -1,4 +1,5 @@
 import type { BuildSource, SourceRef } from '../types'
+import { D2DATA_SOURCE_ID, D2DATA_SOURCE_URL } from '../itemRequirements'
 
 export const SOURCE = {
   zealotGuide: 'mrllama-zealot-guide',
@@ -8,6 +9,7 @@ export const SOURCE = {
   hell: 'mrllama-hell-playthrough',
   maxrollZealot: 'maxroll-zeal-paladin',
   maxrollLeveling: 'maxroll-paladin-leveling',
+  d2data: D2DATA_SOURCE_ID,
 } as const
 
 export type SourceId = (typeof SOURCE)[keyof typeof SOURCE]
@@ -55,6 +57,13 @@ export const SOURCES: BuildSource[] = [
     kind: 'article',
     author: 'Jymnasium',
     updated: '2026-11-13',
+  },
+  {
+    id: SOURCE.d2data,
+    label: 'blizzhackers/d2data (Diablo II data files)',
+    url: D2DATA_SOURCE_URL,
+    kind: 'article',
+    author: 'blizzhackers',
   },
   {
     id: SOURCE.maxrollLeveling,

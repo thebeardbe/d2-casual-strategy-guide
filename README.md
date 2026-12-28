@@ -217,23 +217,32 @@ builds overview at `#/<version>/builds` shows build cards with All, Softcore and
 Hardcore mode chips, plus class chips once more than one class exists. Versions
 without builds show a short empty state.
 
-A build page resolves the build and shows its name, class, mode, version,
-summary and playstyle tags, with a back link to the builds overview. A missing
-level is treated as level 1. Previous and Next buttons with visible arrows and
-aria-labels sit above and below the content, a level picker jumps to levels 1 to
-75 or Endgame, and Left and Right arrow keys move between pages when focus is
-not in a form control. Escape returns to the builds overview. Level pages render
-the Level N heading and an accessible `Level N of 75` status, any respec callout,
-then Points at this level (skills, stat allocation, cumulative totals, stat
-rule and requirement reminder), Gear, Shop, Farm, Quests, Notes and Sources.
-Secondary sections use collapsible details elements. Endgame pages render the
-summary, skill plan, stat targets, per-slot gear grouped by budget, mid and best
-tiers, mercenary plan and gear, breakpoints, farming spots, notes and sources.
-Responsive styles live in `src/styles/builds.css` and reuse the existing dark
-surface, gold accents, underlined headings and details styling. At the level 30
-respec the skill line reads `Skill points to place: 33 (respec).` so it matches
-the listed steps and the respec callout. Level pages assign only the four
-Normal-difficulty quest skill points (Den of Evil +1, Radament +1, Izual +2);
+A build page resolves the build, shows a back link to the builds overview, and
+keeps Previous and Next buttons with visible arrows and aria-labels above and
+below the content. A level picker jumps to levels 1 to 75 or Endgame, Left and
+Right arrow keys move between pages when focus is not in a form control, and
+Escape returns to the builds overview. A missing level is treated as level 1.
+Level 1 uses the full build header with the build name, class, mode, version,
+summary, playstyle tags and a collapsed About this build fold (why, strengths
+and good to know); later levels use a compact header with the build name, class,
+mode, version, phase title and level progress.
+
+Each level page starts with the Do this at level N checklist, followed by the
+phase title, How to play, Wear and look out for (with Wearing now and Coming up
+entries and their citations), Skills, Stats with points-spent and character-stat
+base boxes, Gear with requirement numbers and stat checks, compact active Shop,
+Farm and Quest cards, Notes, and collapsed Sources for level N and How this
+plan works folds. Secondary sections use collapsible details elements. Endgame
+pages render the summary, skill plan, stat targets, per-slot gear grouped by
+budget, mid and best tiers, mercenary plan and gear, breakpoints, farming spots,
+notes and sources. Responsive styles live in `src/styles/builds.css` and reuse
+the existing dark surface, gold accents, underlined headings and details
+styling. The stat plan accounts for Lam Esen's Tome 5 stat points from level 25
+onward, so the level 30 respec has 150 points (58 Dexterity and 92 Vitality)
+and level 75 has 148 Dexterity and 227 Vitality. At the level 30 respec the
+skill line and callout report 33 skill points and 150 stat points. Level pages
+assign only the four Normal-difficulty quest skill points (Den of Evil +1,
+Radament +1, Izual +2);
 the Nightmare and Hell versions of Den of Evil, Radament and Izual add 4 further
 skill points, unassigned on level pages and covered by the endgame remaining
 plan. Both level and endgame pages carry a `questPointScope` note saying this,

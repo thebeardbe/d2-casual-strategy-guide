@@ -8,6 +8,8 @@ import type {
   SourceRef,
 } from '../types'
 import { SOURCE, src } from './sources'
+import { baseRequirement } from '../itemRequirements'
+import { findRunewordById } from '../../runes/runewords'
 
 const maxroll = () => src(SOURCE.maxrollZealot)
 const maxrollLeveling = () => src(SOURCE.maxrollLeveling)
@@ -21,15 +23,28 @@ function opt(
   item: string,
   why: string,
   sources: SourceRef[],
-  extra?: { base?: string; runewordId?: string; requirement?: string },
+  extra?: { base?: string; runewordId?: string; requirement?: string; sockets?: number },
 ): EndgameGearOption {
+  const sockets = extra?.sockets ?? (extra?.runewordId ? findRunewordById(extra.runewordId)?.sockets : undefined)
+  const requirement = extra?.requirement
+    ? { requirement: extra.requirement }
+    : extra?.base
+      ? baseRequirement(extra.base, sockets)
+      : { requirement: 'No single base is pinned; use the base you find.' }
   return {
     tier,
     item,
     ...(extra?.base ? { base: extra.base } : {}),
     ...(extra?.runewordId ? { runewordId: extra.runewordId } : {}),
+    ...(sockets !== undefined ? { sockets } : {}),
     why,
-    requirement: extra?.requirement ?? 'Check the item tooltip for Strength and Dexterity; re-check 75% block with Holy Shield on.',
+    requirement: requirement.requirement,
+    ...(requirement.requiredStrength !== undefined
+      ? { requiredStrength: requirement.requiredStrength }
+      : {}),
+    ...(requirement.requiredDexterity !== undefined
+      ? { requiredDexterity: requirement.requiredDexterity }
+      : {}),
     sources,
   }
 }
@@ -55,8 +70,8 @@ const offhand = slot('offhand', 'Shield', [
   opt('budget', "Ancient's Pledge", 'Cheap all-resist shield; MrLlamaSC puts it in a Paladin shield for extra resistances.', [guide(855), normal(6739), src(SOURCE.paladinLeveling, 447)], { base: '3-socket Paladin shield', runewordId: 'ancients-pledge' }),
   opt('budget', 'Rhyme', 'Cannot Be Frozen and cheap resists. MrLlamaSC aims for it in a 2-socket Paladin shield.', [guide(855), nightmare(1289), normal(9373), maxroll()], { base: '2-socket Paladin shield', runewordId: 'rhyme' }),
   opt('mid', 'Spirit', 'Skills, FCR, mana and resistances on a Paladin shield; Maxroll levels with it and MrLlamaSC mentions Spirit in Paladin shields.', [maxrollLeveling(), hell(93), normal(73), maxroll()], { base: '4-socket Paladin shield', runewordId: 'spirit' }),
-  opt('mid', 'Sanctuary', 'MrLlamaSC shows a Sanctuary in a Paladin shield with 115 all resistances. It is not in the curated runeword list so there is no runeword link.', [guide(862)], { base: 'Paladin shield' }),
-  opt('best', 'Herald of Zakarum', 'MrLlamaSC says Herald of Zakarum also works; Maxroll calls it the best shield for stacking resistances.', [guide(556), maxroll()], { base: 'Auric shield' }),
+  opt('mid', 'Sanctuary', 'MrLlamaSC shows a Sanctuary in a Paladin shield with 115 all resistances.', [guide(862)], { base: 'Paladin shield' }),
+  opt('best', 'Herald of Zakarum', 'MrLlamaSC says Herald of Zakarum also works; Maxroll calls it the best shield for stacking resistances.', [guide(556), maxroll()], { base: 'Gilded Shield' }),
   opt('best', 'Exile', 'Life Tap, Freeze target and plus maximum resistances. MrLlamaSC calls Exile really nice; Maxroll lists it as a top shield option.', [guide(549), maxroll()], { base: 'Paladin shield' }),
   opt('best', 'Phoenix', 'Redemption aura for survivability and corpse control. MrLlamaSC lists it as a safer shield and Maxroll notes it for Nihlathak.', [guide(626), maxroll()], { base: 'Paladin shield' }),
 ])
@@ -134,7 +149,7 @@ const charms = slot('charms', 'Charms', [
 ])
 
 const weaponSwap = slot('weapon-swap', 'Weapon swap', [
-  opt('budget', 'Staff of Teleportation', 'Shop Ormus between level 20 and 23 and use it for Teleport charges until Enigma.', [maxrollLeveling(), normal(5374), normal(6239), maxroll()]),
+  opt('budget', 'Staff of Teleportation', 'Shop Ormus between level 20 and 23 and use it for Teleport charges until Enigma.', [maxrollLeveling(), normal(5374), normal(6239), maxroll()], { base: 'staff with Teleport charges' }),
   opt('mid', "Naj's Puzzler or Wizardspike", 'Maxroll lists Naj\'s Puzzler for Teleport charges and Wizardspike for Faster Cast Rate on swap.', [maxroll()]),
   opt('mid', 'Spirit offhand', 'Skills, FCR and resistances on the swap; Maxroll lists Spirit as the swap shield.', [maxroll()], { base: '4-socket Paladin shield', runewordId: 'spirit' }),
   opt('best', 'Call to Arms', 'Battle Command and Battle Orders on swap; Maxroll lists it first for the weapon swap.', [maxroll()], { base: 'sword, axe or mace', runewordId: 'call-to-arms' }),
@@ -144,10 +159,10 @@ const mercGear: EndgameGearSlot[] = [
   slot('merc-weapon', 'Mercenary weapon', [
     opt('budget', 'Insight', 'MrLlamaSC uses Insight mainly for mercenary damage; Maxroll lists Insight as an early merc weapon and notes it works on Act 2 Might.', [guide(1014), nightmare(6825), maxroll()], { base: '4-socket polearm', runewordId: 'insight' }),
     opt('budget', 'Obedience', 'Massive damage for the mercenary; MrLlamaSC and Maxroll list it as a cheap option.', [guide(1023), nightmare(1207), maxroll()], { base: '5-socket polearm', runewordId: 'obedience' }),
-    opt('mid', 'Lawbringer', 'Decrepify and Battle Cry make the Starter mercenary safe and break physical immunes. Maxroll prefers it in the Starter setup. Not in the curated runeword list.', [maxroll(), nightmare(1185)], { base: 'sword' }),
+    opt('mid', 'Lawbringer', 'Decrepify and Battle Cry make the Starter mercenary safe and break physical immunes. Maxroll prefers it in the Starter setup.', [maxroll(), nightmare(1185)], { base: 'sword' }),
     opt('best', "The Reaper's Toll", 'Decrepify procs for -50% enemy physical resistance; Maxroll Standard mercenary weapon and MrLlamaSC lists it too.', [maxroll(), guide(993)]),
-    opt('best', 'Pride', 'Might aura for extra damage; MrLlamaSC lists Pride as a mercenary option. Not in the curated runeword list.', [guide(999)], { base: 'polearm' }),
-    opt('best', 'Breath of the Dying', 'MrLlamaSC lists Breath of the Dying as a mercenary weapon option.', [guide(991)], { base: 'ethereal weapon', runewordId: 'breath-of-the-dying' }),
+    opt('best', 'Pride', 'Might aura for extra damage; MrLlamaSC lists Pride as a mercenary option.', [guide(999)], { base: 'polearm' }),
+    opt('best', 'Breath of the Dying', 'MrLlamaSC lists Breath of the Dying as a mercenary weapon option.', [guide(991)], { base: 'Ethereal Berserker Axe', runewordId: 'breath-of-the-dying' }),
   ]),
   slot('merc-armor', 'Mercenary armor', [
     opt('budget', 'Smoke', 'Cheap resistances; MrLlamaSC and Maxroll list it for the mercenary.', [guide(1061), maxroll()], { base: '2-socket body armor', runewordId: 'smoke' }),
@@ -214,7 +229,7 @@ const farmingSpots: FarmStop[] = [
 
 export const ENDGAME: BuildEndgame = {
   summary:
-    "Physical Zeal Paladin using Fanaticism. Maxroll's Season 16 guide assumes level 75 before transitioning and calls the Zealer a strong all-round farmer and Uber killer; MrLlamaSC's 2021 guide calls it one of the best melee builds in the game and great for solo play.",
+    'You are a physical Zeal Paladin powered by Fanaticism. You hit fast, crush bosses with Smite and Crushing Blow, and farm almost anywhere once your gear is ready.',
   summarySources: [maxroll(), guide(1139), guide(1152)],
   skillPlan: {
     currentAt75:
@@ -311,8 +326,8 @@ export const ENDGAME: BuildEndgame = {
       sources: [maxroll()],
     },
     {
-      title: 'Hardcore is a separate build entry',
-      text: "Maxroll has Hardcore gear and skill notes (stacked resistances, damage reduction, Thundergod's Vigor, Crown of Ages, Stormshield). Hardcore is planned as its own build entry with mode 'hardcore', not a toggle on this softcore build.",
+      title: 'Hardcore survivability',
+      text: "In Hardcore stack resistances beyond 75, aim for around 175 total in Hell, and add 85 extra resistance to negate Conviction and Lower Resist. Cap damage reduction with Crown of Ages, Enigma, Herald of Zakarum and Verdungo's Hearty Cord or String of Ears, or use Stormshield for 35% damage reduction. Equip Thundergod's Vigor for Burning Souls in Worldstone Keep and Throne of Destruction, and keep Cannot Be Frozen on your gear.",
       sources: [maxroll()],
     },
   ],

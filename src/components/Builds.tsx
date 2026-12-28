@@ -31,12 +31,11 @@ export function Builds({ version }: BuildsProps) {
   return (
     <article className="page builds">
       <header className="page__header">
-        <h1 className="page__title">Character Planner</h1>
-        <h2 className="builds__subheading">Builds</h2>
+        <h1 className="page__title">Builds</h1>
         <p className="page__lede">
-          Pick a build and follow it level by level. Each page shows where to put your skill and
-          stat points, what gear to wear, and where to shop or farm next. Only builds for the
-          selected game version are listed here.
+          Pick a build and follow it level by level. You will see what to do, what to wear and
+          what to look out for at every level, with only builds for the selected game version
+          listed here.
         </p>
       </header>
 
