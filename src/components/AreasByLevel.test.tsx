@@ -53,7 +53,8 @@ describe('Areas by level page', () => {
     expect(screen.getByLabelText('Difficulty')).toHaveValue('normal')
     expect(screen.getByLabelText('Minimum area level')).toHaveValue('1')
     expect(screen.getByLabelText('Maximum area level')).toHaveValue('99')
-    expect(screen.getByText('Act V areas are not in the map codex yet.')).toBeInTheDocument()
+    expect(screen.getByText(/Act V areas are not in the map/)).toBeInTheDocument()
+    expect(screen.getByRole('article')).not.toHaveTextContent(/codex/i)
 
     const table = screen.getByRole('table')
     expect(

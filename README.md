@@ -61,17 +61,23 @@ Start by picking a version. The destination menu then leads to three sections:
   endgame line, the full class list (or Mercenary item), and the mercenary
   labels. Stats renders an HTML table with one column per item for by-item words
   (a header row plus one body row of stat lists) and a plain list otherwise. Base
-  is a collapsible section with the short base, `baseExamples` as a list, an
-  optional `baseNote`, vendor tips where they apply, **What to get and where**
-  (per-base-kind and socket-count examples from `socketGuide.ts` with optional
-  Show Normal areas level 26–40 and other area links), then **Sockets: the
-  rules** (item level, Larzuk, cube recipes filtered to the runeword's usable
-  item kinds, the white/superior rule and sources). Corrected base facts use the
-  verified item-level caps: Mage Plate 60+ (3 sockets), Dusk Shroud 65+ (4),
-  Archon Plate 84+ (4), Monarch 72+ (4, level 54 to wear), Sacred Targe 63+ (4,
-  level 47 to wear), and elite bases such as Colossus Blade and Berserker Axe
-  from area level 85. The Hel + Town Portal rune-removal advice is deferred to a
-  separate sockets page (see NOTES.md). The builds placeholder and source links
+  is a collapsible section: the requirement line (`What you need: N sockets in
+  <base>.`), an optional `baseNote`, vendor tips where they apply, **Where to get
+  it** (a nested list per item with Larzuk / Find / Buy and Area links such as
+  Show Normal areas 26–28), **Cube instead** (one recipe line per usable item
+  kind with the known socket odds and item-level cap note), then the one-line
+  `Base: white normal or superior only, exactly N sockets.` rule and sources.
+  There is no generic Sockets rules block and no 1–25 / 26–40 / 41+ lecture on
+  runeword pages; item level is explained once inline at first use. The short
+  `base` phrase is what cards and the requirement line show, with qualifiers
+  moved into `baseNote`. Item advice lives in the `ITEM_GUIDES` library in
+  `src/data/runes/itemGuides.ts`, mapped explicitly for all 59 words in
+  `src/data/runes/runewordGuides.ts`. Verified base facts used include Mage Plate
+  60+ (3 sockets), Dusk Shroud 65+ (4), Archon Plate 84+ (4), Monarch 72+ (4,
+  character level 54 to wear), Sacred Targe 63+ (4, character level 47 to wear),
+  and elite bases such as Colossus Blade and Berserker Axe from area level 85.
+  The Hel + Town Portal rune-removal advice is deferred to a separate sockets
+  page (see NOTES.md). The builds placeholder and source links
   sit at the bottom. Filter by class (including the Warlock in Reign of the
   Warlock) or by character level. A separate mercenaries page (which merc to
   pick and when) is deferred (see NOTES.md).
@@ -82,6 +88,15 @@ Start by picking a version. The destination menu then leads to three sections:
 npm install
 npm run dev        # http://localhost:5173
 ```
+
+### Analytics
+
+Analytics are off unless both `VITE_UMAMI_SRC` and `VITE_UMAMI_WEBSITE_ID` are
+set. Copy `.env.example` to `.env` and fill them in; `.env` and `.env.local` are
+git-ignored, while `.env.example` stays tracked. When both values are present,
+`src/lib/analytics.ts` appends the deferred Umami script to `document.head`
+before React renders. A build without `.env` still succeeds and simply skips the
+tracker (with one console warning at runtime).
 
 Gates:
 
@@ -117,7 +132,10 @@ npm run docker:run               # docker run --rm -p 8080:80 d2-map-codex
 ```
 
 The image is a two-stage build: Node 24 compiles and typechecks the site, then
-only the built files are copied into `nginx:alpine` (~75 MB). The container runs
+only the built files are copied into `nginx:alpine` (~75 MB). The build stage
+copies the rest of the build context after `npm ci`, so a local `.env` is seen
+by Vite and baked into the bundle when present; a build without `.env` still
+succeeds. The container runs
 read-only with a `no-new-privileges` policy, serves gzip-compressed assets,
 caches hashed bundles for a year, and exposes `/healthz` for the built-in
 healthcheck. No runtime configuration or volumes are needed.
@@ -196,8 +214,13 @@ src/
       baseFind.ts        baseNote text keyed by runeword id
       pd2Stats.ts        PD2 stat lines and version-aware shortlist versions, keyed by runeword id
       statsByItem.ts     per-item classic and PD2 stat tables for words whose mods differ by base
-      socketGuide.ts     per-kind/socket examples, item kinds, filtered cube recipes, rules and sources
+      itemGuides.ts      ITEM_GUIDES library of per-item Larzuk / Find / Buy advice
+      runewordGuides.ts  explicit per-word guide mapping and cube recipe lines
+      areaLinks.ts       clipped area-level links and labels
+      baseKinds.ts       usable item kinds for cube recipes
+      socketGuide.ts     shared exports, shortlist and socket guide sources
   lib/
+    analytics.ts         Umami tracker loader from VITE_UMAMI_* env values
     layout.ts            chart geometry: node rectangles and arrow polygons
     route.ts             version-first hash routing
     version.ts           version ids, labels and localStorage persistence
@@ -247,24 +270,23 @@ Runewords live in version source files: classic entries in `runewords-early.ts`,
 PD2 custom runewords in `runewords-pd2.ts`. `runewords.ts` composes them all and
 filters by version with `runewordsForVersion`; the overview views sort by
 required level and name instead of grouping by stage. Each entry has its rune
-order, socket count, a short `base`, `baseExamples` (a list of concrete base
-examples shown under Base), an optional `baseNote`, a version-aware `shortlist`
-list of `VersionId`s (the versions where the word belongs in Most used), a
-`baseKinds` marker used to pick socketing examples, `itemKinds`
-(weapon/armor/helm/shield) used to filter cube recipes, required level, class
-and mercenary tags, a useful-until window with `untilLevel`, short `untilLabel`
-and full `until`/`replacedBy` text, optional vendor advice, key `stats`, optional
-`statsByItem` / `pd2Stats` / `pd2StatsByItem` tables, a short `why` line,
-`versions` and source links. `baseNote` text lives in
-`src/data/runes/baseFind.ts`, keyed by runeword id.
-`src/data/runes/socketGuide.ts` maps each base kind and socket count to concrete
-examples (each optionally carrying area-level links), derives item kinds for
-filtered cube recipes, and exports the shared socketing rules and sources.
+order, socket count, a short `base` phrase (used on cards and in the requirement
+line), an optional `baseNote` for qualifiers, a version-aware `shortlist` list of
+`VersionId`s (the versions where the word belongs in Most used), `itemKinds`
+(weapon/armor/helm/shield) used for cube recipes, required level, class and mercenary tags, a useful-until window with `untilLevel`, short
+`untilLabel` and full `until`/`replacedBy` text, optional vendor advice, key
+`stats`, optional `statsByItem` / `pd2Stats` / `pd2StatsByItem` tables, a short
+`why` line, `versions` and source links. `baseNote` text lives in
+`src/data/runes/baseFind.ts`, keyed by runeword id. The detail page renders the
+Base requirement line, optional baseNote, vendor tips, **Where to get it**,
+**Cube instead**, the white/superior Base line and sources.
+`src/data/runes/itemGuides.ts` holds the reusable `ITEM_GUIDES` library (name,
+Larzuk, Find, Buy and area-level links), `src/data/runes/runewordGuides.ts` maps
+every runeword id explicitly to its guide keys and derives the per-word cube
+lines, and `src/data/runes/areaLinks.ts` clips and labels Areas by level links.
 `src/data/runes/pd2Stats.ts` holds the PD2 stat lines and shortlist versions
 keyed by runeword id; `src/data/runes/statsByItem.ts` holds the per-item classic
-and PD2 tables. The detail page renders base examples and notes inside the
-collapsible Base section together with vendor tips, What to get and where, and
-Sockets: the rules.
+and PD2 tables.
 
 PD2 changes many classic runewords without changing their rune order or base.
 For those entries the `stats` field keeps the classic LoD and D2R values, and

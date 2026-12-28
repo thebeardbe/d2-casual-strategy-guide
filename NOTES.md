@@ -29,17 +29,21 @@
   Legacy `#/areas/...` resolves via the stored version; unknown difficulty or
   range falls back to the unfiltered page. Act V areas are still missing from
   the map codex, so the page notes that and only lists Acts I to IV.
-- **Socketing guidance**: the collapsible Base section now runs base line,
-  base examples, optional `baseNote`, vendor tips, **What to get and where** and
-  **Sockets: the rules** (then sources). `socketGuide.ts` derives usable
-  `itemKinds` (weapon/armor/helm/shield) from the base and filters the cube
-  recipe lines to those kinds only. Examples are concrete item/area-level advice
-  with optional links to Areas by level; verified caps used include Monarch 72+
-  (character level 54), Sacred Targe 63+ (level 47), Mage Plate 60+ (caps 3),
-  Dusk Shroud 65+ (caps 4), Archon Plate 84+ (caps 4), and Colossus Blade and
-  Berserker Axe from area level 85. The Hel + Town Portal rune-removal line was
-  removed from runeword pages. A separate sockets page is deferred to cover rune
-  removal and Larzuk versus the cube in general.
+- **Socketing guidance**: the collapsible Base section now runs the requirement
+  line (`What you need: N sockets in <base>.`), optional `baseNote`, vendor tips,
+  **Where to get it** (nested per-item Larzuk / Find / Buy lists with Area links),
+  **Cube instead** (recipe line per usable item kind with known odds and
+  item-level cap note), then the one-line white/superior Base rule and sources.
+  There is no generic Sockets rules block and no item-level 1–25 / 26–40 / 41+
+  lecture on runeword pages. `ITEM_GUIDES` in `itemGuides.ts` holds the item
+  advice, `RUNEWORD_GUIDES` in `runewordGuides.ts` maps all 59 words explicitly,
+  and cube lines derive from `itemKinds` (weapon/armor/helm/shield). Verified
+  caps used include Monarch 72+ (character level 54), Sacred Targe 63+ (level
+  47), Mage Plate 60+ (caps 3), Dusk Shroud 65+ (caps 4), Archon Plate 84+
+  (caps 4), and Colossus Blade and Berserker Axe from area level 85. The Hel +
+  Town Portal rune-removal line was removed from runeword pages. A separate
+  sockets page is deferred to cover rune removal and Larzuk versus the cube in
+  general.
 - **Runes page**: the recipe under each rune name is derived from the previous
   rune's upgrade data and shows only the ingredients; weapon and armor effects
   are `string[]` lists. Found from now starts at Normal Act I for El to Ral,
@@ -59,10 +63,9 @@
   curated entries across LoD, D2R (including Reign of the Warlock) and PD2 in
   two sorted views: Most used (now a version-aware `shortlist`) and All runewords.
   The detail page puts Why use it first, collapses Useful for and Base, and shows
-  PD2 stat lines directly in Stats; Base carries `baseExamples`, optional
-  `baseNote`, vendor tips, What to get and where, and Sockets: the rules with
-  per-base-kind examples from `socketGuide.ts`. The old Early/Mid/Endgame
-  grouping is no
+  PD2 stat lines directly in Stats; Base carries the requirement line, optional
+  `baseNote`, vendor tips, Where to get it, Cube instead, the white/superior
+  line and sources. The old Early/Mid/Endgame grouping is no
   longer shown on the overview; `stage` stays in the data for the detail meta
   line.
 - **Version coverage**: each runeword carries a `versions` list. The classic 24

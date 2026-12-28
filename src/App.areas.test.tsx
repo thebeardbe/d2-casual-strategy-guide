@@ -34,7 +34,8 @@ describe('App Areas by level routes', () => {
     loadAt('#/d2r-rotw/areas')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Areas by level' })).toBeInTheDocument()
-    expect(screen.getByText('Act V areas are not in the map codex yet.')).toBeInTheDocument()
+    expect(screen.getByText(/Act V areas are not in the map/)).toBeInTheDocument()
+    expect(screen.getByRole('article')).not.toHaveTextContent(/codex/i)
     const totalAreas = availableActs.reduce((sum, act) => sum + act.areas.length, 0)
     expect(screen.getAllByRole('row')).toHaveLength(totalAreas + 1)
     const nav = sectionsNav()

@@ -15,7 +15,6 @@ function entry(
   runes: string[],
   sockets: number,
   base: string,
-  baseExamples: string[],
   level: number,
   stats: string[],
   why: string,
@@ -31,7 +30,6 @@ function entry(
     runes,
     sockets,
     base,
-    baseExamples,
     ...(BASE_NOTES[id] ? { baseNote: BASE_NOTES[id] } : {}),
     ...runewordMeta(id, base),
     level,
@@ -56,7 +54,6 @@ export const earlyRunewords: Runeword[] = [
     ['Tal', 'Eth'],
     2,
     'body armor',
-    ['Quilted Armor', 'Leather Armor', 'Hard Leather Armor', 'Studded Leather'],
     17,
     [
       '+25% Faster Run/Walk',
@@ -84,7 +81,6 @@ export const earlyRunewords: Runeword[] = [
     ['Tir', 'El'],
     2,
     'axes, maces or swords',
-    ['Flail', 'Scimitar'],
     13,
     [
       '25% Increased Attack Speed',
@@ -111,7 +107,6 @@ export const earlyRunewords: Runeword[] = [
     ['Nef', 'Tir'],
     2,
     'helms',
-    ['Cap'],
     13,
     [
       '+50% Enhanced Defense',
@@ -134,7 +129,6 @@ export const earlyRunewords: Runeword[] = [
     ['Tir', 'Ral'],
     2,
     'staves',
-    ['Short Staff', 'Staff with +3 to Fire Ball (Sorceress)'],
     19,
     [
       '+3 to Fire Skills',
@@ -166,7 +160,6 @@ export const earlyRunewords: Runeword[] = [
     ['Ith', 'El', 'Eth'],
     3,
     'melee weapons',
-    ['Flail'],
     15,
     [
       '+33% Enhanced Damage',
@@ -194,7 +187,6 @@ export const earlyRunewords: Runeword[] = [
     ['Ral', 'Ort', 'Tal'],
     3,
     'shields',
-    ['Kite Shield', 'Large Shield'],
     21,
     [
       '+50% Enhanced Defense',
@@ -218,7 +210,6 @@ export const earlyRunewords: Runeword[] = [
     ['Amn', 'Tir'],
     2,
     'melee weapons',
-    ['Brandistock (for an Act II mercenary)', 'Scimitar'],
     25,
     [
       '+35% Enhanced Damage',
@@ -244,7 +235,6 @@ export const earlyRunewords: Runeword[] = [
     ['Ort', 'Sol'],
     2,
     'helms',
-    ['Any 2-socket helm', 'Barbarian helm with +skills', 'Druid pelt with +skills'],
     27,
     [
       '+1 to All Skills',
@@ -270,7 +260,6 @@ export const earlyRunewords: Runeword[] = [
     ['Shael', 'Eth'],
     2,
     'shields',
-    ['Bone Shield', 'Preserved Head', 'Targe'],
     29,
     [
       '+40% Faster Block Rate',
@@ -296,8 +285,7 @@ export const earlyRunewords: Runeword[] = [
     'Spirit',
     ['Tal', 'Thul', 'Ort', 'Amn'],
     4,
-    'swords, or shields (Paladin shields from level 25, other shields from level 54)',
-    ['Crystal Sword', 'Monarch'],
+    'sword or shield',
     25,
     [],
     'The best value runeword in the game: skills, cast rate, hit recovery, life and mana. A 4-socket sword in Normal or a Monarch shield in Hell covers most builds.',
@@ -316,7 +304,6 @@ export const earlyRunewords: Runeword[] = [
     ['Ral', 'Tir', 'Tal', 'Sol'],
     4,
     'polearms, staves or missile weapons',
-    ['Any 4-socket polearm', 'Colossus Voulge', 'Thresher', 'Giant Thresher'],
     27,
     [
       'Level 12-17 Meditation Aura when equipped',
@@ -347,7 +334,6 @@ export const earlyRunewords: Runeword[] = [
     ['Nef', 'Lum'],
     2,
     'body armor',
-    ['Any 2-socket body armor', 'Mage Plate', 'Dusk Shroud'],
     37,
     [
       '+20% Faster Hit Recovery',

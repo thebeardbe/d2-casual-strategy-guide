@@ -105,20 +105,37 @@ describe('Runeword detail page', () => {
     expect(listAfterHeading(useful, 'On a mercenary')).toEqual([])
 
     expect(stats).toHaveTextContent('+3 to Fire Skills')
-    const baseExamples = base.querySelector('.runeword-detail__details-body > ul')
-    expect(baseExamples?.tagName).toBe('UL')
-    expect([...(baseExamples?.querySelectorAll('li') ?? [])].map((item) => item.textContent)).toEqual(
-      leaf.baseExamples,
-    )
-    expect(base).toHaveTextContent('2-socket staves')
+    expect(base).toHaveTextContent('Base: 2-socket staves')
+    expect(base).toHaveTextContent('What you need: 2 sockets in staves.')
     expect(base).toHaveTextContent(leaf.baseNote!)
-    expect(base.querySelector('.runeword-detail__find')).toBeNull()
-    expect(base).not.toHaveTextContent('Where to get it:')
-    expect(base).toHaveTextContent('What to get and where')
     expect(base).toHaveTextContent(
-      'Buy a 2-socket staff from Akara in Act I Normal or Drognan in Act II Normal.',
+      'Akara (Act I Normal) and Drognan (Act II Normal) sell 2-socket staves',
     )
-    expect(base).toHaveTextContent('Sockets: the rules')
+    const whereHeading = [...base.querySelectorAll('h3')].find(
+      (heading) => heading.textContent?.trim() === 'Where to get it',
+    )
+    expect(whereHeading).toHaveClass('runeword-detail__subheading')
+    const itemLevelLine = whereHeading?.nextElementSibling as HTMLElement
+    expect(itemLevelLine).toHaveTextContent(
+      'Item level is the area level where the item dropped.',
+    )
+    const guideList = itemLevelLine?.nextElementSibling as HTMLElement
+    expect(guideList.tagName).toBe('UL')
+    expect(guideList).toHaveTextContent('Staff')
+    expect(guideList).toHaveTextContent('Larzuk:')
+    expect(guideList).toHaveTextContent('Find:')
+    expect(guideList).toHaveTextContent('Buy:')
+    const cubeHeading = [...base.querySelectorAll('h3')].find((heading) =>
+      heading.textContent?.startsWith('Cube instead'),
+    )
+    expect(cubeHeading).toHaveTextContent('Cube instead (white normal weapon, not Superior):')
+    expect(cubeHeading?.nextElementSibling).toHaveTextContent(
+      'weapon + Ral + Amn + Perfect Amethyst',
+    )
+    expect(base).toHaveTextContent('Base: white normal or superior only, exactly 2 sockets.')
+    expect(base).not.toHaveTextContent('What to get and where')
+    expect(base).not.toHaveTextContent('Sockets: the rules')
+    expect(base).not.toHaveTextContent(/codex/i)
 
     expect(screen.getByText('Builds that use this runeword: links coming in a later update.')).toBeInTheDocument()
     for (const source of RUNEWORD_PAGE_SOURCES) {

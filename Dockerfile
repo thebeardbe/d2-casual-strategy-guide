@@ -9,9 +9,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
-COPY tsconfig.json tsconfig.app.json tsconfig.node.json vite.config.ts index.html ./
-COPY public ./public
-COPY src ./src
+# Copy the rest of the build context so a local .env is available to Vite.
+COPY . .
 
 # tsc -b typechecks as part of the build, so a type error fails the image.
 RUN npm run build

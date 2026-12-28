@@ -8,12 +8,12 @@ import {
 } from '../data/runes/runewords'
 import {
   SOCKET_GUIDE_SOURCES,
-  SOCKET_RULES,
   areaLinkLabel,
-  areaLinksFor,
-  cubeRecipesFor,
-  socketExamplesFor,
+  cubeGuidesFor,
+  itemGuidesFor,
+  itemKindsFor,
 } from '../data/runes/socketGuide'
+import type { CubeGuideLine, ItemGuide } from '../data/runes/socketGuide'
 import type { RunewordStage } from '../data/runes/types'
 import { VERSION_LABELS, type VersionId } from '../lib/version'
 import { RunewordLinkedText, RunewordRuneOrder } from './RunewordShared'
@@ -30,66 +30,79 @@ interface RunewordDetailProps {
   runewordId: string
 }
 
-function BaseSocketGuide({
-  word,
-  version,
-}: {
-  word: NonNullable<ReturnType<typeof findRunewordById>>
-  version: VersionId
-}) {
-  const examples = socketExamplesFor(word)
-  const recipes = cubeRecipesFor(word)
+function baseWithArticle(base: string): string {
+  if (!base.includes(' or ')) return base
+  return base
+    .split(' or ')
+    .map((part) => {
+      const trimmed = part.trim()
+      if (trimmed === 'body armor' || trimmed.endsWith('s')) return trimmed
+      return `a ${trimmed}`
+    })
+    .join(' or ')
+}
+
+function cubeHeading(word: { id: string; base: string; itemKinds?: string[] }): string {
+  const kinds = word.itemKinds ?? itemKindsFor(word.id, word.base)
+  if (kinds.length === 1) return `white normal ${kinds[0]}, not Superior`
+  return 'white normal base, not Superior'
+}
+
+function GuideList({ guides, version }: { guides: ItemGuide[]; version: VersionId }) {
   return (
-    <>
-      <h3 className="runeword-detail__subheading">What to get and where</h3>
-      <ul className="runeword-detail__list">
-        {examples.map((example) => {
-          const links = areaLinksFor(example)
-          return (
-            <li key={example.text}>
-              {example.text}
-              {links.map((area, index) => (
-                <span key={`${area.difficulty}-${area.min}-${area.max}`}>
-                  {index === 0 ? ' ' : ' and '}
-                  <a
-                    href={`#/${version}/areas/${area.difficulty}/${area.min}-${area.max}`}
-                  >
-                    {areaLinkLabel(area)}
-                  </a>
-                </span>
-              ))}
-            </li>
-          )
-        })}
-      </ul>
-      <h3 className="runeword-detail__subheading">Sockets: the rules</h3>
-      <ul className="runeword-detail__list">
-        <li>{SOCKET_RULES.itemLevel}</li>
-        <li>{SOCKET_RULES.larzuk}</li>
-        <li>
-          {SOCKET_RULES.cubeIntro}
+    <ul className="runeword-detail__list">
+      {guides.map((guide) => (
+        <li key={guide.name}>
+          <strong>{guide.name}</strong>
           <ul className="runeword-detail__list runeword-detail__list--nested">
-            {recipes.map((recipe) => (
-              <li key={recipe}>{recipe}</li>
-            ))}
+            {guide.larzuk && (
+              <li>
+                <strong>Larzuk:</strong> {guide.larzuk}
+              </li>
+            )}
+            {guide.find && (
+              <li>
+                <strong>Find:</strong> {guide.find}
+                {guide.findAreas?.map((area) => (
+                  <span key={`${area.difficulty}-${area.min}-${area.max}`}>
+                    {' '}
+                    <a href={`#/${version}/areas/${area.difficulty}/${area.min}-${area.max}`}>
+                      {areaLinkLabel(area)}
+                    </a>
+                  </span>
+                ))}
+              </li>
+            )}
+            <li>
+              <strong>Buy:</strong> {guide.buy}
+            </li>
           </ul>
-          <span>{SOCKET_RULES.cubeNote}</span>
         </li>
-        <li>{SOCKET_RULES.onlyWhiteOrGrey}</li>
-      </ul>
-      <p className="runeword-detail__source">
-        Sources:{' '}
-        {SOCKET_GUIDE_SOURCES.map((source, index) => (
-          <span key={source.url}>
-            {index > 0 && (index === SOCKET_GUIDE_SOURCES.length - 1 ? ' and ' : ', ')}
-            <a href={source.url} target="_blank" rel="noreferrer">
-              {source.label}
-            </a>
-          </span>
-        ))}
-        .
-      </p>
-    </>
+      ))}
+    </ul>
+  )
+}
+
+function CubeList({ lines }: { lines: CubeGuideLine[] }) {
+  return (
+    <ul className="runeword-detail__list">
+      {lines.map((line) =>
+        lines.length === 1 && line.notes.length === 1 ? (
+          <li key={line.recipe}>
+            {line.recipe} → {line.notes[0]}
+          </li>
+        ) : (
+          <li key={line.recipe}>
+            {line.recipe}
+            <ul className="runeword-detail__list runeword-detail__list--nested">
+              {line.notes.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+          </li>
+        ),
+      )}
+    </ul>
   )
 }
 
@@ -233,13 +246,8 @@ export function RunewordDetail({ version, runewordId }: RunewordDetailProps) {
         </summary>
         <div className="runeword-detail__details-body">
           <p className="runeword-detail__base-short">
-            {word.sockets}-socket {word.base}
+            What you need: {word.sockets} sockets in {baseWithArticle(word.base)}.
           </p>
-          <ul className="runeword-detail__list">
-            {word.baseExamples.map((example) => (
-              <li key={example}>{example}</li>
-            ))}
-          </ul>
           {word.baseNote && <p className="runeword-detail__text">{word.baseNote}</p>}
           {word.vendor && (
             <section className="note-box runeword-vendor">
@@ -261,7 +269,30 @@ export function RunewordDetail({ version, runewordId }: RunewordDetailProps) {
               </dl>
             </section>
           )}
-          <BaseSocketGuide word={word} version={version} />
+          <h3 className="runeword-detail__subheading">Where to get it</h3>
+          <p className="runeword-detail__text">
+            Item level is the area level where the item dropped.
+          </p>
+          <GuideList guides={itemGuidesFor(word)} version={version} />
+          <h3 className="runeword-detail__subheading">
+            Cube instead ({cubeHeading(word)}):
+          </h3>
+          <CubeList lines={cubeGuidesFor(word)} />
+          <p className="runeword-detail__base-short">
+            Base: white normal or superior only, exactly {word.sockets} sockets.
+          </p>
+          <p className="runeword-detail__source">
+            Sources:{' '}
+            {SOCKET_GUIDE_SOURCES.map((source, index) => (
+              <span key={source.url}>
+                {index > 0 && (index === SOCKET_GUIDE_SOURCES.length - 1 ? ' and ' : ', ')}
+                <a href={source.url} target="_blank" rel="noreferrer">
+                  {source.label}
+                </a>
+              </span>
+            ))}
+            .
+          </p>
         </div>
       </details>
 

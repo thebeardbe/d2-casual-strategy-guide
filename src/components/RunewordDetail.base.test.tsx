@@ -1,11 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, within } from '@testing-library/react'
 import { RunewordDetail } from './RunewordDetail'
-import {
-  SOCKET_GUIDE_SOURCES,
-  SOCKET_RULES,
-} from '../data/runes/socketGuide'
-import { findRunewordById, runewords } from '../data/runes/runewords'
+import { SOCKET_GUIDE_SOURCES } from '../data/runes/socketGuide'
+import { findRunewordById } from '../data/runes/runewords'
+import type { VersionId } from '../lib/version'
 
 afterEach(() => {
   cleanup()
@@ -21,54 +19,72 @@ function baseDetails() {
   return details as HTMLElement
 }
 
-function baseExamplesItems(base: HTMLElement) {
-  const list = base.querySelector('.runeword-detail__details-body > ul')
-  if (!list || list.tagName !== 'UL') return []
-  return [...list.querySelectorAll('li')].map((item) => item.textContent ?? '')
+function directChild(element: Element, tagName: string): HTMLElement | undefined {
+  return [...element.children].find((child) => child.tagName === tagName) as
+    | HTMLElement
+    | undefined
 }
 
-function headingIn(base: HTMLElement, name: string) {
+function directChildren(element: Element, tagName: string): HTMLElement[] {
+  return [...element.children].filter(
+    (child) => child.tagName === tagName,
+  ) as HTMLElement[]
+}
+
+function headingIn(base: HTMLElement, name: string): HTMLElement {
   const heading = [...base.querySelectorAll('h3')].find(
     (element) => (element.textContent ?? '').trim() === name,
   )
   if (!heading) throw new Error(`No heading ${name} in Base`)
-  return heading
+  return heading as HTMLElement
 }
 
-function listAfterHeading(base: HTMLElement, name: string) {
-  const next = headingIn(base, name).nextElementSibling
-  if (!next || next.tagName !== 'UL') return []
-  return [...next.children].filter((child) => child.tagName === 'LI') as HTMLElement[]
+function headingStartingWith(base: HTMLElement, prefix: string): HTMLElement {
+  const heading = [...base.querySelectorAll('h3')].find((element) =>
+    (element.textContent ?? '').trim().startsWith(prefix),
+  )
+  if (!heading) throw new Error(`No heading starting with ${prefix} in Base`)
+  return heading as HTMLElement
 }
 
-function socketingExampleDetails(base: HTMLElement) {
-  return listAfterHeading(base, 'What to get and where').map((item) => ({
-    text: [...item.childNodes]
-      .filter((node) => node.nodeType === Node.TEXT_NODE)
-      .map((node) => node.textContent ?? '')
-      .join('')
-      .trim(),
-    links: [...item.querySelectorAll('a')].map((anchor) => ({
-      text: anchor.textContent ?? '',
-      href: anchor.getAttribute('href'),
-    })),
-  }))
+function itemLevelLine(base: HTMLElement): HTMLElement {
+  const line = headingIn(base, 'Where to get it').nextElementSibling
+  if (!line || line.tagName !== 'P') throw new Error('No item level explanation line')
+  return line as HTMLElement
 }
 
-function socketingExamples(base: HTMLElement) {
-  return socketingExampleDetails(base).map((example) => example.text)
+function listAfterHeading(base: HTMLElement, name: string): HTMLElement {
+  let sibling = headingIn(base, name).nextElementSibling
+  while (sibling && sibling.tagName !== 'UL') {
+    sibling = sibling.nextElementSibling
+  }
+  if (!sibling) throw new Error(`No list after ${name}`)
+  return sibling as HTMLElement
 }
 
-function cubeRecipeItems(base: HTMLElement) {
-  const list = base.querySelector(
-    '.runeword-detail__list--nested',
-  ) as HTMLElement | null
-  if (!list) throw new Error('No nested cube recipe list')
-  return [...list.querySelectorAll('li')].map((item) => item.textContent ?? '')
+function listItemsAfterHeading(base: HTMLElement, name: string): HTMLElement[] {
+  return directChildren(listAfterHeading(base, name), 'LI')
 }
 
-function larzukRuleCount(base: HTMLElement) {
-  return (base.textContent ?? '').split(SOCKET_RULES.larzuk).length - 1
+function cubeList(base: HTMLElement): HTMLElement {
+  const list = headingStartingWith(base, 'Cube instead').nextElementSibling
+  if (!list || list.tagName !== 'UL') throw new Error('No Cube instead list')
+  return list as HTMLElement
+}
+
+function cubeRecipeNames(base: HTMLElement): string[] {
+  return directChildren(cubeList(base), 'LI').map((item) => {
+    const clone = item.cloneNode(true) as HTMLElement
+    clone.querySelectorAll('ul').forEach((nested) => nested.remove())
+    return (clone.textContent ?? '').split('→')[0].trim()
+  })
+}
+
+function baseRuleLine(base: HTMLElement): HTMLElement {
+  const lines = [...base.querySelectorAll('.runeword-detail__base-short')]
+  const line = lines.at(-1)
+  if (!line) throw new Error('No Base rule line')
+  return line as HTMLElement
 }
 
 function expectBefore(first: Node, second: Node, label: string) {
@@ -78,114 +94,70 @@ function expectBefore(first: Node, second: Node, label: string) {
   ).toBe(true)
 }
 
-describe('Runeword detail Base section', () => {
-  it('renders Stealth base as a collapsible with short base, example list and rules in order', () => {
-    const stealth = findRunewordById('stealth')!
-    render(<RunewordDetail version="lod" runewordId="stealth" />)
+function renderBase(id: string, version: VersionId = 'lod') {
+  const result = render(<RunewordDetail version={version} runewordId={id} />)
+  return { ...result, base: baseDetails() }
+}
 
-    const base = baseDetails()
+describe('Runeword detail Base section', () => {
+  it('renders Stealth base as a collapsible with requirement, guide, cube, rule and sources in order', () => {
+    const stealth = findRunewordById('stealth')!
+    const { base, unmount } = renderBase('stealth')
+
     expect(base.tagName).toBe('DETAILS')
     expect(base.open).toBe(false)
     expect(base.querySelector('summary')).toHaveTextContent('Base: 2-socket body armor')
-    expect(base.querySelector('.runeword-detail__base-short')).toHaveTextContent(
-      '2-socket body armor',
-    )
-    expect(baseExamplesItems(base)).toEqual([
-      'Quilted Armor',
-      'Leather Armor',
-      'Hard Leather Armor',
-      'Studded Leather',
-    ])
-    expect(base.querySelector('.runeword-detail__find')).toBeNull()
-    expect(base).not.toHaveTextContent('Where to get it:')
-    expect(base.querySelector('.runeword-vendor')).toBeNull()
     expect(stealth.baseNote).toBeUndefined()
+    expect(base.querySelector('.runeword-vendor')).toBeNull()
 
-    const shortBase = base.querySelector('.runeword-detail__base-short')!
-    const examplesList = base.querySelector('.runeword-detail__details-body > ul')!
-    const whatHeading = headingIn(base, 'What to get and where')
-    const rulesHeading = headingIn(base, 'Sockets: the rules')
-    const sources = base.querySelector('.runeword-detail__source')!
-    expectBefore(shortBase, examplesList, 'short base before example list')
-    expectBefore(examplesList, whatHeading, 'example list before what to get')
-    expectBefore(whatHeading, rulesHeading, 'what to get before socket rules')
-    expectBefore(rulesHeading, sources, 'socket rules before sources')
-  })
+    const lines = [...base.querySelectorAll('.runeword-detail__base-short')]
+    expect(lines).toHaveLength(2)
+    expect(lines[0]).toHaveTextContent('What you need: 2 sockets in body armor.')
+    expect(lines[1]).toHaveTextContent('Base: white normal or superior only, exactly 2 sockets.')
+    expect(baseRuleLine(base)).toBe(lines[1])
 
-  it("renders Leaf's base note, example list and vendor box inside Base in the specified order", () => {
-    const leaf = findRunewordById('leaf')!
-    render(<RunewordDetail version="lod" runewordId="leaf" />)
-
-    const base = baseDetails()
-    expect(base.querySelector('summary')).toHaveTextContent('Base: 2-socket staves')
-    expect(baseExamplesItems(base)).toEqual(leaf.baseExamples)
-    expect(base).toHaveTextContent(leaf.baseNote!)
-    expect(base.querySelector('.runeword-detail__find')).toBeNull()
-    const vendor = base.querySelector('.runeword-vendor') as HTMLElement
-    expect(vendor).not.toBeNull()
-    expect(vendor).toHaveTextContent('Drognan, Lut Gholein, Act II')
-    expect(vendor).toHaveTextContent('a white 2-socket staff with +3 to Fire Ball')
-    expect(within(vendor).getByText('Where to buy')).toBeInTheDocument()
-    expect(within(vendor).getByText('What to buy')).toBeInTheDocument()
-    expect(within(vendor).getByText('Difficulty')).toBeInTheDocument()
-    expect(vendor).toHaveTextContent('Normal')
-
-    const shortBase = base.querySelector('.runeword-detail__base-short')!
-    const examplesList = base.querySelector('.runeword-detail__details-body > ul')!
-    const baseNote = [...base.querySelectorAll('.runeword-detail__text')].find(
-      (element) => element.textContent === leaf.baseNote,
-    )!
-    const whatHeading = headingIn(base, 'What to get and where')
-    const rulesHeading = headingIn(base, 'Sockets: the rules')
-    expectBefore(shortBase, examplesList, 'short base before example list')
-    expectBefore(examplesList, baseNote, 'example list before base note')
-    expectBefore(baseNote, vendor, 'base note before vendor box')
-    expectBefore(vendor, whatHeading, 'vendor box before what to get')
-    expectBefore(whatHeading, rulesHeading, 'what to get before socket rules')
-  })
-
-  it('shows Sockets: the rules with item level, Larzuk, filtered recipes and sources', () => {
-    render(<RunewordDetail version="lod" runewordId="stealth" />)
-    const base = baseDetails()
-
-    const rulesHeading = within(base).getByRole('heading', {
-      level: 3,
-      name: 'Sockets: the rules',
-    })
-    expect(rulesHeading).toHaveClass('runeword-detail__subheading')
-    const rulesList = rulesHeading.nextElementSibling as HTMLElement
-    expect(rulesList.tagName).toBe('UL')
-
-    expect(rulesList).toHaveTextContent(SOCKET_RULES.itemLevel)
-    expect(rulesList).toHaveTextContent(
-      'Item level = the area level where it dropped (normal monsters; champions and uniques add a little).',
+    const whereHeading = headingIn(base, 'Where to get it')
+    const itemLevel = itemLevelLine(base)
+    const guideList = listAfterHeading(base, 'Where to get it')
+    const guideItems = listItemsAfterHeading(base, 'Where to get it')
+    expect(itemLevel).toHaveTextContent('Item level is the area level where the item dropped.')
+    expect(guideItems).toHaveLength(1)
+    expect(directChild(guideItems[0], 'STRONG')).toHaveTextContent(
+      'Quilted Armor, Leather Armor, Hard Leather Armor or Studded Leather',
     )
-    expect(rulesList).toHaveTextContent(SOCKET_RULES.larzuk)
-    expect(rulesList).toHaveTextContent('Larzuk (Act V, Siege on Harrogath, one reward per difficulty)')
-    expect(rulesList).toHaveTextContent("item level 1–25 / 26–40 / 41+")
-    expect(rulesList).toHaveTextContent("capped by the item's own limit")
-    expect(rulesList).toHaveTextContent(SOCKET_RULES.cubeIntro)
-    expect(rulesList).toHaveTextContent('Cube (unsocketed normal white base, NOT Superior):')
-    expect(rulesList).toHaveTextContent(SOCKET_RULES.cubeNote)
-    expect(rulesList).toHaveTextContent('50% for 4-socket items, 33% for 5, 17% for 6')
-    expect(rulesList).toHaveTextContent(SOCKET_RULES.onlyWhiteOrGrey)
-    expect(rulesList).toHaveTextContent(
-      'Only normal (white) or superior bases work for runewords.',
+    const subItems = directChildren(directChild(guideItems[0], 'UL')!, 'LI')
+    expect(subItems.map((item) => directChild(item, 'STRONG')?.textContent)).toEqual([
+      'Larzuk:',
+      'Find:',
+      'Buy:',
+    ])
+    expect(subItems[0]).toHaveTextContent(
+      'Larzuk: gives 2 sockets; these bases can have at most 2.',
     )
-    expect(rulesList).toHaveTextContent(
-      'Low-quality, Magic, Rare, Set and Unique bases never do, and the socket count must match exactly.',
+    expect(subItems[1]).toHaveTextContent(
+      'Find: drop from Act I Normal onward; any item level works because the base caps at 2.',
     )
+    expect(within(subItems[1]).getByRole('link', { name: 'Show Normal areas 1–28' })).toHaveAttribute(
+      'href',
+      '#/lod/areas/normal/1-28',
+    )
+    expect(subItems[2]).toHaveTextContent('Buy: Fara in Act II Normal can sell 2-socket armors.')
 
-    expect(cubeRecipeItems(base)).toEqual(['armor + Tal + Thul + Perfect Topaz'])
-    expect(rulesList).not.toHaveTextContent('normal weapon + Ral + Amn + Perfect Amethyst')
-    expect(rulesList).not.toHaveTextContent('normal body armor + Tal + Thul + Perfect Topaz')
-    expect(rulesList).not.toHaveTextContent('normal helm + Ral + Thul + Perfect Sapphire')
-    expect(rulesList).not.toHaveTextContent('normal shield + Tal + Amn + Perfect Ruby')
+    const cubeHeading = headingStartingWith(base, 'Cube instead')
+    expect(cubeHeading).toHaveTextContent('Cube instead (white normal armor, not Superior):')
+    const cube = cubeList(base)
+    expect(cube).toHaveTextContent('armor + Tal + Thul + Perfect Topaz')
+    expect(cube).toHaveTextContent('rolls up to 2')
+    expect(cubeRecipeNames(base)).toEqual(['armor + Tal + Thul + Perfect Topaz'])
 
-    expect(base).not.toHaveTextContent(/Hel rune \+ Scroll of Town Portal/i)
-    expect(base).not.toHaveTextContent(/To remove runes/i)
-    expect(base).not.toHaveTextContent(/destroys the socketed runes and gems/i)
-    expect(larzukRuleCount(base)).toBe(1)
+    const sources = base.querySelector('.runeword-detail__source') as HTMLElement
+    expectBefore(lines[0], whereHeading, 'requirement before Where to get it')
+    expectBefore(whereHeading, itemLevel, 'Where heading before item level line')
+    expectBefore(itemLevel, guideList, 'item level line before guide list')
+    expectBefore(guideList, cubeHeading, 'guide list before cube heading')
+    expectBefore(cubeHeading, cube, 'cube heading before cube list')
+    expectBefore(cube, lines[1], 'cube list before Base rule')
+    expectBefore(lines[1], sources, 'Base rule before sources')
 
     for (const source of SOCKET_GUIDE_SOURCES) {
       expect(within(base).getByRole('link', { name: source.label })).toHaveAttribute(
@@ -196,93 +168,169 @@ describe('Runeword detail Base section', () => {
     expect(within(base).getByRole('link', { name: 'diablo2.io runewords cheat sheet' })).toBeInTheDocument()
     expect(within(base).getByRole('link', { name: 'diablo2.io Spirit sword tips' })).toBeInTheDocument()
     expect(within(base).getByRole('link', { name: 'Maxroll Horadric Cube recipes' })).toBeInTheDocument()
+    expect(base).not.toHaveTextContent('Where to get it:')
+    expect(base).not.toHaveTextContent('What to get and where')
+    expect(base).not.toHaveTextContent('Sockets: the rules')
+    expect(base).not.toHaveTextContent(/codex/i)
+    unmount()
   })
 
-  it('filters cube recipes to only the item kinds the runeword can use', () => {
+  it("renders Leaf's base note, vendor box, guide, cube and Base rule in the specified order", () => {
+    const leaf = findRunewordById('leaf')!
+    const { base, unmount } = renderBase('leaf')
+
+    expect(base.querySelector('summary')).toHaveTextContent('Base: 2-socket staves')
+    expect(base).toHaveTextContent('What you need: 2 sockets in staves.')
+    expect(base).toHaveTextContent(leaf.baseNote!)
+    expect(base).toHaveTextContent('For a Sorceress, any staff with +3 to Fire Ball.')
+
+    const vendor = base.querySelector('.runeword-vendor') as HTMLElement
+    expect(vendor).not.toBeNull()
+    expect(vendor).toHaveTextContent('Drognan, Lut Gholein, Act II')
+    expect(vendor).toHaveTextContent('a white 2-socket staff with +3 to Fire Ball')
+    expect(within(vendor).getByText('Where to buy')).toBeInTheDocument()
+    expect(within(vendor).getByText('What to buy')).toBeInTheDocument()
+    expect(within(vendor).getByText('Difficulty')).toBeInTheDocument()
+    expect(vendor).toHaveTextContent('Normal')
+
+    const requirement = base.querySelector('.runeword-detail__base-short') as HTMLElement
+    const baseNote = [...base.querySelectorAll('.runeword-detail__text')].find(
+      (element) => element.textContent === leaf.baseNote,
+    ) as HTMLElement
+    expect(baseNote).toBeDefined()
+    const whereHeading = headingIn(base, 'Where to get it')
+    const itemLevel = itemLevelLine(base)
+    const guideList = listAfterHeading(base, 'Where to get it')
+    const guideItems = listItemsAfterHeading(base, 'Where to get it')
+    expect(guideItems).toHaveLength(1)
+    expect(directChild(guideItems[0], 'STRONG')).toHaveTextContent('Staff')
+    expect(guideList).toHaveTextContent('Larzuk:')
+    expect(guideList).toHaveTextContent('Find:')
+    expect(guideList).toHaveTextContent('Buy:')
+    expect(guideList).toHaveTextContent(
+      'Akara (Act I Normal) and Drognan (Act II Normal) sell 2-socket staves',
+    )
+    const cubeHeading = headingStartingWith(base, 'Cube instead')
+    expect(cubeHeading).toHaveTextContent('Cube instead (white normal weapon, not Superior):')
+    const cube = cubeList(base)
+    expect(cube).toHaveTextContent('weapon + Ral + Amn + Perfect Amethyst')
+    const rule = baseRuleLine(base)
+    expect(rule).toHaveTextContent('Base: white normal or superior only, exactly 2 sockets.')
+
+    expectBefore(requirement, baseNote, 'requirement before base note')
+    expectBefore(baseNote, vendor, 'base note before vendor box')
+    expectBefore(vendor, whereHeading, 'vendor box before Where to get it')
+    expectBefore(whereHeading, itemLevel, 'Where heading before item level line')
+    expectBefore(itemLevel, guideList, 'item level line before guide list')
+    expectBefore(guideList, cubeHeading, 'guide list before cube heading')
+    expectBefore(cubeHeading, cube, 'cube heading before cube list')
+    expectBefore(cube, rule, 'cube list before Base rule')
+    expect(base).not.toHaveTextContent('Sockets: the rules')
+    unmount()
+  })
+
+  it('filters Cube instead recipes to only the item kinds each runeword can use', () => {
     const weapon = 'weapon + Ral + Amn + Perfect Amethyst'
     const helm = 'helm + Ral + Thul + Perfect Sapphire'
     const armor = 'armor + Tal + Thul + Perfect Topaz'
     const shield = 'shield + Tal + Amn + Perfect Ruby'
     const cases: {
       id: string
-      version: 'lod' | 'd2r' | 'pd2'
+      version: VersionId
       expected: string[]
       absent: string[]
+      heading: string
     }[] = [
       {
         id: 'spirit',
         version: 'lod',
         expected: [weapon, shield],
         absent: [helm, armor],
+        heading: 'Cube instead (white normal base, not Superior):',
       },
       {
         id: 'fortitude',
         version: 'lod',
-        expected: [weapon, armor],
+        expected: [armor, weapon],
         absent: [helm, shield],
+        heading: 'Cube instead (white normal base, not Superior):',
       },
       {
         id: 'hustle',
         version: 'd2r',
         expected: [weapon, armor],
         absent: [helm, shield],
+        heading: 'Cube instead (white normal base, not Superior):',
       },
-      { id: 'leaf', version: 'lod', expected: [weapon], absent: [helm, armor, shield] },
-      { id: 'lore', version: 'lod', expected: [helm], absent: [weapon, armor, shield] },
-      { id: 'nadir', version: 'lod', expected: [helm], absent: [weapon, armor, shield] },
-      { id: 'stealth', version: 'lod', expected: [armor], absent: [weapon, helm, shield] },
-      { id: 'enigma', version: 'lod', expected: [armor], absent: [weapon, helm, shield] },
-      { id: 'rhyme', version: 'lod', expected: [shield], absent: [weapon, helm, armor] },
+      {
+        id: 'leaf',
+        version: 'lod',
+        expected: [weapon],
+        absent: [helm, armor, shield],
+        heading: 'Cube instead (white normal weapon, not Superior):',
+      },
+      {
+        id: 'lore',
+        version: 'lod',
+        expected: [helm],
+        absent: [weapon, armor, shield],
+        heading: 'Cube instead (white normal helm, not Superior):',
+      },
+      {
+        id: 'nadir',
+        version: 'lod',
+        expected: [helm],
+        absent: [weapon, armor, shield],
+        heading: 'Cube instead (white normal helm, not Superior):',
+      },
+      {
+        id: 'stealth',
+        version: 'lod',
+        expected: [armor],
+        absent: [weapon, helm, shield],
+        heading: 'Cube instead (white normal armor, not Superior):',
+      },
+      {
+        id: 'enigma',
+        version: 'lod',
+        expected: [armor],
+        absent: [weapon, helm, shield],
+        heading: 'Cube instead (white normal armor, not Superior):',
+      },
+      {
+        id: 'rhyme',
+        version: 'lod',
+        expected: [shield],
+        absent: [weapon, helm, armor],
+        heading: 'Cube instead (white normal shield, not Superior):',
+      },
       {
         id: 'ancients-pledge',
         version: 'lod',
         expected: [shield],
         absent: [weapon, helm, armor],
+        heading: 'Cube instead (white normal shield, not Superior):',
       },
       {
         id: 'shattered-wall',
         version: 'pd2',
         expected: [shield],
         absent: [weapon, helm, armor],
+        heading: 'Cube instead (white normal shield, not Superior):',
       },
     ]
 
-    for (const { id, version, expected, absent } of cases) {
-      const { unmount } = render(<RunewordDetail version={version} runewordId={id} />)
-      const base = baseDetails()
-      const recipes = cubeRecipeItems(base)
-      expect(recipes, `${id} cube recipes`).toEqual(expected)
-      const recipeList = base.querySelector('.runeword-detail__list--nested')!
-      for (const item of absent) {
-        expect(recipeList, `${id} omits ${item}`).not.toHaveTextContent(item)
+    for (const { id, version, expected, absent, heading } of cases) {
+      const { base, unmount } = renderBase(id, version)
+      expect(cubeRecipeNames(base), `${id} cube recipes`).toEqual(expected)
+      expect(headingStartingWith(base, 'Cube instead'), `${id} cube heading`).toHaveTextContent(
+        heading,
+      )
+      const cube = cubeList(base)
+      for (const recipe of absent) {
+        expect(cube, `${id} omits ${recipe}`).not.toHaveTextContent(recipe)
       }
       unmount()
     }
-  })
-
-  it('shows one shared Larzuk rule and never duplicates it as an example on any runeword', () => {
-    for (const word of runewords) {
-      const { unmount } = render(
-        <RunewordDetail version={word.versions[0]} runewordId={word.id} />,
-      )
-      const base = baseDetails()
-      expect(larzukRuleCount(base), `${word.name} shared Larzuk rule count`).toBe(1)
-      expect(socketingExamples(base), `${word.name} socketing examples`).not.toContain(
-        SOCKET_RULES.larzuk,
-      )
-      for (const item of listAfterHeading(base, 'What to get and where')) {
-        expect(item.textContent, `${word.name} example item`).not.toBe(SOCKET_RULES.larzuk)
-      }
-      unmount()
-    }
-  })
-
-  it('keeps the generic fallback wording on heart-of-the-oak but shows the shared rules once', () => {
-    render(<RunewordDetail version="lod" runewordId="heart-of-the-oak" />)
-    const base = baseDetails()
-    expect(larzukRuleCount(base)).toBe(1)
-    expect(headingIn(base, 'What to get and where')).toBeInTheDocument()
-    expect(headingIn(base, 'Sockets: the rules')).toBeInTheDocument()
-    expect(base).not.toHaveTextContent(/To remove runes/i)
   })
 })

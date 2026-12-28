@@ -155,7 +155,7 @@ export function AreasByLevel({ version, filter, onNavigate }: AreasByLevelProps)
           : `Showing all ${rows.length} areas in Acts I to IV.`}
       </p>
 
-      <p className="areas-note">Act V areas are not in the map codex yet.</p>
+      <p className="areas-note">Act V areas are not in the map yet.</p>
 
       {rows.length === 0 ? (
         <p className="runeword-empty" aria-live="polite">

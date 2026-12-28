@@ -23,7 +23,6 @@ function entry(
   runes: string[],
   sockets: number,
   base: string,
-  baseExamples: string[],
   level: number,
   stats: string[],
   why: string,
@@ -40,7 +39,6 @@ function entry(
     runes,
     sockets,
     base,
-    baseExamples,
     ...(BASE_NOTES[id] ? { baseNote: BASE_NOTES[id] } : {}),
     ...runewordMeta(id, base),
     level,
@@ -59,7 +57,7 @@ function entry(
 export const d2rRunewords: Runeword[] = [
   entry(
     'pattern', 'Pattern', 'early', ['Tal', 'Ort', 'Thul'], 3,
-    'claws', ['3-socket claws'], 23,
+    'claws', 23,
     [
       '+30% Faster Block Rate', '+40–80% Enhanced Damage', '10% Bonus to Attack Rating',
       'Adds 17–32 Fire Damage', 'Adds 1–50 Lightning Damage', 'Adds 3–14 Cold Damage',
@@ -72,7 +70,7 @@ export const d2rRunewords: Runeword[] = [
   ),
   entry(
     'pattern-pd2', 'Pattern', 'early', ['Tal', 'Ort', 'Tir'], 3,
-    'claws', ['3-socket claws'], 21,
+    'claws', 21,
     [
       '+30% Faster Block Rate', '+80–120% Enhanced Damage', 'All Resistances +15',
       '+6 Strength', '+6 Dexterity', '+2 Mana after each Kill',
@@ -84,7 +82,7 @@ export const d2rRunewords: Runeword[] = [
   ),
   entry(
     'plague', 'Plague', 'endgame', ['Cham', 'Shael', 'Um'], 3,
-    'claws, daggers or swords', ['Claw', 'Dagger', 'Sword'], 67,
+    'claws, daggers or swords', 67,
     [
       '25% Chance to cast Level 15 Poison Nova on striking',
       '20% Chance to cast Level 12 Lower Resist when struck',
@@ -99,7 +97,7 @@ export const d2rRunewords: Runeword[] = [
   ),
   entry(
     'plague-pd2', 'Plague', 'endgame', ['Cham', 'Fal', 'Um'], 3,
-    'weapons', ['Any 3-socket weapon'], 67,
+    'weapons', 67,
     [
       '25% Chance to cast Level 35 Poison Nova on Striking',
       '30% Chance to cast Level 26 Lower Resist when Struck',
@@ -113,7 +111,7 @@ export const d2rRunewords: Runeword[] = [
   ),
   entry(
     'unbending-will', 'Unbending Will', 'mid', ['Fal', 'Io', 'Ith', 'Eld', 'El', 'Hel'], 6,
-    'swords', ['Any 6-socket sword', 'Phase Blade', 'High damage elite sword'], 41,
+    'swords', 41,
     [
       '18% Chance to cast Level 18 Taunt on Striking', '+3 to Combat Skills (Barbarian only)',
       '+20–30% Increased Attack Speed', '+300–350% Enhanced Damage', '+9 to Maximum Damage',
@@ -128,7 +126,7 @@ export const d2rRunewords: Runeword[] = [
   ),
   entry(
     'wisdom', 'Wisdom', 'mid', ['Pul', 'Ith', 'Eld'], 3,
-    'helms', ['Any 3-socket helm', 'Circlet', 'Helm with useful mods'], 45,
+    'helms', 45,
     [
       '33% Piercing Attack', '+15–25% Bonus to Attack Rating', '4–8% Mana Stolen per Hit',
       '+30% Enhanced Defense', '+10 Energy', '15% Slower Stamina Drain',
@@ -141,7 +139,7 @@ export const d2rRunewords: Runeword[] = [
   ),
   entry(
     'flickering-flame', 'Flickering Flame', 'endgame', ['Nef', 'Pul', 'Vex'], 3,
-    'helms', ['Any 3-socket helm'], 55,
+    'helms', 55,
     [
       'Level 4–8 Resist Fire Aura when equipped', '+3 to Fire Skills',
       '-10–15% to Enemy Fire Resistance', '+30% Enhanced Defense', '+30 Defense vs. Missile',
@@ -155,7 +153,7 @@ export const d2rRunewords: Runeword[] = [
   ),
   entry(
     'mist', 'Mist', 'endgame', ['Cham', 'Shael', 'Gul', 'Thul', 'Ith'], 5,
-    'bows and crossbows', ['Any 5-socket bow', 'Crossbow', 'Fast elite bow'], 67,
+    'bows and crossbows', 67,
     [
       'Level 8–12 Concentration Aura when equipped', '+3 to All Skills', '20% Increased Attack Speed',
       '+100% Piercing Attack', '+325–375% Enhanced Damage', '+9 to Maximum Damage',
@@ -169,7 +167,7 @@ export const d2rRunewords: Runeword[] = [
   ),
   entry(
     'obsession', 'Obsession', 'endgame', ['Zod', 'Ist', 'Lem', 'Lum', 'Io', 'Nef'], 6,
-    'staves', ['Any 6-socket staff'], 69,
+    'staves', 69,
     [
       'Indestructible', '24% Chance to cast Level 10 Weaken when struck', '+4 to All Skills',
       '+65% Faster Cast Rate', '+60% Faster Hit Recovery', 'Knockback', '+10 Vitality',
@@ -184,7 +182,7 @@ export const d2rRunewords: Runeword[] = [
   ),
   entry(
     'hustle', 'Hustle', 'mid', ['Shael', 'Ko', 'Eld'], 3,
-    'weapons or body armor', ['Any 3-socket weapon (weapon form)', 'Any 3-socket body armor (armor form)'], 39,
+    'weapons or body armor', 39,
     [],
     'Cheap attack or run speed that bridges the gap until the real armor.',
     ['amazon', 'assassin', 'barbarian', 'druid', 'necromancer', 'paladin', 'sorceress'], ['act2', 'act5'],
@@ -193,7 +191,7 @@ export const d2rRunewords: Runeword[] = [
   ),
   entry(
     'mosaic', 'Mosaic', 'endgame', ['Mal', 'Gul', 'Amn'], 3,
-    'claws', ['Any 3-socket claw'], 53,
+    'claws', 53,
     [
       '50% chance for finishing moves to not consume charges',
       'When a finisher is executed this way it refreshes the expiration timer of the stack',
@@ -209,7 +207,7 @@ export const d2rRunewords: Runeword[] = [
   ),
   entry(
     'metamorphosis', 'Metamorphosis', 'endgame', ['Io', 'Cham', 'Fal'], 3,
-    'helms', ['Any 3-socket helm', 'Druid pelt with shapeshifting skills'], 67,
+    'helms', 67,
     [
       'Werewolf strikes grant Mark for 180 seconds (Mark of the Wolf: 30% Bonus to Attack Rating, Increase Maximum Life 40%)',
       'Werebear strikes grant Mark for 180 seconds (Mark of the Bear: +25% Attack Speed, Physical Damage Received Reduced by 20%)',
@@ -224,7 +222,7 @@ export const d2rRunewords: Runeword[] = [
   ),
   entry(
     'bulwark', 'Bulwark', 'mid', ['Shael', 'Io', 'Sol'], 3,
-    'helms', ['Any 3-socket helm for your mercenary'], 35,
+    'helms', 35,
     [
       '+20% Faster Hit Recovery', '+4–6% Life Stolen per Hit', '+75–100% Enhanced Defense',
       '+10 Vitality', 'Increase Maximum Life 5%', 'Replenish Life +30',
@@ -237,7 +235,7 @@ export const d2rRunewords: Runeword[] = [
   ),
   entry(
     'cure', 'Cure', 'mid', ['Shael', 'Io', 'Tal'], 3,
-    'helms', ['Any 3-socket helm for your mercenary'], 35,
+    'helms', 35,
     [
       'Level 1 Cleansing Aura when equipped', '+20% Faster Hit Recovery',
       '+75–100% Enhanced Defense', '+10 Vitality', 'Increase Maximum Life 5%',
@@ -250,7 +248,7 @@ export const d2rRunewords: Runeword[] = [
   ),
   entry(
     'ground', 'Ground', 'mid', ['Shael', 'Io', 'Ort'], 3,
-    'helms', ['Any 3-socket helm for your mercenary'], 35,
+    'helms', 35,
     [
       '+20% Faster Hit Recovery', '+75–100% Enhanced Defense', '+10 Vitality',
       'Increase Maximum Life 5%', 'Lightning Resist +40–60%', 'Lightning Absorb +10–15%',
@@ -262,7 +260,7 @@ export const d2rRunewords: Runeword[] = [
   ),
   entry(
     'hearth', 'Hearth', 'mid', ['Shael', 'Io', 'Thul'], 3,
-    'helms', ['Any 3-socket helm for your mercenary'], 35,
+    'helms', 35,
     [
       '+20% Faster Hit Recovery', '+75–100% Enhanced Defense', '+10 Vitality',
       'Increase Maximum Life 5%', 'Cold Resist +40–60%', 'Cold Absorb +10–15%',
@@ -275,7 +273,7 @@ export const d2rRunewords: Runeword[] = [
   ),
   entry(
     'temper', 'Temper', 'mid', ['Shael', 'Io', 'Ral'], 3,
-    'helms', ['Any 3-socket helm for your mercenary'], 35,
+    'helms', 35,
     [
       '+20% Faster Hit Recovery', '+75–100% Enhanced Defense', '+10 Vitality',
       'Increase Maximum Life 5%', 'Fire Resist +40–60%', 'Fire Absorb +10–15%',

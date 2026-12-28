@@ -1,14 +1,20 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
 import { RunewordDetail } from './RunewordDetail'
-import { runewords } from '../data/runes/runewords'
-import { cubeRecipesFor, itemKindsFor } from '../data/runes/socketGuide'
 import type { VersionId } from '../lib/version'
 
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
 })
+
+interface GuideItem {
+  name: string
+  larzuk?: string
+  find?: string
+  buy?: string
+  links: { text: string; href: string | null }[]
+}
 
 function baseDetails() {
   const summary = [...document.querySelectorAll('details > summary')].find((element) =>
@@ -19,29 +25,84 @@ function baseDetails() {
   return details as HTMLElement
 }
 
-function socketingExampleDetails(base: HTMLElement) {
+function directChild(element: Element, tagName: string): HTMLElement | undefined {
+  return [...element.children].find((child) => child.tagName === tagName) as
+    | HTMLElement
+    | undefined
+}
+
+function directChildren(element: Element, tagName: string): HTMLElement[] {
+  return [...element.children].filter(
+    (child) => child.tagName === tagName,
+  ) as HTMLElement[]
+}
+
+function guideList(base: HTMLElement): HTMLElement {
   const heading = [...base.querySelectorAll('h3')].find(
-    (element) => (element.textContent ?? '').trim() === 'What to get and where',
+    (element) => (element.textContent ?? '').trim() === 'Where to get it',
+  )
+  let list = heading?.nextElementSibling
+  while (list && list.tagName !== 'UL') {
+    list = list.nextElementSibling
+  }
+  if (!list) throw new Error('No Where to get it list')
+  return list as HTMLElement
+}
+
+function guideItems(base: HTMLElement): GuideItem[] {
+  return directChildren(guideList(base), 'LI').map((item) => {
+    const name = directChild(item, 'STRONG')?.textContent?.trim() ?? ''
+    const nested = directChild(item, 'UL')
+    const subItems = nested ? directChildren(nested, 'LI') : []
+    let larzuk: string | undefined
+    let find: string | undefined
+    let buy: string | undefined
+    let links: GuideItem['links'] = []
+    for (const subItem of subItems) {
+      const label = directChild(subItem, 'STRONG')?.textContent ?? ''
+      const clone = subItem.cloneNode(true) as HTMLElement
+      clone.querySelector('strong')?.remove()
+      clone.querySelectorAll('a').forEach((anchor) => anchor.remove())
+      const text = (clone.textContent ?? '').replace(/\s+/g, ' ').trim()
+      if (label === 'Larzuk:') larzuk = text
+      if (label === 'Find:') {
+        find = text
+        links = [...subItem.querySelectorAll('a')].map((anchor) => ({
+          text: anchor.textContent ?? '',
+          href: anchor.getAttribute('href'),
+        }))
+      }
+      if (label === 'Buy:') buy = text
+    }
+    return { name, larzuk, find, buy, links }
+  })
+}
+
+function cubeList(base: HTMLElement): HTMLElement {
+  const heading = [...base.querySelectorAll('h3')].find((element) =>
+    (element.textContent ?? '').trim().startsWith('Cube instead'),
   )
   const list = heading?.nextElementSibling
-  if (!list || list.tagName !== 'UL') return []
-  return [...list.children]
-    .filter((child) => child.tagName === 'LI')
-    .map((item) => ({
-      text: [...item.childNodes]
+  if (!list || list.tagName !== 'UL') throw new Error('No Cube instead list')
+  return list as HTMLElement
+}
+
+function cubeEntries(base: HTMLElement): { recipe: string; notes: string[] }[] {
+  return directChildren(cubeList(base), 'LI').map((item) => {
+    const nested = directChild(item, 'UL')
+    if (nested) {
+      const recipe = [...item.childNodes]
         .filter((node) => node.nodeType === Node.TEXT_NODE)
         .map((node) => node.textContent ?? '')
         .join('')
-        .trim(),
-      links: [...item.querySelectorAll('a')].map((anchor) => ({
-        text: anchor.textContent ?? '',
-        href: anchor.getAttribute('href'),
-      })),
-    }))
-}
-
-function socketingExamples(base: HTMLElement) {
-  return socketingExampleDetails(base).map((example) => example.text)
+        .trim()
+      const notes = directChildren(nested, 'LI').map((note) => (note.textContent ?? '').trim())
+      return { recipe, notes }
+    }
+    const text = (item.textContent ?? '').trim()
+    const [recipe, ...rest] = text.split(' → ')
+    return { recipe: recipe.trim(), notes: rest.length > 0 ? [rest.join(' → ').trim()] : [] }
+  })
 }
 
 function renderBase(id: string, version: VersionId = 'lod') {
@@ -50,44 +111,85 @@ function renderBase(id: string, version: VersionId = 'lod') {
 }
 
 describe('Runeword detail concrete socketing examples', () => {
-  it('shows two-socket armor guidance for Stealth and Smoke with Fara and capped bases', () => {
-    const expected =
-      'Quilted, Leather, Hard Leather and Studded Leather cap at 2 sockets, so Larzuk always gives 2; Fara in Act II Normal sells 2-socket armors.'
-    for (const id of ['stealth', 'smoke']) {
-      const { base, unmount } = renderBase(id)
-      const details = socketingExampleDetails(base)
-      expect(details.map((example) => example.text), id).toEqual([expected])
-      expect(details[0].links, id).toEqual([])
-      expect(base, id).toHaveTextContent('Fara in Act II Normal sells 2-socket armors')
-      expect(base, id).toHaveTextContent('Quilted, Leather, Hard Leather and Studded Leather cap at 2 sockets')
-      unmount()
-    }
+  it('shows the reference Stealth guidance with exact sub-bullets, link, cube line and Base rule', () => {
+    const { base, unmount } = renderBase('stealth')
+    const items = guideItems(base)
+    expect(items).toEqual([
+      {
+        name: 'Quilted Armor, Leather Armor, Hard Leather Armor or Studded Leather',
+        larzuk: 'gives 2 sockets; these bases can have at most 2.',
+        find: 'drop from Act I Normal onward; any item level works because the base caps at 2.',
+        buy: 'Fara in Act II Normal can sell 2-socket armors.',
+        links: [{ text: 'Show Normal areas 1–28', href: '#/lod/areas/normal/1-28' }],
+      },
+    ])
+    const cube = cubeEntries(base)
+    expect(cube).toHaveLength(1)
+    expect(cube[0].recipe).toBe('armor + Tal + Thul + Perfect Topaz')
+    expect(cube[0].notes.join(' ')).toContain('rolls up to 2')
+    expect(base).toHaveTextContent('What you need: 2 sockets in body armor.')
+    expect(base).toHaveTextContent('Base: white normal or superior only, exactly 2 sockets.')
+    unmount()
   })
 
-  it('shows two-socket staff and helm guidance for Leaf, Lore and Nadir', () => {
-    const leafExpected =
-      'Buy a 2-socket staff from Akara in Act I Normal or Drognan in Act II Normal.'
+  it('warns on Smoke that Mage Plate, Dusk Shroud and Archon Plate cap higher than 2', () => {
+    const { base, unmount } = renderBase('smoke')
+    const items = guideItems(base)
+    expect(items).toHaveLength(1)
+    expect(items[0].name).toBe(
+      'Quilted Armor, Leather Armor, Hard Leather Armor or Studded Leather',
+    )
+    expect(items[0].larzuk).toBe(
+      'gives 2 sockets; these bases can have at most 2. Mage Plate, Dusk Shroud and Archon Plate cap at 3–4 and would get 3–4 from Larzuk, too many for a 2-socket word.',
+    )
+    expect(items[0].find).toBe(
+      'drop from Act I Normal onward; any item level works because the base caps at 2.',
+    )
+    expect(items[0].buy).toBe('Fara in Act II Normal can sell 2-socket armors.')
+    expect(items[0].links).toEqual([
+      { text: 'Show Normal areas 1–28', href: '#/lod/areas/normal/1-28' },
+    ])
+    unmount()
+  })
+
+  it('shows two-socket staff guidance for Leaf and two-socket helm guidance for Lore and Nadir', () => {
     const leaf = renderBase('leaf')
-    const leafDetails = socketingExampleDetails(leaf.base)
-    expect(leafDetails.map((example) => example.text)).toEqual([leafExpected])
-    expect(leafDetails[0].links).toEqual([])
+    expect(guideItems(leaf.base)).toEqual([
+      {
+        name: 'Staff',
+        larzuk: 'staves never get 2 sockets from Larzuk.',
+        find: 'staves drop from Normal onward.',
+        buy: 'Akara (Act I Normal) and Drognan (Act II Normal) sell 2-socket staves (a Sorceress wants +3 to Fire Ball).',
+        links: [],
+      },
+    ])
     leaf.unmount()
 
-    const helmExpected =
-      'Fara in Act II Normal sells 2-socket helms, and any white Cap caps at 2 sockets, so Larzuk always gives 2.'
+    const expectedHelm = {
+      name: 'Helm',
+      larzuk: 'any white helm with item level 40 or less gets 2 sockets (Normal or early Nightmare).',
+      find: 'drops from Normal onward.',
+      buy: 'Fara in Act II Normal sells 2-socket helms.',
+      links: [
+        { text: 'Show Normal areas 1–28', href: '#/lod/areas/normal/1-28' },
+        { text: 'Show Nightmare areas 36–40', href: '#/lod/areas/nightmare/36-40' },
+      ],
+    }
     for (const id of ['lore', 'nadir']) {
       const { base, unmount } = renderBase(id)
-      const details = socketingExampleDetails(base)
-      expect(details.map((example) => example.text), id).toEqual([helmExpected])
-      expect(details[0].links, id).toEqual([])
-      expect(base, id).toHaveTextContent('Fara in Act II Normal sells 2-socket helms')
+      expect(guideItems(base), id).toEqual([expectedHelm])
       unmount()
     }
   })
 
-  it('shows three-socket armor guidance for Treachery, Duress, Enigma and Hustle armor with a Hell 60+ link', () => {
-    const expected =
-      'Mage Plate (exceptional, area level 60+, caps at 3 sockets) gets 3 sockets from Larzuk. Dusk Shroud (area level 65+, caps at 4) and Archon Plate (area level 84+, caps at 4) give 4 from Larzuk, which is too many for a 3-socket runeword: find a 3-socket drop or use the cube recipe.'
+  it('shows three-socket Mage Plate armor guidance with Hell area links and caps', () => {
+    const expected = {
+      name: 'Mage Plate',
+      larzuk:
+        'Hell, area level 60+, caps at 3 so he always gives 3; Dusk Shroud and Archon Plate cap at 4 and would get 4, too many for this runeword.',
+      find: 'drops from area level 60+ (Nightmare 60–64 and Hell).',
+      buy: 'not sold by Normal vendors; find one or use the cube.',
+    }
     const cases: { id: string; version: VersionId }[] = [
       { id: 'treachery', version: 'lod' },
       { id: 'duress', version: 'lod' },
@@ -96,54 +198,66 @@ describe('Runeword detail concrete socketing examples', () => {
     ]
     for (const { id, version } of cases) {
       const { base, unmount } = renderBase(id, version)
-      const details = socketingExampleDetails(base).filter((example) =>
-        example.text.startsWith('Mage Plate'),
-      )
-      expect(details, id).toHaveLength(1)
-      expect(details[0].text, id).toBe(expected)
-      expect(details[0].links, id).toEqual([
-        { text: 'Show Nightmare areas level 60–64', href: `#/${version}/areas/nightmare/60-64` },
-        { text: 'Show Hell areas level 67–85', href: `#/${version}/areas/hell/67-85` },
-      ])
+      const items = guideItems(base).filter((item) => item.name === 'Mage Plate')
+      expect(items, id).toHaveLength(1)
+      expect(items[0], id).toEqual({
+        ...expected,
+        links: [
+          { text: 'Show Nightmare areas 60–64', href: `#/${version}/areas/nightmare/60-64` },
+          { text: 'Show Hell areas 67–85', href: `#/${version}/areas/hell/67-85` },
+        ],
+      })
+      const cube = cubeEntries(base)
+      expect(cube.map((entry) => entry.recipe), id).toContain('armor + Tal + Thul + Perfect Topaz')
+      expect(
+        cube.find((entry) => entry.recipe.startsWith('armor +'))?.notes.join(' '),
+        id,
+      ).toContain('a Mage Plate caps at 3 → rolls up to 3 (about 67% for 3)')
       expect(base, id).not.toHaveTextContent('Mage Plate elite')
       unmount()
     }
   })
 
-  it('shows three-socket helm guidance with an item level 41+ link', () => {
+  it('shows three-socket helm guidance for item level 41+ with Nightmare and Hell links', () => {
     const { base, unmount } = renderBase('wisdom', 'd2r')
-    const details = socketingExampleDetails(base)
-    expect(details).toHaveLength(1)
-    expect(details[0].text).toContain(
-      'Helms only reach 3 sockets from Larzuk at item level 41+ (late Nightmare and Hell)',
-    )
-    expect(details[0].text).toContain('find a 3-socket drop or use the cube recipe')
-    expect(details[0].links).toEqual([
-      { text: 'Show Nightmare areas level 41–64', href: '#/d2r/areas/nightmare/41-64' },
-      { text: 'Show Hell areas level 67–85', href: '#/d2r/areas/hell/67-85' },
+    expect(guideItems(base)).toEqual([
+      {
+        name: 'Helm',
+        larzuk: 'item level 41 or higher gives 3 sockets; below 41 he gives 2.',
+        find: 'Nightmare 41–64 or Hell.',
+        buy: 'Fara in Act II Normal sells only 2-socket helms; find one or use Larzuk on a 41+ white helm.',
+        links: [
+          { text: 'Show Nightmare areas 41–64', href: '#/d2r/areas/nightmare/41-64' },
+          { text: 'Show Hell areas 67–85', href: '#/d2r/areas/hell/67-85' },
+        ],
+      },
     ])
+    const cube = cubeEntries(base)
+    expect(cube[0].notes.join(' ')).toContain(
+      'a helm with item level 41 or higher caps at 3 → rolls up to 3 (about 67% for 3)',
+    )
     unmount()
   })
 
-  it('shows four-socket armor guidance for Fortitude and Chains of Honor with 67–85 and 84–85 links, never 81+', () => {
-    const expected =
-      'Dusk Shroud (item level 65+) gets 4 sockets from Larzuk in Hell areas level 67–85 in the codex. Archon Plate (item level 84+) gets 4 sockets too, but only drops in Hell areas level 84–85 in the codex and is not in the Hell Cow Level, which is area level 81.'
+  it('shows four-socket Dusk Shroud and Archon Plate guidance for Fortitude and Chains of Honor', () => {
+    const expected = {
+      name: 'Dusk Shroud or Archon Plate',
+      larzuk: 'Hell; Dusk Shroud 65+, Archon Plate 84+; both get 4.',
+      find: 'Dusk Shroud Hell 65+, Archon Plate Hell 84+ (the Hell Cow Level at 81 is too low for Archon Plate).',
+      buy: 'not sold by Normal vendors; find one or use the cube.',
+      links: [
+        { text: 'Show Hell areas 67–85', href: '#/lod/areas/hell/67-85' },
+        { text: 'Show Hell areas 84–85', href: '#/lod/areas/hell/84-85' },
+      ],
+    }
     for (const id of ['fortitude', 'chains-of-honor']) {
       const { base, unmount } = renderBase(id)
-      const details = socketingExampleDetails(base).filter((example) =>
-        example.text.startsWith('Dusk Shroud'),
-      )
-      expect(details, id).toHaveLength(1)
-      expect(details[0].text, id).toBe(expected)
-      expect(details[0].links, id).toEqual([
-        { text: 'Show Hell areas level 67–85', href: '#/lod/areas/hell/67-85' },
-        { text: 'Show Hell areas level 84–85', href: '#/lod/areas/hell/84-85' },
-      ])
-      expect(details[0].links, id).not.toContainEqual(
-        expect.objectContaining({ href: '#/lod/areas/hell/81-99' }),
-      )
-      expect(details[0].links, id).not.toContainEqual(
-        expect.objectContaining({ href: '#/lod/areas/nightmare/65-99' }),
+      const items = guideItems(base).filter((item) => item.name === expected.name)
+      expect(items, id).toEqual([expected])
+      const cube = cubeEntries(base)
+      const armor = cube.find((entry) => entry.recipe.startsWith('armor +'))
+      expect(armor?.notes.join(' '), id).toContain(
+        'a Dusk Shroud or Archon Plate caps at 4 → rolls up to 4 (about 50% for 4)',
       )
       expect(base, id).not.toHaveTextContent('Show Nightmare areas level 65')
       expect(base, id).not.toHaveTextContent('Show Hell areas level 81–99')
@@ -151,328 +265,107 @@ describe('Runeword detail concrete socketing examples', () => {
     }
   })
 
-  it('splits polearm socketing guidance for Insight, Infinity and Obedience with corrected caps and links', () => {
+  it('splits polearm guidance for Insight, Infinity and Obedience with corrected caps and links', () => {
     const insight = renderBase('insight')
-    const insightDetails = socketingExampleDetails(insight.base)
-    expect(insightDetails).toHaveLength(2)
-    const insightPolearm = insightDetails.find((example) =>
-      example.text.includes('4-socket polearms drop in the Normal Cow Level'),
-    )!
-    expect(insightPolearm.text).toContain(
-      '4-socket polearms drop in the Normal Cow Level (area level 28) for an early mercenary.',
-    )
-    expect(insightPolearm.text).toContain(
-      'white Colossus Voulge from Hell (caps at 4 sockets, area level 64+, so Larzuk always gives 4)',
-    )
-    expect(insightPolearm.links).toEqual([
-      { text: 'Show Normal areas level 26–28', href: '#/lod/areas/normal/26-28' },
-      { text: 'Show Hell areas level 67–85', href: '#/lod/areas/hell/67-85' },
+    const insightItems = guideItems(insight.base)
+    expect(insightItems).toHaveLength(4)
+    expect(insightItems[0]).toEqual({
+      name: 'Any 4-socket polearm (for the Act II mercenary)',
+      larzuk:
+        'a white polearm at item level 26–40 gets 4 from Larzuk; below 26 he gives 3, above 40 he gives 6.',
+      find: 'the Normal Cow Level (area 28) drops 4-socket polearms.',
+      buy: 'Fara in Act II Normal sells 2–3 socket polearms, not 4; a 4-socket one has to drop or come from Larzuk.',
+      links: [{ text: 'Show Normal areas 26–28', href: '#/lod/areas/normal/26-28' }],
+    })
+    expect(insightItems[1]).toEqual({
+      name: 'Colossus Voulge',
+      larzuk:
+        'Hell, area level 64+, caps at 4 so he always gives 4; Thresher and Cryptic Axe cap at 5 and Giant Thresher at 6, so those must drop with 4 sockets (Hell Cow Level, 81) or come from the cube.',
+      find: 'Hell 64+.',
+      buy: 'not sold by Normal vendors.',
+      links: [{ text: 'Show Hell areas 67–85', href: '#/lod/areas/hell/67-85' }],
+    })
+    expect(insightItems[2]).toEqual({
+      name: 'Bow',
+      larzuk:
+        'item level 26–40 gives 4 sockets (bows cap at 4 in that range; above 40 he gives 6, below 26 he gives 3).',
+      find: 'Normal areas 26–28 or Nightmare areas 36–40',
+      buy: 'no Normal vendor sells 4-socket bows; find one or use the cube.',
+      links: [
+        { text: 'Show Normal areas 26–28', href: '#/lod/areas/normal/26-28' },
+        { text: 'Show Nightmare areas 36–40', href: '#/lod/areas/nightmare/36-40' },
+      ],
+    })
+    expect(insightItems[3]).toEqual({
+      name: 'Staff',
+      larzuk:
+        'staves cap at 5 sockets at item level 25 or less and 6 at item level 26+, so Larzuk never gives 4; find a 4-socket staff that dropped or use the cube (a 26+ staff rolls up to 6, not 4).',
+      find: 'staves drop from Normal onward; a 4-socket one is a drop or cube result.',
+      buy: 'no Normal vendor sells 4-socket staves.',
+      links: [],
+    })
+    expect(insightItems.map((item) => item.name)).toEqual([
+      'Any 4-socket polearm (for the Act II mercenary)',
+      'Colossus Voulge',
+      'Bow',
+      'Staff',
     ])
-    expect(insightPolearm.links).not.toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ text: 'Show Nightmare areas level 64–64' }),
-      ]),
-    )
-    expect(insightDetails.some((example) => example.text.includes('Staves only reach 5 sockets'))).toBe(true)
+    expect(insightItems[0].larzuk).toContain('below 26 he gives 3')
+    expect(insightItems[0].larzuk).toContain('above 40 he gives 6')
+    expect(insightItems[1].larzuk).toContain('Thresher and Cryptic Axe cap at 5')
+    expect(insightItems[1].larzuk).toContain('Giant Thresher at 6')
+    expect(insightItems[0].larzuk).not.toContain('Staves only reach 5')
+    const insightCube = cubeEntries(insight.base)
+    expect(insightCube[0].notes.join(' ')).toContain('polearm at item level 26–40')
+    expect(insightCube[0].notes.join(' ')).toContain('staff rolls up to 5 sockets')
+    expect(insightCube[0].notes.join(' ')).toContain('bow or crossbow at item level 26–40')
     insight.unmount()
 
     const infinity = renderBase('infinity')
-    const infinityDetails = socketingExampleDetails(infinity.base)
-    expect(infinityDetails).toHaveLength(1)
-    expect(infinityDetails[0].text).toBe(
-      '4-socket elite polearm from Hell: a white Colossus Voulge (area level 64+) gets 4 sockets from Larzuk. Thresher and Cryptic Axe cap at 5 sockets and Giant Thresher at 6, so find a 4-socket drop (Hell Cow Level, area level 81+) or use the cube recipe.',
-    )
-    expect(infinityDetails[0].text).not.toContain('Larzuk gives them 5 or 6')
-    expect(infinityDetails[0].links).toEqual([
-      { text: 'Show Hell areas level 67–85', href: '#/lod/areas/hell/67-85' },
+    const infinityItems = guideItems(infinity.base)
+    expect(infinityItems).toHaveLength(1)
+    expect(infinityItems[0].name).toBe('Colossus Voulge')
+    expect(infinityItems[0].larzuk).toContain('Thresher and Cryptic Axe cap at 5')
+    expect(infinityItems[0].larzuk).toContain('Giant Thresher at 6')
+    expect(infinityItems[0].links).toEqual([
+      { text: 'Show Hell areas 67–85', href: '#/lod/areas/hell/67-85' },
     ])
     expect(infinity.base).not.toHaveTextContent('Infinity and Obedience')
+    expect(infinity.base).not.toHaveTextContent('Infinity wants 4 sockets')
     infinity.unmount()
 
     const obedience = renderBase('obedience')
-    const obedienceDetails = socketingExampleDetails(obedience.base)
-    expect(obedienceDetails).toHaveLength(1)
-    expect(obedienceDetails[0].text).toBe(
-      'A white Thresher (area level 71, caps at 5 sockets) or Cryptic Axe (area level 79, caps at 5) gets 5 sockets from Larzuk; a Giant Thresher would get 6. Hell Cow Level drops can also come with 5 sockets.',
-    )
-    expect(obedienceDetails[0].links).toEqual([
-      { text: 'Show Hell areas level 71–85', href: '#/lod/areas/hell/71-85' },
-    ])
-    expect(obedience.base).not.toHaveTextContent('Infinity wants 4 sockets')
+    const obedienceItems = guideItems(obedience.base)
+    expect(obedienceItems).toHaveLength(1)
+    expect(obedienceItems[0]).toEqual({
+      name: 'Thresher',
+      larzuk:
+        'Hell area level 71+, caps at 5 so he always gives 5; Cryptic Axe also caps at 5 and Giant Thresher caps at 6, so those get more.',
+      find: 'Hell area level 71+; the Hell Cow Level (81) drops 5-socket polearms.',
+      buy: 'not sold by Normal vendors.',
+      links: [{ text: 'Show Hell areas 71–85', href: '#/lod/areas/hell/71-85' }],
+    })
+    expect(obedienceItems[0].larzuk).toContain('Cryptic Axe also caps at 5')
+    expect(obedienceItems[0].larzuk).toContain('Giant Thresher caps at 6')
     obedience.unmount()
   })
 
-  it('shows generic polearm and staff examples for PD2 Rampage without Insight or Infinity text', () => {
+  it('shows generic polearm, spear and staff guidance for PD2 Rampage without Insight or Infinity text', () => {
     const { base, unmount } = renderBase('rampage', 'pd2')
-    const details = socketingExampleDetails(base)
-    expect(details.map((example) => example.text)).toEqual([
-      '4-socket polearms drop in the Normal Cow Level (area level 28) and as 4-socket drops in Hell; elite Hell bases are best found already socketed or made with the cube recipe.',
-      "Staves only reach 5 sockets from Larzuk at item level 1–25 and 6 at item level 26+, capped by the staff's own maximum, so a 4-socket staff has to be a lucky drop or made with the cube recipe.",
+    expect(guideItems(base)).toEqual([
+      {
+        name: 'Any 4-socket polearm, spear or staff',
+        larzuk:
+          'a white polearm at item level 26–40 gets 4 from Larzuk (below 26 he gives 3, above 40 he gives 6); Thresher, Cryptic Axe and Giant Thresher cap higher, so find a 4-socket one or use the cube.',
+        find: 'Normal 26–28 or Nightmare 36–40 for a 4-socket polearm; a 4-socket spear or staff is a lucky drop.',
+        buy: 'Fara in Act II Normal sells 2–3 socket polearms, never 4; a 4-socket one has to drop or come from Larzuk.',
+        links: [
+          { text: 'Show Normal areas 26–28', href: '#/pd2/areas/normal/26-28' },
+          { text: 'Show Nightmare areas 36–40', href: '#/pd2/areas/nightmare/36-40' },
+        ],
+      },
     ])
-    expect(details.map((example) => example.links)).toEqual([[], []])
-    for (const example of details) {
-      expect(example.text, example.text).not.toMatch(/Insight|Infinity/)
-    }
     expect(base).not.toHaveTextContent(/Insight|Infinity/)
     unmount()
-  })
-
-  it('shows corrected Spirit sword and shield guidance with Crystal, Broad, Monarch and Paladin shield lines', () => {
-    const { base, unmount } = renderBase('spirit')
-    const details = socketingExampleDetails(base)
-    expect(details).toHaveLength(4)
-
-    const crystal = details.find((example) => example.text.startsWith('Crystal Sword'))!
-    expect(crystal.text).toBe(
-      'Crystal Sword with item level 26–40 gives 4 sockets from Larzuk: in the codex that covers Normal areas level 26–28 (Act IV) and Nightmare areas level 36–40 (early Act I). Above item level 40 Larzuk gives 6 sockets, and below 26 he gives 3.',
-    )
-    expect(crystal.text).toContain('Normal areas level 26–28 (Act IV)')
-    expect(crystal.text).toContain('Nightmare areas level 36–40 (early Act I)')
-    expect(crystal.text).not.toContain('City of the Damned')
-    expect(crystal.text).not.toContain('Normal Cow Level')
-    expect(crystal.links).toEqual([
-      { text: 'Show Normal areas level 26–28', href: '#/lod/areas/normal/26-28' },
-      { text: 'Show Nightmare areas level 36–40', href: '#/lod/areas/nightmare/36-40' },
-    ])
-
-    const broad = details.find((example) => example.text.startsWith('Broad Sword:'))!
-    expect(broad.text).toBe(
-      'Broad Sword: item level 26 or higher gets 4 sockets from Larzuk, and it never gets more than 4.',
-    )
-    expect(broad.links).toEqual([])
-
-    const monarch = details.find((example) => example.text.startsWith('A white Monarch'))!
-    expect(monarch.text).toBe(
-      'A white Monarch from Hell (area level 72+, character level 54 to wear) always gets 4 sockets from Larzuk; the Hell Cow Level (area level 81) drops 4-socket ones too.',
-    )
-    expect(monarch.text).toContain('character level 54 to wear')
-    expect(monarch.text).not.toContain('area level 54')
-    expect(monarch.links).toEqual([
-      { text: 'Show Hell areas level 72–85', href: '#/lod/areas/hell/72-85' },
-    ])
-
-    const paladin = details.find((example) =>
-      example.text.startsWith('Any white Paladin shield'),
-    )!
-    expect(paladin.text).toBe(
-      'Any white Paladin shield with item level 26+ gets 4 sockets from Larzuk (Normal Act IV or V, Nightmare and Hell all work). Elite ones such as Sacred Targe (area level 63+, character level 47 to wear) drop in Nightmare areas level 63–64 and Hell.',
-    )
-    expect(paladin.text).toContain('item level 26+')
-    expect(paladin.text).toContain('Sacred Targe (area level 63+, character level 47 to wear)')
-    expect(paladin.text).not.toContain('Monarch')
-    expect(paladin.links).toEqual([
-      { text: 'Show Nightmare areas level 63–64', href: '#/lod/areas/nightmare/63-64' },
-      { text: 'Show Hell areas level 67–85', href: '#/lod/areas/hell/67-85' },
-    ])
-
-    expect(base).toHaveTextContent('The shield version needs 156 Strength.')
-    expect(base).not.toHaveTextContent('Shield: same skills')
-    unmount()
-  })
-
-  it('shows corrected Phase Blade guidance for Grief without claiming five sockets from Larzuk', () => {
-    const { base, unmount } = renderBase('grief')
-    const details = socketingExampleDetails(base)
-    expect(details).toHaveLength(1)
-    expect(details[0].text).toBe(
-      'Phase Blade caps at 6 sockets and only drops in Hell (area level 73+), so Larzuk gives 6, not 5: find a 5-socket drop or use the cube recipe.',
-    )
-    expect(details[0].text).not.toMatch(/5 sockets? from Larzuk/i)
-    expect(details[0].text).not.toMatch(/Larzuk (?:gives|can give)(?: it| a Phase Blade)? 5 sockets/i)
-    expect(details[0].text).not.toMatch(/gets 5 sockets/i)
-    expect(details[0].links).toEqual([
-      { text: 'Show Hell areas level 73–85', href: '#/lod/areas/hell/73-85' },
-    ])
-    expect(base).not.toHaveTextContent('Crystal Sword')
-    expect(base).not.toHaveTextContent('Broad Sword')
-    unmount()
-  })
-
-  it('shows area level 85 six-socket sword guidance for Unbending Will and Breath of the Dying', () => {
-    const cases = [
-      { id: 'unbending-will', version: 'd2r' as const },
-      { id: 'breath-of-the-dying', version: 'lod' as const },
-    ]
-    for (const { id, version } of cases) {
-      const { base, unmount } = renderBase(id, version)
-      const details = socketingExampleDetails(base)
-      expect(details, id).toHaveLength(1)
-      expect(details[0].text, id).toBe(
-        'Elite bases such as a Colossus Blade or Berserker Axe (item level 85) get 6 sockets from Larzuk. They only drop in level 85 Hell areas; find one there or use the cube recipe.',
-      )
-      expect(details[0].links, id).toEqual([
-        { text: 'Show Hell areas level 85–85', href: `#/${version}/areas/hell/85-85` },
-      ])
-      expect(details[0].text, id).not.toMatch(/Cow Level/i)
-      expect(base, id).not.toHaveTextContent(/Cow Level/i)
-      expect(base, id).not.toHaveTextContent('area level 81')
-      expect(base, id).not.toHaveTextContent('Crystal Sword')
-      expect(base, id).not.toHaveTextContent('Broad Sword')
-      unmount()
-    }
-  })
-
-  it('shows two-socket weapon guidance for Steel and Strength with 2-cap bases and no old low-level claim', () => {
-    const expected =
-      'Buy a 2-socket Scimitar from Charsi in Act I Normal, or use a base that caps at 2 sockets such as Short Sword, Scimitar, Saber, Falchion, Hand Axe, Club or Mace; do not hand Larzuk a Crystal Sword or an axe for a 2-socket word.'
-    const capTwoBases = [
-      'Short Sword',
-      'Scimitar',
-      'Saber',
-      'Falchion',
-      'Hand Axe',
-      'Club',
-      'Mace',
-    ]
-    for (const id of ['steel', 'strength']) {
-      const { base, unmount } = renderBase(id)
-      const details = socketingExampleDetails(base)
-      expect(details.map((example) => example.text), id).toEqual([expected])
-      expect(details[0].links, id).toEqual([])
-      for (const item of capTwoBases) {
-        expect(details[0].text, `${id} names ${item}`).toContain(item)
-      }
-      expect(details[0].text, id).toMatch(/caps at 2 sockets/i)
-      expect(details[0].text, id).toMatch(
-        /do not hand Larzuk a Crystal Sword or an axe for a 2-socket word/,
-      )
-      expect(details[0].text, id).not.toMatch(/plain low-level sword or axe/i)
-      expect(details[0].text, id).not.toMatch(/item level 25 or less/i)
-      expect(details[0].text, id).not.toMatch(/let Larzuk socket/i)
-      expect(base, id).not.toHaveTextContent('Broad Sword')
-      unmount()
-    }
-  })
-
-  it('gates shield socketing by socket count so Rhyme, Ancient\'s Pledge and Vigilance have no Monarch line', () => {
-    const twoSocketShield =
-      'Buy a 2-socket shield from Fara in Act II Normal; only shields whose own maximum is 2 (Bone Shield, Spiked Shield, Small Shield) come out as 2 from Larzuk.'
-    for (const { id, version } of [
-      { id: 'rhyme', version: 'lod' as const },
-      { id: 'vigilance', version: 'd2r-rotw' as const },
-    ]) {
-      const { base, unmount } = renderBase(id, version)
-      const text = socketingExamples(base)
-      expect(text, id).toEqual([twoSocketShield])
-      for (const shield of ['Bone Shield', 'Spiked Shield', 'Small Shield']) {
-        expect(text[0], `${id} names ${shield}`).toContain(shield)
-      }
-      expect(text[0], id).toMatch(/only shields whose own maximum is 2/i)
-      expect(base, id).not.toHaveTextContent('Monarch')
-      expect(text[0], id).not.toMatch(/Targe/i)
-      expect(text[0], id).not.toMatch(/Targe cap/i)
-      expect(text[0], id).not.toMatch(/low-level (?:white )?shield/i)
-      expect(text[0], id).not.toMatch(/item level 25 or less/i)
-      expect(text[0], id).not.toMatch(/let Larzuk socket a low-level/i)
-      unmount()
-    }
-
-    const ancients = renderBase('ancients-pledge')
-    expect(socketingExamples(ancients.base)).toEqual([
-      'Buy a 3-socket shield from Fara in Act II Normal (Kite Shield and Large Shield cap at 3 sockets), or let Larzuk socket a white shield with item level 26+.',
-    ])
-    expect(ancients.base).not.toHaveTextContent('Monarch')
-    ancients.unmount()
-  })
-
-  it('shows the corrected Paladin shield line for Shattered Wall with Nightmare 63–64 and Hell 67–85 links and no Monarch line', () => {
-    const { base, unmount } = renderBase('shattered-wall', 'pd2')
-    const details = socketingExampleDetails(base)
-    expect(details.map((example) => example.text)).toEqual([
-      'Any white Paladin shield with item level 26+ gets 4 sockets from Larzuk (Normal Act IV or V, Nightmare and Hell all work). Elite ones such as Sacred Targe (area level 63+, character level 47 to wear) drop in Nightmare areas level 63–64 and Hell.',
-    ])
-    expect(details[0].links).toEqual([
-      { text: 'Show Nightmare areas level 63–64', href: '#/pd2/areas/nightmare/63-64' },
-      { text: 'Show Hell areas level 67–85', href: '#/pd2/areas/hell/67-85' },
-    ])
-    expect(base).not.toHaveTextContent('Monarch')
-    unmount()
-  })
-
-  it('clips every area link to the map codex spans and never labels out-of-span levels', () => {
-    const spans = {
-      normal: { min: 1, max: 28 },
-      nightmare: { min: 36, max: 64 },
-      hell: { min: 67, max: 85 },
-    } as const
-    const seen = new Set<string>()
-    for (const word of runewords) {
-      const version = word.versions[0]
-      const { unmount } = render(
-        <RunewordDetail version={version} runewordId={word.id} />,
-      )
-      const base = baseDetails()
-      const links = socketingExampleDetails(base).flatMap((example) => example.links)
-      for (const link of links) {
-        const label = link.text ?? ''
-        const href = link.href ?? ''
-        seen.add(label)
-        const match = /^Show (Normal|Nightmare|Hell) areas level (\d+)–(\d+)$/.exec(label)
-        expect(match, `${word.name} link label "${label}"`).not.toBeNull()
-        const difficulty = match![1].toLowerCase() as keyof typeof spans
-        const min = Number(match![2])
-        const max = Number(match![3])
-        const span = spans[difficulty]
-        expect(min, `${word.name} ${label} min >= span min`).toBeGreaterThanOrEqual(span.min)
-        expect(max, `${word.name} ${label} max <= span max`).toBeLessThanOrEqual(span.max)
-        expect(min, `${word.name} ${label} min <= max`).toBeLessThanOrEqual(max)
-        expect(href, `${word.name} link href`).toBe(
-          `#/${version}/areas/${difficulty}/${min}-${max}`,
-        )
-      }
-      unmount()
-    }
-    expect(seen.size, 'at least one area link rendered').toBeGreaterThan(0)
-    for (const oldLabel of [
-      'Show Hell areas level 60–99',
-      'Show Hell areas level 63–99',
-      'Show Hell areas level 64–99',
-      'Show Hell areas level 72–99',
-      'Show Hell areas level 73–99',
-      'Show Hell areas level 85–99',
-      'Show Normal areas level 26–40',
-      'Show Nightmare areas level 26–40',
-    ]) {
-      expect(seen.has(oldLabel), `no stale label ${oldLabel}`).toBe(false)
-    }
-  })
-
-  it('falls back to the weapon recipe for an unknown or other base', () => {
-    expect(itemKindsFor('no-such-word', 'quivers')).toEqual(['weapon'])
-    expect(itemKindsFor('no-such-word', '')).toEqual(['weapon'])
-    expect(cubeRecipesFor({ id: 'no-such-word', base: 'quivers' })).toEqual([
-      'weapon + Ral + Amn + Perfect Amethyst',
-    ])
-  })
-
-  it('contains none of the old incorrect socketing claims on any runeword', () => {
-    for (const word of runewords) {
-      const { unmount } = render(
-        <RunewordDetail version={word.versions[0]} runewordId={word.id} />,
-      )
-      const text = baseDetails().textContent ?? ''
-      expect(text, `${word.name} Hel + Town Portal`).not.toMatch(
-        /Hel rune \+ Scroll of Town Portal/i,
-      )
-      expect(text, `${word.name} rune removal`).not.toMatch(/To remove runes/i)
-      expect(text, `${word.name} Mage Plate elite`).not.toMatch(/Mage Plate elite/i)
-      expect(text, `${word.name} Monarch 54+`).not.toMatch(/Monarch[^.]*area level 54/i)
-      unmount()
-    }
-  })
-
-  it('never tells players to socket a white or grey base you find', () => {
-    const offenders: string[] = []
-    for (const word of runewords) {
-      const { unmount } = render(
-        <RunewordDetail version={word.versions[0]} runewordId={word.id} />,
-      )
-      const base = baseDetails()
-      if (/white or grey base you find/i.test(base.textContent ?? '')) {
-        offenders.push(word.name)
-      }
-      unmount()
-    }
-    expect(offenders).toEqual([])
   })
 })

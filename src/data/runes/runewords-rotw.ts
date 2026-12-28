@@ -13,7 +13,6 @@ function entry(
   runes: string[],
   sockets: number,
   base: string,
-  baseExamples: string[],
   level: number,
   stats: string[],
   why: string,
@@ -28,7 +27,6 @@ function entry(
     runes,
     sockets,
     base,
-    baseExamples,
     ...(BASE_NOTES[id] ? { baseNote: BASE_NOTES[id] } : {}),
     ...runewordMeta(id, base),
     level,
@@ -45,7 +43,7 @@ function entry(
 export const rotwRunewords: Runeword[] = [
   entry(
     'authority', 'Authority', 'mid', ['Hel', 'Shael', 'Ral'], 3,
-    'body armor', ['Any 3-socket body armor', 'Light armor'], 29,
+    'body armor', 29,
     [
       '10% Chance to cast Level 15 Miasma Chain on striking',
       '2% Chance to cast Level 10 Psychic Ward when struck',
@@ -58,7 +56,7 @@ export const rotwRunewords: Runeword[] = [
   ),
   entry(
     'coven', 'Coven', 'mid', ['Ist', 'Ral', 'Io'], 3,
-    'helms', ['Any 3-socket helm', 'Circlet', 'Class helm with useful mods'], 51,
+    'helms', 51,
     [
       '5% Chance to cast Level 10 Sigil: Lethargy when struck', '+1 to All Skills',
       '20% Faster Cast Rate', '+1–5 Life after each Kill',
@@ -70,8 +68,7 @@ export const rotwRunewords: Runeword[] = [
   ),
   entry(
     'vigilance', 'Vigilance', 'mid', ['Dol', 'Gul'], 2,
-    'shields, grimoires, voodoo heads or auric shields',
-    ['Shield', 'Grimoire', 'Voodoo head', 'Auric shield'], 53,
+    'shields, grimoires, voodoo heads or auric shields', 53,
     [
       '5% Chance to cast Level 10 Ring of Fire when struck', '+10% Faster Run/Walk',
       '+30% Faster Block Rate', '+75–100% Enhanced Defense', '+20–40 to Life',
@@ -84,7 +81,7 @@ export const rotwRunewords: Runeword[] = [
   ),
   entry(
     'ritual', 'Ritual', 'endgame', ['Amn', 'Shael', 'Ohm'], 3,
-    'knives', ['Fanged Knife', 'Legend Spike'], 57,
+    'knives', 57,
     [
       '13% Chance to cast Level 1 Sigil: Death when struck', '+40% Increased Attack Speed',
       '+250–320% Enhanced Damage', '200–260% Bonus to Attack Rating',
@@ -97,7 +94,7 @@ export const rotwRunewords: Runeword[] = [
   ),
   entry(
     'void', 'Void', 'endgame', ['Thul', 'Zod', 'Ist'], 3,
-    'daggers', ['Any 3-socket dagger', 'Fanged Knife', 'Legend Spike'], 69,
+    'daggers', 69,
     [
       '+2 to All Skills', '40% Faster Cast Rate', '+10–15% to Magic Skill Damage',
       '+1–3 to Abyss', '+8–12 to All Attributes', 'Level 4 Decrepify with 35 charges',

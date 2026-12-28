@@ -16,3 +16,5 @@ README.md
 *.test.ts
 *.test.tsx
 src/test
+.env.local
+.env.*.local

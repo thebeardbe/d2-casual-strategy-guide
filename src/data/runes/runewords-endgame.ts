@@ -15,7 +15,6 @@ function entry(
   runes: string[],
   sockets: number,
   base: string,
-  baseExamples: string[],
   level: number,
   stats: string[],
   why: string,
@@ -30,7 +29,6 @@ function entry(
     runes,
     sockets,
     base,
-    baseExamples,
     ...(BASE_NOTES[id] ? { baseNote: BASE_NOTES[id] } : {}),
     ...runewordMeta(id, base),
     level,
@@ -54,7 +52,6 @@ export const endgameRunewords: Runeword[] = [
     ['Ko', 'Vex', 'Pul', 'Thul'],
     4,
     'maces or staves',
-    ['Flail'],
     55,
     [
       '+3 to All Skills',
@@ -81,7 +78,6 @@ export const endgameRunewords: Runeword[] = [
     ['Amn', 'Ral', 'Mal', 'Ist', 'Ohm'],
     5,
     'weapons',
-    ['Flail', 'Crystal Sword'],
     57,
     [
       '+1 to All Skills',
@@ -107,7 +103,6 @@ export const endgameRunewords: Runeword[] = [
     ['Eth', 'Tir', 'Lo', 'Mal', 'Ral'],
     5,
     'swords or axes',
-    ['Phase Blade'],
     59,
     [
       '35% Chance to cast Level 15 Venom on striking',
@@ -134,7 +129,6 @@ export const endgameRunewords: Runeword[] = [
     ['El', 'Sol', 'Dol', 'Lo'],
     4,
     'body armor or weapons',
-    ['Archon Plate', 'Dusk Shroud', 'High-damage elite weapon', 'Phase Blade'],
     59,
     [],
     '300% enhanced damage on the weapon or 200% defense and resistances on the armor. Both versions are common in the endgame.',
@@ -148,7 +142,6 @@ export const endgameRunewords: Runeword[] = [
     ['Dol', 'Um', 'Ber', 'Ist'],
     4,
     'body armor',
-    ['Archon Plate', 'Dusk Shroud'],
     63,
     [
       '+2 to All Skills',
@@ -173,7 +166,6 @@ export const endgameRunewords: Runeword[] = [
     ['Ber', 'Mal', 'Ber', 'Ist'],
     4,
     'polearms',
-    ['Giant Thresher', 'Thresher', 'Matriarchal Spear', 'Mancatcher'],
     63,
     [
       '50% Chance to cast Level 20 Chain Lightning when you Kill an Enemy',
@@ -198,7 +190,6 @@ export const endgameRunewords: Runeword[] = [
     ['Vex', 'Hel', 'El', 'Eld', 'Zod', 'Eth'],
     6,
     'weapons',
-    ['Berserker Axe', 'Hydra Bow', 'War Pike', 'Archon Staff'],
     69,
     [
       '50% Chance to cast Level 20 Poison Nova when you Kill an Enemy',
@@ -232,7 +223,6 @@ export const endgameRunewords: Runeword[] = [
     ['Jah', 'Ith', 'Ber'],
     3,
     'body armor',
-    ['Mage Plate', 'Dusk Shroud', 'Archon Plate'],
     65,
     [
       '+2 to All Skills',

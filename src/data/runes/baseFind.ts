@@ -1,14 +1,17 @@
-/** Optional per-runeword notes shown under the base examples. */
+/** Optional per-runeword notes shown under the base requirement line. */
 export const BASE_NOTES: Record<string, string> = {
   leaf: 'For a Sorceress, any staff with +3 to Fire Ball.',
   lore: 'A Barbarian helm or Druid pelt with +skills is ideal.',
-  spirit: 'The shield version needs 156 Strength.',
+  spirit:
+    'Paladin shields work from character level 25. A Monarch shield needs 156 Strength and character level 54.',
   insight: 'An ethereal elite polearm is ideal for the mercenary later.',
+  treachery: 'An ethereal Mage Plate is ideal for a mercenary.',
   duress: 'Or a heavier armor if you have the Strength.',
   oath: 'Ethereal is fine because Oath is Indestructible.',
   obedience: 'Ethereal elite polearms are ideal.',
   'heart-of-the-oak': 'One-handed with low requirements.',
   'call-to-arms': 'Ethereal for style.',
+  grief: 'A Phase Blade gives the fastest base speed.',
   fortitude:
     'Archon Plate and Dusk Shroud are for the armor version; elite weapons and Phase Blade are for the weapon version.',
   infinity: 'Ethereal elite polearms are the usual choice.',
@@ -23,13 +26,21 @@ export const BASE_NOTES: Record<string, string> = {
   mist: 'A fast elite bow is the usual choice.',
   obsession: 'Pick a base with useful staff mods for your build.',
   mosaic: 'One claw per hand is the usual setup.',
+  metamorphosis: 'A Druid pelt with shapeshifting skills is ideal.',
   authority: 'Light armor keeps Strength requirements low.',
+  coven: 'A class helm with useful mods is ideal.',
   deception: 'Look for one with useful mods.',
   finesse: 'Light armor keeps requirements low.',
+  ferocity: 'A melee helm with useful mods is ideal.',
+  innocence: 'Elite light armor is the usual choice.',
+  epiphany: 'A low Strength base is ideal.',
+  'shattered-wall': 'A Paladin shield with resistances is ideal.',
   neophyte: 'A staff gets the higher cast rate.',
   purity: 'Polearm or spear is for your Act II mercenary; the other bases work too.',
   rampage: 'Polearm or spear is for your Act II mercenary.',
   loyalty: 'A spear gives crushing blow; bows and crossbows give pierce.',
   dominion: 'A base with useful Necromancer mods is ideal.',
+  asylum:
+    'Hammers, two-handed swords, polearms, spears, staves, bows and crossbows work; axes do not.',
   zenith: 'An elite base is the usual choice.',
 }

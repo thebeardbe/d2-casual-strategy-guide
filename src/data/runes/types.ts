@@ -53,16 +53,6 @@ export interface Rune {
 
 export type RunewordStage = 'early' | 'mid' | 'endgame'
 
-export type RunewordBaseKind =
-  | 'sword'
-  | 'polearm'
-  | 'shield'
-  | 'staff'
-  | 'helm'
-  | 'armor'
-  | 'weapon'
-  | 'other'
-
 export type RunewordItemKind = 'weapon' | 'armor' | 'helm' | 'shield'
 
 export interface RunewordStatsByItem {
@@ -92,16 +82,12 @@ export interface Runeword {
   /** Rune names in the order they must be socketed. */
   runes: string[]
   sockets: number
-  /** Short base item types shown on overview cards. */
+  /** Short base item types shown on overview cards and in the requirement line. */
   base: string
-  /** Concrete base examples shown as a list on the detail page. */
-  baseExamples: string[]
-  /** Optional note about the base examples. */
+  /** Optional qualifier or note shown under the base requirement line. */
   baseNote?: string
   /** Versions where this runeword belongs in the Most used view. */
   shortlist: VersionId[]
-  /** Base families used to pick concrete socketing examples. */
-  baseKinds?: RunewordBaseKind[]
   /** Item kinds this runeword can be made in, used for cube recipes. */
   itemKinds?: RunewordItemKind[]
   level: number

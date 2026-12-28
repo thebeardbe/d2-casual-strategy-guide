@@ -14,7 +14,6 @@ function entry(
   runes: string[],
   sockets: number,
   base: string,
-  baseExamples: string[],
   level: number,
   stats: string[],
   why: string,
@@ -29,7 +28,6 @@ function entry(
     runes,
     sockets,
     base,
-    baseExamples,
     ...(BASE_NOTES[id] ? { baseNote: BASE_NOTES[id] } : {}),
     ...runewordMeta(id, base),
     level,
@@ -51,7 +49,6 @@ export const midRunewords: Runeword[] = [
     ['Shael', 'Thul', 'Lem'],
     3,
     'body armor',
-    ['Mage Plate', 'Ethereal Mage Plate (mercenary)'],
     43,
     [
       '5% Chance to cast Level 15 Fade when struck',
@@ -78,7 +75,6 @@ export const midRunewords: Runeword[] = [
     ['Shael', 'Um', 'Thul'],
     3,
     'body armor',
-    ['Mage Plate'],
     47,
     [
       '+40% Faster Hit Recovery',
@@ -107,7 +103,6 @@ export const midRunewords: Runeword[] = [
     ['Shael', 'Pul', 'Mal', 'Lum'],
     4,
     'swords, axes or maces',
-    ['Balrog Blade', 'Another elite 4-socket base'],
     49,
     [
       '30% Chance to cast Level 20 Bone Spirit on striking',
@@ -138,7 +133,6 @@ export const midRunewords: Runeword[] = [
     ['Hel', 'Ko', 'Thul', 'Eth', 'Fal'],
     5,
     'polearms',
-    ['Giant Thresher', 'Thresher', 'Matriarchal Spear', 'Mancatcher'],
     41,
     [
       '30% Chance to cast Level 21 Enchant when you Kill an Enemy',
