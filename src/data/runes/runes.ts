@@ -39,27 +39,27 @@ function findForOrder(order: number): RuneFind {
   })
   if (order <= 8) {
     return withStarts({
-      source: 'The Countess (Act I)',
+      source: 'The Countess (Act I), Normal',
     })
   }
   if (order <= 16) {
     return withStarts({
-      source: 'The Countess (Act I)',
+      source: 'The Countess (Act I), Nightmare',
     })
   }
   if (order <= 24) {
     return withStarts({
-      source: 'The Countess (Act I)',
+      source: 'The Countess (Act I), Hell',
     })
   }
   if (order === 25) {
     return withStarts({
-      source: 'The Countess (very rare) or the Hellforge',
+      source: 'The Countess (Act I), Hell (very rare) or the Hellforge (Hell)',
     })
   }
   if (order <= 28) {
     return withStarts({
-      source: 'The Countess (very rare)',
+      source: 'The Countess (Act I), Hell (very rare)',
     })
   }
   return withStarts({

@@ -22,7 +22,8 @@ Start by picking a version. The destination menu then leads to three sections:
   Shield effects are stored as string lists and rendered as lists in each cell.
   The Farm from column has two lines: `Found from` (the earliest difficulty and
   act where the rune starts dropping naturally, from `startsAt`) and `Best farm`
-  (just the source label, such as `The Countess (Act I)` or
+  (just the source label, such as `The Countess (Act I), Normal`,
+  `The Countess (Act I), Nightmare`, `The Countess (Act I), Hell` or
   `Hell high-level areas`). Used in is a list of links to the version's
   runewords, or a plain note when none use it. The legend sits near the top. The
   footnotes at the bottom are Do not upgrade these if you want to trade online

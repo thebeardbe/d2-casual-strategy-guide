@@ -293,29 +293,53 @@ describe('rune ladder data', () => {
   })
 
   it('matches the Countess, Hellforge and high-level area find sources by rune tier', () => {
+    const expectedByOrder: [number, string][] = [
+      [8, 'The Countess (Act I), Normal'],
+      [9, 'The Countess (Act I), Nightmare'],
+      [16, 'The Countess (Act I), Nightmare'],
+      [17, 'The Countess (Act I), Hell'],
+      [24, 'The Countess (Act I), Hell'],
+      [25, 'The Countess (Act I), Hell (very rare) or the Hellforge (Hell)'],
+      [26, 'The Countess (Act I), Hell (very rare)'],
+      [28, 'The Countess (Act I), Hell (very rare)'],
+      [29, 'Hell high-level areas'],
+    ]
+    for (const [order, expected] of expectedByOrder) {
+      const entry = runes.find((rune) => rune.order === order)!
+      expect(entry.find.source, `${entry.name} source at order ${order}`).toBe(expected)
+    }
+
     for (const rune of runes) {
-      if (rune.order <= 24) {
-        expect(rune.find.source, `${rune.name} source`).toMatch(/Countess/)
+      if (rune.order <= 8) {
+        expect(rune.find.source, `${rune.name} source`).toBe('The Countess (Act I), Normal')
+      } else if (rune.order <= 16) {
+        expect(rune.find.source, `${rune.name} source`).toBe('The Countess (Act I), Nightmare')
+      } else if (rune.order <= 24) {
+        expect(rune.find.source, `${rune.name} source`).toBe('The Countess (Act I), Hell')
       } else if (rune.order === 25) {
-        expect(rune.find.source, `${rune.name} source`).toMatch(/Countess/)
-        expect(rune.find.source, `${rune.name} source`).toMatch(/Hellforge/)
+        expect(rune.find.source, `${rune.name} source`).toBe(
+          'The Countess (Act I), Hell (very rare) or the Hellforge (Hell)',
+        )
       } else if (rune.order <= 28) {
-        expect(rune.find.source, `${rune.name} source`).toMatch(/Countess/)
-        expect(rune.find.source, `${rune.name} source`).toMatch(/very rare/i)
+        expect(rune.find.source, `${rune.name} source`).toBe(
+          'The Countess (Act I), Hell (very rare)',
+        )
       } else {
-        expect(rune.find.source, `${rune.name} source`).toMatch(/high-level/i)
+        expect(rune.find.source, `${rune.name} source`).toBe('Hell high-level areas')
       }
     }
 
-    expect(findRuneByName('El')?.find.source).toMatch(/Countess/)
-    expect(findRuneByName('Ral')?.find.source).toMatch(/Countess/)
-    expect(findRuneByName('Ort')?.find.source).toMatch(/Countess/)
-    expect(findRuneByName('Io')?.find.source).toMatch(/Countess/)
-    expect(findRuneByName('Lum')?.find.source).toMatch(/Countess/)
-    expect(findRuneByName('Ist')?.find.source).toMatch(/Countess/)
-    expect(findRuneByName('Gul')?.find.source).toContain('Hellforge')
-    expect(findRuneByName('Vex')?.find.source).toMatch(/very rare/i)
-    expect(findRuneByName('Lo')?.find.source).toMatch(/very rare/i)
+    expect(findRuneByName('El')?.find.source).toBe('The Countess (Act I), Normal')
+    expect(findRuneByName('Ral')?.find.source).toBe('The Countess (Act I), Normal')
+    expect(findRuneByName('Ort')?.find.source).toBe('The Countess (Act I), Nightmare')
+    expect(findRuneByName('Io')?.find.source).toBe('The Countess (Act I), Nightmare')
+    expect(findRuneByName('Lum')?.find.source).toBe('The Countess (Act I), Hell')
+    expect(findRuneByName('Ist')?.find.source).toBe('The Countess (Act I), Hell')
+    expect(findRuneByName('Gul')?.find.source).toBe(
+      'The Countess (Act I), Hell (very rare) or the Hellforge (Hell)',
+    )
+    expect(findRuneByName('Vex')?.find.source).toBe('The Countess (Act I), Hell (very rare)')
+    expect(findRuneByName('Lo')?.find.source).toBe('The Countess (Act I), Hell (very rare)')
     expect(findRuneByName('Sur')?.find.source).toBe('Hell high-level areas')
     expect(findRuneByName('Cham')?.find.source).toBe('Hell high-level areas')
     expect(findRuneByName('Zod')?.find.source).toBe('Hell high-level areas')

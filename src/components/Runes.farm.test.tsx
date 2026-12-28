@@ -48,11 +48,65 @@ describe('Runes page farm column and footnotes', () => {
     expect(cellForRune('Hel', 'Farm from')).toHaveTextContent('Found from: Nightmare Act I')
     expect(cellForRune('Io', 'Farm from')).toHaveTextContent('Found from: Nightmare Act I')
     expect(cellForRune('Zod', 'Farm from')).toHaveTextContent('Found from: Hell Act V')
-    expect(cellForRune('El', 'Farm from')).toHaveTextContent('The Countess (Act I)')
-    expect(cellForRune('Gul', 'Farm from')).toHaveTextContent(
-      'The Countess (very rare) or the Hellforge',
+    expect(cellForRune('El', 'Farm from')).toHaveTextContent(
+      'Best farm: The Countess (Act I), Normal',
     )
-    expect(cellForRune('Zod', 'Farm from')).toHaveTextContent('Hell high-level areas')
+    expect(cellForRune('Ral', 'Farm from')).toHaveTextContent(
+      'Best farm: The Countess (Act I), Normal',
+    )
+    expect(cellForRune('Ort', 'Farm from')).toHaveTextContent(
+      'Best farm: The Countess (Act I), Nightmare',
+    )
+    expect(cellForRune('Io', 'Farm from')).toHaveTextContent(
+      'Best farm: The Countess (Act I), Nightmare',
+    )
+    expect(cellForRune('Lum', 'Farm from')).toHaveTextContent(
+      'Best farm: The Countess (Act I), Hell',
+    )
+    expect(cellForRune('Ist', 'Farm from')).toHaveTextContent(
+      'Best farm: The Countess (Act I), Hell',
+    )
+    expect(cellForRune('Gul', 'Farm from')).toHaveTextContent(
+      'Best farm: The Countess (Act I), Hell (very rare) or the Hellforge (Hell)',
+    )
+    expect(cellForRune('Vex', 'Farm from')).toHaveTextContent(
+      'Best farm: The Countess (Act I), Hell (very rare)',
+    )
+    expect(cellForRune('Lo', 'Farm from')).toHaveTextContent(
+      'Best farm: The Countess (Act I), Hell (very rare)',
+    )
+    expect(cellForRune('Sur', 'Farm from')).toHaveTextContent('Best farm: Hell high-level areas')
+    expect(cellForRune('Zod', 'Farm from')).toHaveTextContent('Best farm: Hell high-level areas')
+  })
+
+  it('labels each rune with the Countess difficulty where it is at the top of her table', () => {
+    render(<Runes version="lod" />)
+
+    const expectedByTier: [string, string][] = [
+      ['El', 'The Countess (Act I), Normal'],
+      ['Ral', 'The Countess (Act I), Normal'],
+      ['Ort', 'The Countess (Act I), Nightmare'],
+      ['Io', 'The Countess (Act I), Nightmare'],
+      ['Lum', 'The Countess (Act I), Hell'],
+      ['Ist', 'The Countess (Act I), Hell'],
+      ['Gul', 'The Countess (Act I), Hell (very rare) or the Hellforge (Hell)'],
+      ['Vex', 'The Countess (Act I), Hell (very rare)'],
+      ['Lo', 'The Countess (Act I), Hell (very rare)'],
+      ['Sur', 'Hell high-level areas'],
+      ['Zod', 'Hell high-level areas'],
+    ]
+    for (const [runeName, bestFarm] of expectedByTier) {
+      expect(
+        cellForRune(runeName, 'Farm from').querySelector('.rune-table__best'),
+        `${runeName} Best farm`,
+      ).toHaveTextContent(`Best farm: ${bestFarm}`)
+    }
+
+    const bestFarmFor = (runeName: string) =>
+      cellForRune(runeName, 'Farm from').querySelector('.rune-table__best') as HTMLElement
+    expect(bestFarmFor('El')).not.toHaveTextContent(/Nightmare|Hell/)
+    expect(bestFarmFor('Ort')).not.toHaveTextContent(/Normal|Hell/)
+    expect(bestFarmFor('Lum')).not.toHaveTextContent(/Normal|Nightmare/)
   })
 
   it('has no old per-rune Countess regular or special drop sentences in the table', () => {
@@ -110,9 +164,12 @@ describe('Runes page farm column and footnotes', () => {
     expect(text).toMatch(/Nightmare at Ist/i)
     expect(text).toMatch(/Hell goes up to Zod/i)
     expect(text).toMatch(/The Countess/i)
-    expect(text).toMatch(/El to Ral in Normal/i)
-    expect(text).toMatch(/El to Ko regular and up to Io special on Nightmare/i)
-    expect(text).toMatch(/El to Lo regular and up to Ist special on Hell/i)
+    expect(text).toMatch(/Normal: El to Ral/i)
+    expect(text).toMatch(/Nightmare: regular drops El to Ko, and her special drop goes up to Io/i)
+    expect(text).toMatch(/Hell: regular drops El to Lo, and her special drop goes up to Ist/i)
+    expect(text).toMatch(/Low runes can technically drop in Hell/i)
+    expect(text).toMatch(/far worse/i)
+    expect(text).toMatch(/farm the difficulty where the rune is at the top of her table/i)
     expect(text).toMatch(/Hellforge/i)
     expect(text).toMatch(/El to Amn on Normal/i)
     expect(text).toMatch(/Sol to Um on Nightmare/i)
@@ -133,5 +190,33 @@ describe('Runes page farm column and footnotes', () => {
     const gameData = within(note).getByRole('link', { name: GAME_DATA_SOURCE.label })
     expect(gameData).toHaveAttribute('href', GAME_DATA_SOURCE.url)
     expect(gameData.getAttribute('href')).toContain('github.com/blizzhackers/d2data')
+  })
+
+  it('nests the Countess drop ranges by difficulty and states the low-rune Hell caveat', () => {
+    render(<Runes version="lod" />)
+
+    const heading = screen.getByRole('heading', { level: 2, name: 'Where runes come from' })
+    const note = heading.closest('section') as HTMLElement
+    const topLevelItems = Array.from(note.querySelectorAll('ul.rune-footnote__list'))
+      .filter((list) => list.parentElement === note || list.closest('li') === null)
+      .flatMap((list) => Array.from(list.children).filter((child) => child.tagName === 'LI'))
+
+    const countessItem = topLevelItems.find((item) => /The Countess/i.test(item.textContent ?? ''))
+    expect(countessItem, 'Countess list item').toBeDefined()
+
+    const nestedLists = Array.from(countessItem!.querySelectorAll('ul'))
+    expect(nestedLists, 'nested difficulty list').toHaveLength(1)
+    const nestedItems = Array.from(nestedLists[0].children)
+      .filter((child) => child.tagName === 'LI')
+      .map((item) => item.textContent ?? '')
+    expect(nestedItems).toEqual([
+      'Normal: El to Ral.',
+      'Nightmare: regular drops El to Ko, and her special drop goes up to Io.',
+      'Hell: regular drops El to Lo, and her special drop goes up to Ist.',
+    ])
+
+    expect(countessItem).toHaveTextContent(
+      /Low runes can technically drop in Hell, but the chance is far worse, so farm the difficulty where the rune is at the top of her table/i,
+    )
   })
 })

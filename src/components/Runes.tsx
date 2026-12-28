@@ -186,9 +186,14 @@ export function Runes({ version, focusedRuneId }: RunesProps) {
               tops out at Dol, Nightmare at Ist and Hell goes up to Zod.
             </li>
             <li>
-              The Countess in Act I is the reliable early farm: El to Ral in Normal, El to Ko
-              regular and up to Io special on Nightmare, and El to Lo regular and up to Ist special
-              on Hell.
+              The Countess in Act I is the reliable early farm by difficulty:
+              <ul className="rune-footnote__list">
+                <li>Normal: El to Ral.</li>
+                <li>Nightmare: regular drops El to Ko, and her special drop goes up to Io.</li>
+                <li>Hell: regular drops El to Lo, and her special drop goes up to Ist.</li>
+              </ul>
+              Low runes can technically drop in Hell, but the chance is far worse, so farm the
+              difficulty where the rune is at the top of her table.
             </li>
             <li>
               The Hellforge quest drops El to Amn on Normal, Sol to Um on Nightmare and Hel to Gul
