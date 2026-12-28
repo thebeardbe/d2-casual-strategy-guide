@@ -167,10 +167,39 @@ describe('public agent discovery files', () => {
     for (const version of VERSION_IDS) {
       expect(llms, `llms.txt documents ${version}`).toContain(`${version}:`)
     }
-    for (const file of ['runewords.json', 'runes.json', 'areas.json', 'recipes.json', 'bases.json']) {
+    for (const file of [
+      'runewords.json',
+      'runes.json',
+      'areas.json',
+      'recipes.json',
+      'bases.json',
+      'builds.json',
+    ]) {
       expect(llms, `llms.txt documents ${file}`).toContain(file)
     }
     expect(llms).toContain(`Last updated: ${LAST_UPDATED}`)
+  })
+
+  it('documents the corrected build routes and has no stale planner roadmap wording', () => {
+    const llms = readFileSync(projectPath('../public/llms.txt'), 'utf8')
+    const routes = [
+      '/#/<version>/builds',
+      '/#/<version>/builds/<buildId>',
+      '/#/<version>/builds/<buildId>/<level>',
+      '/#/<version>/builds/<buildId>/endgame',
+    ]
+    for (const route of routes) {
+      expect(llms, `llms.txt documents build route ${route}`).toMatch(
+        new RegExp(`^- ${escapeRegExp(route)} - `, 'm'),
+      )
+    }
+    expect(llms).toContain('Character Planner build overview')
+    expect(llms).toContain('build page at level 1')
+    expect(llms).toContain('build page for one level from 1 to 75')
+    expect(llms).toContain('endgame page for level 75+')
+    expect(llms, 'llms.txt has no stale planner roadmap wording').not.toMatch(
+      /UI planned|data layer ready/i,
+    )
   })
 
   it('ships public/robots.txt allowing all crawlers and pointing to llms.txt', () => {
@@ -217,10 +246,12 @@ describe('.dockerignore agent export build context', () => {
     return ignored
   }
 
-  it('keeps tools/exportData.ts in the build context', () => {
+  it('keeps tools/exportData.ts and tools/buildsExport.ts in the build context', () => {
     expect(patterns).toContain('tools/*')
     expect(patterns).toContain('!tools/exportData.ts')
+    expect(patterns).toContain('!tools/buildsExport.ts')
     expect(isIgnored('tools/exportData.ts')).toBe(false)
+    expect(isIgnored('tools/buildsExport.ts')).toBe(false)
   })
 
   it('excludes the rest of tools/ from the build context', () => {
@@ -235,9 +266,10 @@ describe('.dockerignore agent export build context', () => {
     }
   })
 
-  it('re-includes only exportData.ts under tools/ and has no broad tools ignore', () => {
+  it('re-includes only the export entry points under tools/ and has no broad tools ignore', () => {
     expect(patterns.filter((pattern) => pattern.startsWith('!tools/'))).toEqual([
       '!tools/exportData.ts',
+      '!tools/buildsExport.ts',
     ])
     expect(patterns).not.toContain('tools')
     expect(patterns).not.toContain('tools/')

@@ -9,6 +9,7 @@ dist
 references
 tools/*
 !tools/exportData.ts
+!tools/buildsExport.ts
 Dockerfile
 docker-compose.yml
 .dockerignore

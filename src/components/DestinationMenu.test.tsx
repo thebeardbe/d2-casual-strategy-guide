@@ -8,7 +8,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function destinationLink(title: 'Maps' | 'Runes' | 'Runewords') {
+function destinationLink(title: 'Maps' | 'Runes' | 'Runewords' | 'Character Planner') {
   const heading = screen.getByRole('heading', { level: 2, name: title })
   const link = heading.closest('a')
   if (!link) throw new Error(`No destination link wraps the ${title} heading`)
@@ -85,5 +85,33 @@ describe('DestinationMenu', () => {
     fireEvent.click(change)
 
     expect(onNavigate).toHaveBeenCalledWith({ kind: 'home' })
+  })
+
+  it('shows the Character Planner card only for versions with builds', () => {
+    for (const version of ['d2r', 'd2r-rotw'] as const) {
+      const { unmount } = render(<DestinationMenu version={version} onNavigate={() => {}} />)
+      expect(destinationLink('Character Planner')).toHaveAttribute(
+        'href',
+        `#/${version}/builds`,
+      )
+      unmount()
+    }
+
+    for (const version of ['lod', 'pd2'] as const) {
+      const { unmount } = render(<DestinationMenu version={version} onNavigate={() => {}} />)
+      expect(
+        screen.queryByRole('heading', { level: 2, name: 'Character Planner' }),
+      ).not.toBeInTheDocument()
+      unmount()
+    }
+  })
+
+  it('navigates to the builds route from the Character Planner card', () => {
+    const onNavigate = vi.fn()
+    render(<DestinationMenu version="d2r" onNavigate={onNavigate} />)
+
+    fireEvent.click(destinationLink('Character Planner'))
+
+    expect(onNavigate).toHaveBeenCalledWith({ kind: 'builds', version: 'd2r' })
   })
 })

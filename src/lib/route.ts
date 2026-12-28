@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { findAct } from '../data/acts'
+import { buildsForVersion } from '../data/builds'
 import { findRuneById } from '../data/runes/runes'
 import { findRunewordById } from '../data/runes/runewords'
 import {
@@ -27,6 +28,8 @@ export type Route =
   | { kind: 'rune'; version: VersionId; runeId: string }
   | { kind: 'runewords'; version: VersionId }
   | { kind: 'runeword'; version: VersionId; runewordId: string }
+  | { kind: 'builds'; version: VersionId }
+  | { kind: 'build'; version: VersionId; buildId: string; level?: number | 'endgame' }
 
 export const DEFAULT_ROUTE: Route = { kind: 'home' }
 
@@ -69,6 +72,27 @@ function parseVersionedRoute(version: VersionId, parts: string[]): Route {
     }
     return { kind: 'runewords', version }
   }
+  if (section === 'builds') {
+    if (rest.length === 0) return { kind: 'builds', version }
+    const build = buildsForVersion(version).find(
+      (entry) => entry.id === rest[0].toLowerCase(),
+    )
+    if (!build) return { kind: 'builds', version }
+    if (rest.length === 1) return { kind: 'build', version, buildId: build.id }
+    if (rest.length === 2) {
+      const value = rest[1]
+      if (value === 'endgame') {
+        return { kind: 'build', version, buildId: build.id, level: 'endgame' }
+      }
+      if (/^\d+$/.test(value)) {
+        const level = Number(value)
+        if (Number.isInteger(level) && level >= 1 && level <= build.lastLevel) {
+          return { kind: 'build', version, buildId: build.id, level }
+        }
+      }
+    }
+    return { kind: 'build', version, buildId: build.id }
+  }
 
   if (section === 'act' && rest.length > 0) {
     const act = Number(rest[0])
@@ -103,7 +127,8 @@ export function parseRoute(hash: string): Route {
     first === 'areas' ||
     first === 'guide' ||
     first === 'runes' ||
-    first === 'runewords'
+    first === 'runewords' ||
+    first === 'builds'
   ) {
     return parseVersionedRoute(stored, parts)
   }
@@ -136,6 +161,12 @@ export function routeToHash(route: Route): string {
       return `#/${route.version}/runewords`
     case 'runeword':
       return `#/${route.version}/runewords/${route.runewordId}`
+    case 'builds':
+      return `#/${route.version}/builds`
+    case 'build':
+      return route.level === undefined
+        ? `#/${route.version}/builds/${route.buildId}`
+        : `#/${route.version}/builds/${route.buildId}/${route.level}`
     case 'act':
       return route.areaId
         ? `#/${route.version}/act/${route.act}/${route.areaId}`

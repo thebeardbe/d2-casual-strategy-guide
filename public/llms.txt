@@ -25,6 +25,7 @@ All JSON endpoints are static files under /data/ and are regenerated at build ti
 - https://diablo2.strategy-guide.net/data/<version>/areas.json - acts and areas with area levels, waypoints, navigation rules, maps and page URLs
 - https://diablo2.strategy-guide.net/data/<version>/recipes.json - rune upgrade recipes, wasteful upgrades and version-filtered cube recipes and notes
 - https://diablo2.strategy-guide.net/data/<version>/bases.json - item guides, base notes, item kinds and socket guide data
+- https://diablo2.strategy-guide.net/data/<version>/builds.json - Character Planner builds for the version: build metadata, mode, resolved level pages 1 to 75 with skill, stat, gear, shop, farm, quest, note and source data, plus the endgame page. Level and endgame pages carry a `questPointScope` note: they assign only Normal quest skill points, while Nightmare/Hell Den of Evil, Radament and Izual add 4 further points covered by the endgame remaining plan. The Zealot Paladin softcore build is included for d2r and d2r-rotw; lod and pd2 return an empty builds list.
 
 Replace <version> with lod, d2r, d2r-rotw or pd2. For example:
 https://diablo2.strategy-guide.net/data/d2r/runewords.json
@@ -41,9 +42,13 @@ Human routes are hash based:
 - /#/<version>/runes/<runeId> - focused rune row
 - /#/<version>/runewords - runewords list
 - /#/<version>/runewords/<runewordId> - runeword detail
+- /#/<version>/builds - Character Planner build overview
+- /#/<version>/builds/<buildId> - build page at level 1 (URL carried in builds.json)
+- /#/<version>/builds/<buildId>/<level> - build page for one level from 1 to 75 (URLs carried in builds.json)
+- /#/<version>/builds/<buildId>/endgame - endgame page for level 75+ (URL carried in builds.json)
 
 ## What the data covers
 
-Runewords, runes and upgrade recipes, base and socketing advice, and act maps with area levels, waypoints, map types and navigation rules. The guide is a curated selection of commonly used runewords, not every runeword in the game. Every fact carries source links in the JSON where the site has them.
+Runewords, runes and upgrade recipes, base and socketing advice, act maps with area levels, waypoints, map types and navigation rules, and the Character Planner pilot build data (Zealot Paladin softcore, D2R and Reign of the Warlock). The guide is a curated selection of commonly used runewords, not every runeword in the game. Every fact carries source links in the JSON where the site has them; derived steps are marked with derived: true.
 
 Last updated: 2026-12-28

@@ -1,0 +1,166 @@
+import type { BuildMilestones, GearMilestone, ShopWindow, FarmStop, QuestReminder, LevelNote } from '../types'
+import { SOURCE, src } from './sources'
+
+const maxrollLeveling = () => src(SOURCE.maxrollLeveling)
+const normal = (at: number) => src(SOURCE.normal, at)
+const paladinLeveling = (at: number) => src(SOURCE.paladinLeveling, at)
+const guide = (at: number) => src(SOURCE.zealotGuide, at)
+
+const requirement = 'Check the item tooltip for Strength and Dexterity.'
+
+const gear: GearMilestone[] = [
+  {
+    level: 3,
+    slot: 'weapon',
+    item: 'Simple Scepter',
+    requirement,
+    note: 'Buy a plain scepter from Akara after Den of Evil for early Holy Fire damage; MrLlamaSC buys a simple scepter before the Cave.',
+    sources: [maxrollLeveling(), normal(524)],
+  },
+  {
+    level: 13,
+    slot: 'weapon',
+    item: 'Steel',
+    base: '2-socket Scimitar',
+    runewordId: 'steel',
+    requirement: 'Check the item tooltip. One early point in Dexterity covers a Scimitar; leave Strength alone.',
+    note: 'Tir + El in a white 2-socket Scimitar. Maxroll creates it at level 13; MrLlamaSC farms the runes from the Countess.',
+    sources: [maxrollLeveling(), normal(1843), normal(1922), paladinLeveling(383), guide(670)],
+  },
+  {
+    level: 13,
+    slot: 'helm',
+    item: 'Nadir',
+    base: '2-socket helm',
+    runewordId: 'nadir',
+    requirement,
+    note: 'Optional Nef + Tir helm while farming the Countess; save a white 2-socket helm for Lore later.',
+    sources: [paladinLeveling(432), maxrollLeveling()],
+  },
+  {
+    level: 17,
+    slot: 'body',
+    item: 'Stealth',
+    base: '2-socket body armor',
+    runewordId: 'stealth',
+    requirement,
+    note: 'Tal + Eth. Maxroll creates it at 17; MrLlamaSC makes one from Countess runes in Act 3 Normal.',
+    sources: [maxrollLeveling(), normal(1922), normal(6311)],
+  },
+  {
+    level: 19,
+    slot: 'helm',
+    item: 'Gemmed Cap (2 Ral runes)',
+    base: '2-socket white helm',
+    requirement,
+    note: 'Two Ral runes in a white 2-socket helm for fire resistance. MrLlamaSC lists Ral as a Countess target for a fire resist helm.',
+    sources: [maxrollLeveling(), normal(1931)],
+  },
+  {
+    level: 24,
+    slot: 'weapon-swap',
+    item: 'Staff of Teleportation',
+    base: 'staff with Teleport charges',
+    requirement: 'Requires character level 24. Check the tooltip and the Teleport charges; MrLlamaSC wants 30+ charges if possible.',
+    note: 'Shop Ormus in Act 3 Normal between level 20 and 23 and equip the staff at 24.',
+    sources: [maxrollLeveling(), normal(5374), normal(5663), normal(6239)],
+  },
+]
+
+const shops: ShopWindow[] = [
+  {
+    id: 'early-charsi-bases',
+    fromLevel: 2,
+    toLevel: 17,
+    npc: 'Charsi',
+    location: 'Act 1 Normal',
+    difficulty: 'normal',
+    what: 'White 2-socket body armor, 2-socket helm and 2-socket Scimitar. Not magic items.',
+    note: 'Check Charsi at the start of each Countess run. MrLlamaSC shops open-socket bases and finds a 2-socket armor in the Cave.',
+    sources: [maxrollLeveling(), normal(931), normal(1974), paladinLeveling(383)],
+  },
+  {
+    id: 'early-akara-scepter',
+    fromLevel: 3,
+    toLevel: 5,
+    npc: 'Akara',
+    location: 'Act 1 Normal',
+    difficulty: 'normal',
+    what: 'Scepter after Den of Evil; Tome of Town Portal and Tome of Identify if gold allows.',
+    note: 'Maxroll buys a Scepter at Akara after Den of Evil; MrLlamaSC buys a plain scepter for the early Cave.',
+    sources: [maxrollLeveling(), normal(524)],
+  },
+  {
+    id: 'early-ormus-teleport-staff',
+    fromLevel: 20,
+    toLevel: 23,
+    npc: 'Ormus',
+    location: 'Act 3 Normal, Kurast Docks',
+    difficulty: 'normal',
+    what: 'Red-backed staves, which have a level 24 requirement and can roll Teleport charges. Leave town or use a waypoint and portal to reset his stock.',
+    note: 'MrLlamaSC looks for level 24 requirement staves and wants level 1 Teleport with 30+ of 33 charges. Buy between level 20 and 23 and equip at 24.',
+    sources: [maxrollLeveling(), normal(5374), normal(5663), normal(6239)],
+  },
+]
+
+const farms: FarmStop[] = [
+  {
+    id: 'early-normal-countess',
+    fromLevel: 8,
+    toLevel: 17,
+    name: 'The Countess (Forgotten Tower)',
+    difficulty: 'normal',
+    act: 1,
+    target: 'Tal, Eth, Tir, El, Ral and Nef runes for Stealth, Steel, a Gemmed Cap and Nadir.',
+    why: 'MrLlamaSC kills her on players 1 for the best rune chance; Maxroll farms her for the key early runeword runes.',
+    players: 'players 1 for the kill',
+    sources: [maxrollLeveling(), normal(1546), normal(1863), normal(1911)],
+  },
+  {
+    id: 'early-normal-andariel',
+    fromLevel: 17,
+    toLevel: 19,
+    name: 'Andariel',
+    difficulty: 'normal',
+    act: 1,
+    target: 'Experience and early uniques or sets.',
+    why: 'MrLlamaSC recommends killing Andariel on players 3; Maxroll kills her to open Act 2.',
+    players: 'players 3 recommended',
+    sources: [normal(3367), normal(3383), maxrollLeveling()],
+  },
+]
+
+const quests: QuestReminder[] = [
+  {
+    id: 'early-den-of-evil',
+    level: 3,
+    name: 'Den of Evil',
+    act: 1,
+    reward: '+1 skill point and unlocks Akara\'s free respec.',
+    action: 'Put the skill point into Resist Fire per Maxroll. MrLlamaSC notes the respec can be saved for later.',
+    sources: [maxrollLeveling(), normal(545), normal(691)],
+  },
+]
+
+const notes: LevelNote[] = [
+  {
+    level: 1,
+    title: 'Create the Paladin',
+    text: 'Start a Paladin on Normal. Skill and stat points begin at level 2; the first quest skill point is the Den of Evil reward covered at level 3.',
+    sources: [maxrollLeveling(), normal(237)],
+  },
+  {
+    level: 12,
+    title: 'One point in Zeal',
+    text: 'Keep Zeal at one point while Holy Fire carries the damage. MrLlamaSC says two quick hits avoid getting locked into a long attack animation early.',
+    sources: [guide(172), paladinLeveling(124)],
+  },
+  {
+    level: 20,
+    title: 'Ormus staff window opens',
+    text: 'Check Ormus in Act 3 Normal between level 20 and 23 for a red-backed Staff of Teleportation and equip it at level 24.',
+    sources: [maxrollLeveling(), normal(5374), normal(5663)],
+  },
+]
+
+export const EARLY_MILESTONES: BuildMilestones = { gear, shops, farms, quests, notes }

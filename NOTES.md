@@ -125,9 +125,10 @@ stays on `river-of-flame-end` (the start area keeps `waypoint: undefined`).
   Wolf, Act V Barbarian) and when, with the full mechanic and gear guidance
   from the Maxroll source. The card tags keep Merc I, Merc II, Merc III and Merc
   V as short reminders until that page exists.
-- **Builds pages**: runeword detail pages carry a placeholder for "Builds that
-  use this runeword". The Characters destination and build pages from the vision
-  are still deferred.
+- **Builds pages**: runeword detail pages still carry a placeholder for "Builds
+  that use this runeword". The Character Planner pilot build overview and level
+  pages are wired on branch `feat/builds-planner` (not deployed); cross-links
+  from runewords and the Character Planner quiz are still deferred.
 - **Softcore and hardcore mode**: the vision calls for a second header switcher
   next to version, with mode-specific content rather than a filter over one text.
 - **Other destinations from the vision**: Basics, Characters and Hardcore are
@@ -363,6 +364,95 @@ Routes: builds stand on their own at `#/<version>/builds` and
 page layout, then the rest of batch 1: Blizzard Sorceress, Summon Necromancer,
 Lightning Fury Javazon, Trap Assassin, Warcry Singer Barbarian, Wind Druid,
 Magic/Abyss Warlock.
+
+**Pilot data layer (done 2026-12-28)**: `src/data/builds/` now holds the
+reusable build types and resolver (`types.ts`, `index.ts` with `BUILDS`,
+`findBuildById`, `buildsForVersion`, `resolveBuildLevel` and
+`resolveBuildEndgame`). The pilot build `zealot-paladin-sc` lives in
+`src/data/builds/zealot-paladin-sc/` split into `sources.ts`, `skills.ts`,
+`stats.ts`, `milestones-early.ts` (1-24), `milestones-mid.ts` (25-50),
+`milestones-late.ts` (51-75), `endgame.ts` and `index.ts`. The build carries
+`mode: 'softcore'`, versions `d2r` and `d2r-rotw`, `lastLevel: 75`, playstyle
+tags, sources, a pre-respec and post-respec skill plan, stat rules, milestones
+and endgame data. `tools/buildsExport.ts` emits `data/<version>/builds.json`
+through `tools/exportData.ts`, with resolved level pages 1-75 and the endgame
+page plus page URLs under `#/<version>/builds/zealot-paladin-sc/<level>` and
+`/endgame`. LoD and PD2 export an empty builds list. The UI and routes landed in
+the pilot UI pass below; the route scheme is in the exported URLs.
+
+**Pilot UI (done 2026-12-28, branch `feat/builds-planner`, not deployed)**:
+`src/lib/route.ts` now parses `#/<version>/builds`,
+`#/<version>/builds/<buildId>`, `#/<version>/builds/<buildId>/<level>` and
+`#/<version>/builds/<buildId>/endgame`. Legacy `#/builds/...` links use the
+stored version, unknown builds or builds unavailable in the selected version
+fall back to the builds overview, and invalid levels fall back to the build's
+level 1 page. `src/components/Builds.tsx` renders the overview with All,
+Softcore and Hardcore chips, class chips when more than one class exists, build
+cards and an empty state for LoD and PD2. `src/components/BuildDetail.tsx`
+renders the build header, top and bottom Previous and Next controls, a level
+picker for levels 1 to 75 and Endgame, Left and Right keyboard navigation
+outside form controls, and Escape back to the builds list.
+`src/components/BuildLevel.tsx` renders the level heading and status, respec
+callout, points, cumulative totals, stat rule and reminder, gear, shop, farm,
+quest and note sections, and page sources. `src/components/BuildEndgame.tsx`
+renders the summary, skill plan, stat targets, per-slot gear tiers, mercenary
+plan and gear, breakpoints, farming spots, notes and sources.
+`src/components/BuildShared.tsx` holds the mode badge, source reference list,
+gear slot labels and runeword link helper. `src/styles/builds.css` matches the
+existing dark gold card and details style. The Builds nav link and Character
+Planner destination card only show when `buildsForVersion(version).length > 0`.
+The pilot is on the feature branch only and is not merged or deployed; the
+Character Planner quiz at `#/<version>/planner` is still not built.
+
+**Reviewer fixes (2026-12-28, branch `feat/builds-planner`)**:
+- The level 30 respec page now shows `Skill points to place: 33 (respec).` so
+  the skill line matches the 33 listed steps and the respec callout, while
+  normal levels keep `Skill points this level: ...`.
+- Resolved level pages and the endgame page now carry `questPointScope` (also
+  exported in `builds.json` and shown as a short note in the UI): level pages
+  assign only the four Normal-difficulty quest skill points (Den of Evil +1,
+  Radament +1, Izual +2), while the Nightmare and Hell versions of Den of Evil,
+  Radament and Izual add 4 further skill points that are unassigned on level
+  pages and covered in the endgame remaining plan. The respec note and endgame
+  `differenceNote`/`remaining` wording now makes the Normal-only scope clear.
+- The endgame status now reads `Endgame · Level 75+` instead of `Level 75 of 75`,
+  and `public/llms.txt` lists `/#/<version>/builds`, level 1, level N and
+  `/endgame` routes accurately.
+- **Follow-up (builds.json size optimisation)**: `builds.json` repeats the full
+  resolved sources and verbose page objects across all 75 levels plus endgame.
+  Later, hoist the shared sources catalog to the build root and reference it by
+  id, and/or emit compact JSON for the export, to reduce file size without
+  changing the rendered data.
+
+What is explicitly sourced vs derived:
+
+- Sourced: the early Holy Fire skill order (MrLlamaSC Zealot guide), the level
+  30 respec and Fanaticism/Zeal/Sacrifice priority, stat rules and 3 Vitality /
+  2 Dexterity per level, gear and runeword milestones, shop windows (Charsi,
+  Akara, Ormus, Nightmare vendors), farm stops, quest reminders and the endgame
+  skill, gear, mercenary, breakpoint and farming claims, each with a video
+timestamp or Maxroll article reference.
+- Derived and marked `derived: true`: exact per-level stat split after level 30,
+  exact level placement of the 3 Vitality / 2 Dexterity ratio, quest point
+  placement (Den of Evil and Radament into Resist Fire, Izual into Resist Fire),
+  the level 27-29 Resist Fire points after Holy Fire hits the 20 point cap,
+  post-30 ordering and 40s utility placement, and the D2 prerequisite one-points
+  for Fanaticism, Cleansing and Vigor.
+- Source conflicts noted in the data: Maxroll's generic Paladin leveling guide
+  respecs at 19 into Blessed Hammer (not used here); MrLlamaSC's Hell
+  playthrough respecs late while the Zealot guide respecs at level 30; MrLlamaSC
+  2021 prefers Act 2 Might and dumps leftover skills into Resist Lightning and
+  Resist Fire, while Maxroll 2026 Standard uses Act 2 Might but its Starter
+  variant prefers Act 5 Lawbringers and puts leftover points into Defiance and/or
+  Resist Lightning past 80.
+- Gaps: Splendor was mentioned in the task brief but does not appear in the
+  local source files, so it is omitted. Exile, Sanctuary, Honor, Lawbringer,
+  Phoenix, Pride, Crescent Moon and Last Wish are not in the curated runewords
+  data, so they are plain text with no `runewordId`. Item-specific Strength and
+  Dexterity requirement numbers are not in the local sources, so gear entries
+  say to check the item tooltip. Radament, Izual, Lam Esen and Anya exact
+  timestamps are thin in the playthroughs, so those reminders cite the Maxroll
+  articles or the nearest playthrough mention.
 
 **SC vs HC**: one build identity, construction differs by mode (stats, gear,
 resists, safer routes, HC notes). HC viability marker where a build is fragile.

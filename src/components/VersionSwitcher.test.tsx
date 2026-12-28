@@ -65,4 +65,33 @@ describe('VersionSwitcher', () => {
       [{ kind: 'runewords', version: 'lod' }],
     ])
   })
+
+  it('shows the Builds link only for versions that have builds', () => {
+    for (const version of ['d2r', 'd2r-rotw'] as const) {
+      const { unmount } = render(
+        <VersionSwitcher version={version} active="builds" onNavigate={() => {}} />,
+      )
+      const link = within(sectionsNav()).getByRole('link', { name: 'Builds' })
+      expect(link).toHaveAttribute('href', `#/${version}/builds`)
+      expect(link).toHaveAttribute('aria-current', 'page')
+      unmount()
+    }
+
+    for (const version of ['lod', 'pd2'] as const) {
+      const { unmount } = render(
+        <VersionSwitcher version={version} active="builds" onNavigate={() => {}} />,
+      )
+      expect(within(sectionsNav()).queryByRole('link', { name: 'Builds' })).not.toBeInTheDocument()
+      unmount()
+    }
+  })
+
+  it('navigates to the builds route when the Builds link is clicked', () => {
+    const onNavigate = vi.fn()
+    render(<VersionSwitcher version="d2r-rotw" active={null} onNavigate={onNavigate} />)
+
+    fireEvent.click(within(sectionsNav()).getByRole('link', { name: 'Builds' }))
+
+    expect(onNavigate).toHaveBeenCalledWith({ kind: 'builds', version: 'd2r-rotw' })
+  })
 })

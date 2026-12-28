@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { AreaDetail } from './components/AreaDetail'
 import { AreasByLevel } from './components/AreasByLevel'
+import { BuildDetail } from './components/BuildDetail'
+import { Builds } from './components/Builds'
 import { DestinationMenu } from './components/DestinationMenu'
 import { Flowchart } from './components/Flowchart'
 import { Guide } from './components/Guide'
@@ -31,9 +33,11 @@ export function App() {
       ? 'runes'
       : route.kind === 'runewords' || route.kind === 'runeword'
         ? 'runewords'
-        : showMapsControls
-          ? 'maps'
-          : null
+        : route.kind === 'builds' || route.kind === 'build'
+          ? 'builds'
+          : showMapsControls
+            ? 'maps'
+            : null
 
   const routeHash = routeToHash(route)
 
@@ -49,6 +53,8 @@ export function App() {
           navigate({ kind: 'runes', version: route.version })
         } else if (route.kind === 'runeword') {
           navigate({ kind: 'runewords', version: route.version })
+        } else if (route.kind === 'build') {
+          navigate({ kind: 'builds', version: route.version })
         } else if (route.kind === 'guide' || (route.kind === 'act' && area)) {
           navigate({ kind: 'act', version: route.version, act: act.number })
         }
@@ -68,7 +74,7 @@ export function App() {
   }, [act, area, navigate, route])
 
   const mainClass =
-    route.kind === 'guide' || area
+    route.kind === 'guide' || route.kind === 'build' || area
       ? 'main main--detail'
       : route.kind === 'act'
         ? 'main main--chart'
@@ -149,6 +155,15 @@ export function App() {
           <VersionHome onChoose={(nextVersion) => navigate({ kind: 'menu', version: nextVersion })} />
         ) : route.kind === 'menu' ? (
           <DestinationMenu version={route.version} onNavigate={navigate} />
+        ) : route.kind === 'builds' ? (
+          <Builds version={route.version} />
+        ) : route.kind === 'build' ? (
+          <BuildDetail
+            version={route.version}
+            buildId={route.buildId}
+            level={route.level}
+            onNavigate={navigate}
+          />
         ) : route.kind === 'runes' || route.kind === 'rune' ? (
           <Runes
             version={route.version}

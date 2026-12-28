@@ -119,7 +119,8 @@ npm run build      # static bundle in dist/
 CI pins both GitHub Actions to full commit SHAs and requests only
 `contents: read` permissions.
 Every view has its own URL (`#/lod`, `#/lod/act/1`, `#/lod/act/1/jail-2`,
-`#/lod/runes`, `#/lod/runes/tal`, `#/lod/runewords`, `#/lod/runewords/leaf`), so
+`#/lod/runes`, `#/lod/runes/tal`, `#/lod/runewords`, `#/lod/runewords/leaf`,
+`#/d2r/builds`, `#/d2r/builds/zealot-paladin-sc/13`), so
 pages can be linked and reloaded. Links to a specific rune focus that row on
 the Runes page; an unknown rune id falls back to the plain Runes page. Legacy
 links without a version prefix (`#/act/1`, `#/guide`, `#/runes/tal`) still work
@@ -194,11 +195,49 @@ Hash routes are parsed in `src/lib/route.ts`:
 | `#/<version>/runes/<runeId>` | runes page focused on one rune (for example `#/lod/runes/tal`) |
 | `#/<version>/runewords` | runewords page with class and level filters |
 | `#/<version>/runewords/<id>` | runeword detail page (for example `#/lod/runewords/leaf`) |
+| `#/<version>/builds` | Character Planner build overview with mode and class filters |
+| `#/<version>/builds/<buildId>` | build page for level 1 (for example `#/d2r/builds/zealot-paladin-sc`) |
+| `#/<version>/builds/<buildId>/<level>` | build page for one level from 1 to the build's last level (for example `#/d2r/builds/zealot-paladin-sc/13`) |
+| `#/<version>/builds/<buildId>/endgame` | build endgame page (for example `#/d2r/builds/zealot-paladin-sc/endgame`) |
 
 Unknown versions and paths fall back to the menu for the stored/default version;
 unknown difficulty or level ranges on the areas page fall back to the unfiltered
-areas page, and an empty hash lands on home. Legacy links without a version
-prefix (such as `#/areas/normal/26-40`) use the stored version.
+areas page, and an empty hash lands on home. Unknown build ids or builds that
+are not available in the selected version fall back to the builds overview, and
+an invalid build level falls back to the build's level 1 page. Legacy links
+without a version prefix (such as `#/areas/normal/26-40` or `#/builds`) use the
+stored version.
+
+### Character Planner
+
+The Character Planner pilot is available in D2R and D2R Reign of the Warlock,
+the versions that have builds. It adds a Builds nav link and a Character
+Planner destination card only when `buildsForVersion(version).length > 0`. The
+builds overview at `#/<version>/builds` shows build cards with All, Softcore and
+Hardcore mode chips, plus class chips once more than one class exists. Versions
+without builds show a short empty state.
+
+A build page resolves the build and shows its name, class, mode, version,
+summary and playstyle tags, with a back link to the builds overview. A missing
+level is treated as level 1. Previous and Next buttons with visible arrows and
+aria-labels sit above and below the content, a level picker jumps to levels 1 to
+75 or Endgame, and Left and Right arrow keys move between pages when focus is
+not in a form control. Escape returns to the builds overview. Level pages render
+the Level N heading and an accessible `Level N of 75` status, any respec callout,
+then Points at this level (skills, stat allocation, cumulative totals, stat
+rule and requirement reminder), Gear, Shop, Farm, Quests, Notes and Sources.
+Secondary sections use collapsible details elements. Endgame pages render the
+summary, skill plan, stat targets, per-slot gear grouped by budget, mid and best
+tiers, mercenary plan and gear, breakpoints, farming spots, notes and sources.
+Responsive styles live in `src/styles/builds.css` and reuse the existing dark
+surface, gold accents, underlined headings and details styling. At the level 30
+respec the skill line reads `Skill points to place: 33 (respec).` so it matches
+the listed steps and the respec callout. Level pages assign only the four
+Normal-difficulty quest skill points (Den of Evil +1, Radament +1, Izual +2);
+the Nightmare and Hell versions of Den of Evil, Radament and Izual add 4 further
+skill points, unassigned on level pages and covered by the endgame remaining
+plan. Both level and endgame pages carry a `questPointScope` note saying this,
+and the endgame status reads `Endgame · Level 75+`.
 
 ## Agent access and machine-readable data
 
@@ -222,11 +261,20 @@ from the same data and helpers the site renders. Every version id (`lod`, `d2r`,
   version-filtered runeword cube recipes with notes.
 - `/data/<version>/bases.json`: item guides, base notes, item kinds, and the
   socket guide data for the version.
+- `/data/<version>/builds.json`: Character Planner build data for the version.
+  D2R and D2R RotW include the Zealot Paladin softcore pilot build; LoD and PD2
+  return an empty builds list. Each build carries metadata, playstyle tags,
+  sources, resolved level pages 1 to 75 and an endgame page, with per-level
+  skill points, stat allocation and cumulative totals, gear, shop, farm and
+  quest milestones, notes, resolved source links and page URLs. Each level and
+  endgame page also carries a `questPointScope` note stating that only the
+  Normal quest skill points are assigned.
 
 Human pages stay hash based, so exported page links look like
 `https://diablo2.strategy-guide.net/#/<version>/runewords/<id>`,
-`/#/<version>/runes/<runeId>`, and
-`/#/<version>/act/<actNumber>/<areaId>`. `public/llms.txt` is a short guide for
+`/#/<version>/runes/<runeId>`,
+`/#/<version>/act/<actNumber>/<areaId>`, and
+`/#/<version>/builds/zealot-paladin-sc/<level>` or `/endgame`. `public/llms.txt` is a short guide for
 LLMs describing the site, version ids, endpoints and routes, and
 `public/robots.txt` allows all crawlers and points to it. There is no sitemap
 because the human routes are hash fragments. Static hosting therefore needs no
@@ -237,8 +285,8 @@ one-hour cache and returns 404 for missing files.
 
 | Key | Action |
 | --- | --- |
-| `Left` / `Right` | previous / next area in the act |
-| `Esc` | back to the chart, a rune focus page back to the runes list, or a runeword detail page back to the runewords list |
+| `Left` / `Right` | previous / next area in the act, or previous / next build page when focus is not in a form control |
+| `Esc` | back to the chart, a rune focus page back to the runes list, a runeword detail page back to the runewords list, or a build page back to the builds list |
 | `Enter` / `Space` | open the focused chart node |
 | `Tab` | move between chart nodes and tabs |
 
@@ -255,6 +303,10 @@ src/
     act1/index.ts        assembles the areas and the arrows for the act
     act5/                Act V areas (Harrogath to Baal, halls and ubers) and connectors
     acts.ts              which acts are available, chart order helpers
+    builds/
+      types.ts           Character Planner build, source, milestone, level page and endgame types
+      index.ts           BUILDS, lookups, version filter, level and endgame resolvers
+      zealot-paladin-sc/ the softcore Zealot Paladin pilot build data split by source, skills, stats, milestones and endgame
     runes/
       types.ts           Rune, Runeword, RuneUpgradeRecipe and Source types
       classes.ts         class and mercenary labels, version-gated class list
@@ -292,6 +344,11 @@ src/
     Runes.tsx            runes table, footnotes, usage links and upgrade recipes
     Runewords.tsx        Most used / All runewords views with class and level filters
     RunewordDetail.tsx   single runeword page with collapsible Useful for and Base sections
+    Builds.tsx           Character Planner build overview and mode filters
+    BuildDetail.tsx      build header, level navigation, picker and arrow keys
+    BuildLevel.tsx       one build level page with points, gear and milestones
+    BuildEndgame.tsx     endgame skill plan, gear tiers, mercenary and farming
+    BuildShared.tsx      mode badge, source links, slot labels and runeword links
 ```
 
 Adding an act means adding one folder under `src/data/`, registering it in

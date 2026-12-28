@@ -1,3 +1,4 @@
+import { buildsForVersion } from '../data/builds'
 import type { Route } from '../lib/route'
 import { versionName, type VersionId } from '../lib/version'
 
@@ -26,6 +27,16 @@ export function DestinationMenu({ version, onNavigate }: DestinationMenuProps) {
       route: { kind: 'runewords', version } as Route,
       href: `#/${version}/runewords`,
     },
+    ...(buildsForVersion(version).length > 0
+      ? [
+          {
+            title: 'Character Planner',
+            detail: 'Level-by-level character builds, skills, stats and gear',
+            route: { kind: 'builds', version } as Route,
+            href: `#/${version}/builds`,
+          },
+        ]
+      : []),
   ]
 
   return (

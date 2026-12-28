@@ -1,0 +1,281 @@
+import type { BuildMilestones, GearMilestone, ShopWindow, FarmStop, QuestReminder, LevelNote } from '../types'
+import { SOURCE, src } from './sources'
+
+const maxrollLeveling = () => src(SOURCE.maxrollLeveling)
+const maxrollZealot = () => src(SOURCE.maxrollZealot)
+const normal = (at: number) => src(SOURCE.normal, at)
+const nightmare = (at: number) => src(SOURCE.nightmare, at)
+const paladinLeveling = (at: number) => src(SOURCE.paladinLeveling, at)
+const guide = (at: number) => src(SOURCE.zealotGuide, at)
+
+const requirement = 'Check the item tooltip for Strength and Dexterity.'
+
+const gear: GearMilestone[] = [
+  {
+    level: 25,
+    slot: 'offhand',
+    item: "Ancient's Pledge",
+    base: '3-socket Paladin shield',
+    runewordId: 'ancients-pledge',
+    requirement,
+    note: 'Ral + Ort + Tal. MrLlamaSC puts it in a Paladin shield for the extra resistances and wants it once Act 5 arrives.',
+    sources: [paladinLeveling(447), normal(6739), normal(6747), guide(855)],
+  },
+  {
+    level: 25,
+    slot: 'weapon',
+    item: 'Spirit',
+    base: '4-socket Crystal Sword, Broad Sword or Long Sword',
+    runewordId: 'spirit',
+    requirement: 'Check the item tooltip. Maxroll notes a Broadsword may need more Strength.',
+    note: "Tal + Thul + Ort + Amn. This is the generic Maxroll Hammerdin leveling route: make it from a Normal cow sword socketed by Larzuk. This Zealot keeps Steel and Holy Fire until the level 30 respec, so treat the sword as optional and consider saving Larzuk for a Paladin shield.",
+    sources: [maxrollLeveling(), paladinLeveling(638), paladinLeveling(660)],
+  },
+  {
+    level: 35,
+    slot: 'helm',
+    item: 'Lore',
+    base: '2-socket helm',
+    runewordId: 'lore',
+    requirement,
+    note: 'Ort + Sol. Maxroll creates Lore after the Nightmare Countess run; MrLlamaSC makes one in Nightmare when Ort and Sol are available.',
+    sources: [maxrollLeveling(), nightmare(3947)],
+  },
+  {
+    level: 35,
+    slot: 'weapon',
+    item: 'Honor',
+    base: 'melee weapon',
+    requirement,
+    note: "MrLlamaSC likes Honor as a mid-tier weapon entering Nightmare Act 1. It is not in the site's curated runeword list, so there is no runeword link.",
+    sources: [guide(681), nightmare(1065)],
+  },
+  {
+    level: 38,
+    slot: 'offhand',
+    item: 'Rhyme',
+    base: '2-socket Paladin shield with resistances',
+    runewordId: 'rhyme',
+    requirement,
+    note: 'Shael + Eth. Cannot Be Frozen. MrLlamaSC holds a 2-socket 5 all-res Paladin shield from Act 3 Normal, aims for Rhyme in Nightmare, and farms Shael from the Nightmare Countess.',
+    sources: [guide(855), normal(6659), normal(9373), nightmare(1289), nightmare(1494), nightmare(3226)],
+  },
+  {
+    level: 38,
+    slot: 'body',
+    item: 'Smoke',
+    base: '2-socket body armor',
+    runewordId: 'smoke',
+    requirement,
+    note: 'Nef + Lum. Budget resistance armor if the Treachery runes are not ready yet.',
+    sources: [paladinLeveling(620), nightmare(1305), nightmare(8877)],
+  },
+  {
+    level: 42,
+    slot: 'merc-weapon',
+    item: 'Insight',
+    base: '4-socket polearm, for example a Bill',
+    runewordId: 'insight',
+    requirement,
+    note: 'Ral + Tir + Tal + Sol. MrLlamaSC sockets a Bill for Insight and says the main reason is the mercenary damage, not the Meditation aura.',
+    sources: [nightmare(6748), nightmare(6825), nightmare(6936), guide(1014), maxrollZealot()],
+  },
+  {
+    level: 43,
+    slot: 'body',
+    item: 'Treachery',
+    base: '3-socket body armor',
+    runewordId: 'treachery',
+    requirement,
+    note: 'Shael + Thul + Lem. MrLlamaSC makes it from the Nightmare Forge and calls the Fade, IAS and survivability fantastic.',
+    sources: [guide(755), nightmare(9532), nightmare(9841), nightmare(9854), maxrollZealot()],
+  },
+  {
+    level: 44,
+    slot: 'offhand',
+    item: 'Spirit',
+    base: '4-socket Paladin shield with the highest resistances',
+    runewordId: 'spirit',
+    requirement,
+    note: 'Tal + Thul + Ort + Amn. Maxroll uses the Act 5 Nightmare Quest 1 Larzuk reward on the highest-resistance Paladin shield. MrLlamaSC mentions Spirit in Paladin shields and weighs his one socket quest.',
+    sources: [maxrollLeveling(), normal(73), nightmare(1212), nightmare(6648), maxrollZealot()],
+  },
+  {
+    level: 47,
+    slot: 'body',
+    item: 'Duress',
+    base: '3-socket body armor',
+    runewordId: 'duress',
+    requirement,
+    note: 'Shael + Um + Thul. Optional if an Um drops. MrLlamaSC says Duress is really good; Maxroll lists it as a mid armor option.',
+    sources: [guide(753), maxrollZealot()],
+  },
+]
+
+const shops: ShopWindow[] = [
+  {
+    id: 'mid-nightmare-vendors',
+    fromLevel: 33,
+    toLevel: 43,
+    npc: 'Charsi or Gheed',
+    location: 'Act 1 Nightmare',
+    difficulty: 'nightmare',
+    what: 'Belts, gloves and boots with Lightning and Fire resistances; boots with Faster Run/Walk.',
+    note: 'Maxroll lists Garnet belts, Garnet gloves and Ocher boots of Haste as shop targets. MrLlamaSC crafts and shops for early Nightmare gear.',
+    sources: [maxrollLeveling(), nightmare(1505)],
+  },
+]
+
+const farms: FarmStop[] = [
+  {
+    id: 'mid-normal-mephisto',
+    fromLevel: 25,
+    toLevel: 27,
+    name: 'Mephisto',
+    difficulty: 'normal',
+    act: 3,
+    target: 'Uniques, sets and experience.',
+    why: 'MrLlamaSC clears Act 3 Normal and fights Mephisto before moving to Act 4.',
+    sources: [normal(7291)],
+  },
+  {
+    id: 'mid-normal-cows',
+    fromLevel: 25,
+    toLevel: 27,
+    name: 'The Secret Cow Level',
+    difficulty: 'normal',
+    act: 1,
+    target: 'Crystal Sword, Broad Sword or Long Sword base for Spirit.',
+    why: "Maxroll's leveling guide opens cows after Baal and looks for a sword base while leveling to 25, then uses Larzuk for four sockets. MrLlamaSC's Zealot route does not need a Spirit sword, so treat this as optional.",
+    sources: [maxrollLeveling(), normal(2002)],
+  },
+  {
+    id: 'mid-nightmare-countess',
+    fromLevel: 33,
+    toLevel: 44,
+    name: 'The Countess (Forgotten Tower)',
+    difficulty: 'nightmare',
+    act: 1,
+    target: 'Shael, Io, Lem and the Tal, Thul, Ort, Amn and Sol runes for Rhyme, Lore, Spirit and Treachery; also experience.',
+    why: 'MrLlamaSC spends time on the Nightmare Countess for runes and experience, kills her on players 1, and farms Shael and Io there.',
+    players: 'players 1 for the kill',
+    sources: [nightmare(1049), nightmare(1494), nightmare(1996), nightmare(3918), maxrollLeveling()],
+  },
+  {
+    id: 'mid-nightmare-andariel',
+    fromLevel: 43,
+    toLevel: 47,
+    name: 'Andariel',
+    difficulty: 'nightmare',
+    act: 1,
+    target: 'Uniques, sets and jewelry.',
+    why: 'MrLlamaSC farms Nightmare Andariel and notes she has -50 fire resistance in every difficulty, so fire damage hits hard.',
+    players: 'players 3 recommended',
+    sources: [nightmare(4647), nightmare(4702), nightmare(4707), nightmare(4710)],
+  },
+  {
+    id: 'mid-nightmare-lower-kurast',
+    fromLevel: 48,
+    toLevel: 50,
+    name: 'Lower Kurast',
+    difficulty: 'nightmare',
+    act: 3,
+    target: 'Runes, runeword bases, charms, gems, jewels and jewelry from the super chests.',
+    why: 'MrLlamaSC farms Lower Kurast in Nightmare for runes and bases before pushing Act 3 and Mephisto.',
+    sources: [nightmare(7231)],
+  },
+]
+
+const quests: QuestReminder[] = [
+  {
+    id: 'mid-izual',
+    level: 27,
+    name: 'Izual',
+    act: 4,
+    reward: '+2 skill points.',
+    action: 'Both points go into Resist Fire before the level 30 respec. This allocation is derived from the Holy Fire synergy rule.',
+    derived: true,
+    sources: [maxrollLeveling(), normal(7846), normal(2853)],
+  },
+  {
+    id: 'mid-larzuk-socket',
+    level: 28,
+    name: 'Larzuk socket reward (Act 5 Quest 1)',
+    act: 5,
+    reward: 'One socketing reward per difficulty.',
+    action: 'Maxroll keeps the socket reward for a Normal cow sword or a Nightmare Spirit Paladin shield. The Zealot route can save it for a Paladin shield; MrLlamaSC later weighs spending his only socket quest on a Bill or Paladin shield.',
+    sources: [maxrollLeveling(), nightmare(6648)],
+  },
+  {
+    id: 'mid-akara-respec',
+    level: 30,
+    name: 'Akara respec',
+    act: 1,
+    reward: 'Free respec unlocked by Den of Evil, one per difficulty.',
+    action: 'Use it at level 30 to move from Holy Fire to Fanaticism, Zeal and Sacrifice.',
+    sources: [guide(204), normal(691), maxrollLeveling()],
+  },
+  {
+    id: 'mid-charsi-imbue',
+    level: 35,
+    name: 'Charsi imbue (Act 1 Quest 3)',
+    act: 1,
+    reward: 'Imbue one item to rare.',
+    action: 'MrLlamaSC holds the imbue and uses it on a circlet in Nightmare.',
+    sources: [nightmare(748), nightmare(7787)],
+  },
+  {
+    id: 'mid-anya',
+    level: 29,
+    name: 'Anya (Act 5)',
+    act: 5,
+    reward: 'Rescue Anya in the Frozen River and collect her scroll reward.',
+    action: 'MrLlamaSC gets Anya in Act 5 Normal and collects the Anya scroll again in Nightmare.',
+    sources: [normal(8795), nightmare(12009)],
+  },
+  {
+    id: 'mid-lam-esen',
+    level: 47,
+    name: "Lam Esen's Tome",
+    act: 3,
+    reward: 'Optional quest reward; check the quest log.',
+    action: 'MrLlamaSC notes the Tome in the Ruined Temple while farming Act 3 Nightmare.',
+    sources: [nightmare(8088)],
+  },
+]
+
+const notes: LevelNote[] = [
+  {
+    level: 25,
+    title: 'Normal cows and the socket quest',
+    text: "Maxroll's generic leveling guide makes a Spirit sword from a Normal cow sword with the Larzuk reward, but its plan is a level 19 Hammerdin respec. This Zealot keeps Holy Fire and Steel until level 30, so the sword is optional; the same Larzuk reward can socket a Paladin shield.",
+    sources: [maxrollLeveling(), paladinLeveling(638), guide(204), normal(2002)],
+  },
+  {
+    level: 27,
+    title: 'Holy Fire reaches the cap',
+    text: 'Holy Fire reaches 20 points at level 26 and cannot go higher, so the level 27-29 points go into Resist Fire, its damage synergy. MrLlamaSC says to keep pumping Holy Fire through level 29, but the playthrough shifts to Resist Fire once Holy Fire is maxed.',
+    derived: true,
+    sources: [guide(181), normal(2853)],
+  },
+  {
+    level: 30,
+    title: 'Level 30 respec, not the level 19 Hammerdin respec',
+    text: "Respec into Fanaticism, Zeal and Sacrifice at level 30 per MrLlamaSC's Zealot guide. Maxroll's generic Paladin leveling guide respecs at 19 into Blessed Hammer; that plan is not used here. Maxroll's endgame Zeal guide assumes level 75 on transition.",
+    sources: [guide(204), maxrollLeveling(), maxrollZealot()],
+  },
+  {
+    level: 33,
+    title: 'Normal done, enter Nightmare at 33',
+    text: "MrLlamaSC clears Normal at level 32 and enters Nightmare at 33, suggesting farming Eldritch or Pindleskin up to 35-40 if you want more levels. Maxroll's Hardcore section suggests roughly 38-40 for Nightmare; this softcore route enters at 33 as shown in the playthrough.",
+    sources: [normal(8533), normal(10194), nightmare(17), nightmare(25), maxrollLeveling()],
+  },
+  {
+    level: 38,
+    title: 'Cannot Be Frozen check',
+    text: 'MrLlamaSC says running without Cannot Be Frozen gets rough as monsters gain freezing hits, and lists Rhyme, Hearth and Wisdom as the ways to get it. Rhyme is the likely target here.',
+    sources: [nightmare(3197), nightmare(3217), nightmare(3226), normal(9373)],
+  },
+]
+
+export const MID_MILESTONES: BuildMilestones = { gear, shops, farms, quests, notes }

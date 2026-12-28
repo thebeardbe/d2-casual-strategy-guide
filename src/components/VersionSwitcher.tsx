@@ -1,14 +1,16 @@
+import { buildsForVersion } from '../data/builds'
 import type { Route } from '../lib/route'
 import { versionLabel, type VersionId } from '../lib/version'
 
 interface VersionSwitcherProps {
   version: VersionId
-  active: 'maps' | 'runes' | 'runewords' | null
+  active: 'maps' | 'runes' | 'runewords' | 'builds' | null
   onNavigate: (route: Route) => void
 }
 
 /** Header controls shown once a version is active: the pill and destinations. */
 export function VersionSwitcher({ version, active, onNavigate }: VersionSwitcherProps) {
+  const showBuilds = buildsForVersion(version).length > 0
   return (
     <div className="switcher">
       <a
@@ -56,6 +58,19 @@ export function VersionSwitcher({ version, active, onNavigate }: VersionSwitcher
         >
           Runewords
         </a>
+        {showBuilds && (
+          <a
+            className={`switcher__link${active === 'builds' ? ' switcher__link--active' : ''}`}
+            href={`#/${version}/builds`}
+            aria-current={active === 'builds' ? 'page' : undefined}
+            onClick={(event) => {
+              event.preventDefault()
+              onNavigate({ kind: 'builds', version })
+            }}
+          >
+            Builds
+          </a>
+        )}
       </nav>
     </div>
   )

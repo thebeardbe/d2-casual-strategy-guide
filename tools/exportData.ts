@@ -1,4 +1,5 @@
 import { availableActs } from '../src/data/acts'
+import { exportBuilds } from './buildsExport'
 import { BASE_NOTES } from '../src/data/runes/baseFind'
 import { itemKindsFor } from '../src/data/runes/baseKinds'
 import { CLASS_LABELS, MERCENARY_LABELS, classesForRuneword } from '../src/data/runes/classes'
@@ -31,7 +32,7 @@ import type { SocketAreaLink } from '../src/data/runes/areaLinks'
 const SITE_NAME = 'Diablo II Casual Strategy Guide'
 const SITE_URL = 'https://diablo2.strategy-guide.net'
 const SCHEMA_VERSION = 1
-const DATA_FILES = ['runewords', 'runes', 'areas', 'recipes', 'bases'] as const
+const DATA_FILES = ['runewords', 'runes', 'areas', 'recipes', 'bases', 'builds'] as const
 
 function absoluteUrl(hash: string): string {
   return `${SITE_URL}/${hash}`
@@ -353,7 +354,6 @@ function exportBases(version: VersionId) {
     },
   }
 }
-
 function exportIndex() {
   const files: Record<VersionId, string[]> = {} as Record<VersionId, string[]>
   for (const version of VERSION_IDS) {
@@ -378,7 +378,6 @@ function exportIndex() {
     files,
   }
 }
-
 /**
  * Build the machine-readable agent data set. Returns a map of relative output
  * paths to file contents. It performs no filesystem writes so it can be reused
@@ -394,6 +393,7 @@ export function exportData(): Record<string, string> {
     files[`data/${version}/areas.json`] = json(exportAreas(version))
     files[`data/${version}/recipes.json`] = json(exportRecipes(version))
     files[`data/${version}/bases.json`] = json(exportBases(version))
+    files[`data/${version}/builds.json`] = json(exportBuilds(version))
   }
   return files
 }

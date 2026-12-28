@@ -1,0 +1,243 @@
+import { describe, expect, it } from 'vitest'
+import { findBuildById, resolveBuildLevel } from './index'
+import type { CharacterBuild } from './types'
+
+function requireBuild(id: string): CharacterBuild {
+  const build = findBuildById(id)
+  if (!build) throw new Error(`Missing build ${id}`)
+  return build
+}
+
+interface ResolvedRefLike {
+  sourceId: string
+  label: string
+  url: string
+  at?: number
+}
+
+function collectRefs(value: unknown): ResolvedRefLike[] {
+  if (Array.isArray(value)) return value.flatMap(collectRefs)
+  if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>
+    if (
+      typeof record.sourceId === 'string' &&
+      typeof record.label === 'string' &&
+      typeof record.url === 'string'
+    ) {
+      return [record as unknown as ResolvedRefLike]
+    }
+    return Object.values(record).flatMap(collectRefs)
+  }
+  return []
+}
+
+function allocationTotal(allocation: {
+  strength: number
+  dexterity: number
+  vitality: number
+  energy: number
+}): number {
+  return allocation.strength + allocation.dexterity + allocation.vitality + allocation.energy
+}
+
+const build = requireBuild('zealot-paladin-sc')
+const pages = Array.from({ length: build.lastLevel }, (_, index) =>
+  resolveBuildLevel(build, index + 1),
+)
+const sourceById = new Map(build.sources.map((source) => [source.id, source]))
+
+describe('resolveBuildLevel pages 1 to 75', () => {
+  it('resolves every level from 1 to 75 with matching metadata', () => {
+    expect(pages).toHaveLength(75)
+    for (const page of pages) {
+      expect(page.buildId).toBe('zealot-paladin-sc')
+      expect(page.buildName).toBe(build.name)
+      expect(page.classId).toBe('paladin')
+      expect(page.mode).toBe('softcore')
+      expect(page.level).toBeGreaterThanOrEqual(1)
+      expect(page.level).toBeLessThanOrEqual(75)
+      expect(page.summary.trim()).not.toBe('')
+    }
+  })
+})
+
+describe('resolveBuildLevel points accounting', () => {
+  it('gives level 1 no level-up or stat points', () => {
+    const page = pages[0]
+    expect(page.skillPoints.levelUp).toBe(0)
+    expect(page.skillPoints.quest).toBe(0)
+    expect(page.skillPoints.newTotal).toBe(0)
+    expect(page.skillPoints.totalAvailable).toBe(0)
+    expect(allocationTotal(page.statPoints.allocation)).toBe(0)
+    expect(page.statPoints.total).toBe(0)
+    expect(allocationTotal(page.statTotals)).toBe(0)
+  })
+
+  it('gives every level from 2 to 75 exactly 5 stat points', () => {
+    for (const page of pages) {
+      const total = allocationTotal(page.statPoints.allocation)
+      if (page.level === 1) {
+        expect(total, `level ${page.level}`).toBe(0)
+      } else {
+        expect(total, `level ${page.level}`).toBe(5)
+      }
+      expect(page.statPoints.total, `level ${page.level} total`).toBe(total)
+    }
+  })
+
+  it('keeps cumulative stat totals at (level - 1) * 5', () => {
+    for (const page of pages) {
+      expect(allocationTotal(page.statTotals), `level ${page.level}`).toBe(
+        (page.level - 1) * 5,
+      )
+    }
+  })
+
+  it('matches skill point totals to level-up points plus quest points', () => {
+    for (const page of pages) {
+      const expectedTotal = page.level - 1 + page.skillPoints.questTotal
+      expect(page.skillPoints.totalAvailable, `level ${page.level} available`).toBe(
+        expectedTotal,
+      )
+      expect(page.skillPoints.newTotal, `level ${page.level} new`).toBe(
+        page.skillPoints.levelUp + page.skillPoints.quest,
+      )
+      expect(page.skillTotal, `level ${page.level} spent`).toBe(expectedTotal)
+      expect(page.skillPoints.questTotal, `level ${page.level} quest total`).toBeGreaterThanOrEqual(
+        0,
+      )
+    }
+    expect(pages[0].skillPoints.questTotal).toBe(0)
+    expect(pages[2].skillPoints.questTotal).toBe(1)
+    expect(pages[18].skillPoints.questTotal).toBe(2)
+    expect(pages[26].skillPoints.questTotal).toBe(4)
+    expect(pages[74].skillPoints.questTotal).toBe(4)
+  })
+
+  it('never lets any skill exceed 20 points', () => {
+    for (const page of pages) {
+      for (const [skill, points] of Object.entries(page.skillTotals)) {
+        expect(points, `level ${page.level} ${skill}`).toBeLessThanOrEqual(20)
+        expect(points, `level ${page.level} ${skill}`).toBeGreaterThan(0)
+      }
+    }
+  })
+
+  it('includes respec data and respec point totals at level 30', () => {
+    const level30 = resolveBuildLevel(build, 30)
+    expect(level30.respec).toBeDefined()
+    expect(level30.respec?.level).toBe(30)
+    expect(level30.respec?.totalPoints).toBe(33)
+    expect(level30.respec?.note.trim()).not.toBe('')
+    expect(level30.respec?.note).toContain('four Normal-difficulty quest points')
+    expect(level30.respec?.note).not.toContain('four quest points')
+    expect(level30.respec?.sources.length).toBeGreaterThan(0)
+    expect(level30.skillPoints.respec).toBe(true)
+    expect(level30.skillPoints.respecTotal).toBe(33)
+    expect(level30.statPoints.respec).toBe(true)
+    expect(level30.statPoints.respecTotal).toBe(145)
+  })
+
+  it('includes the Normal-only quest point scope note on every level page', () => {
+    const notePattern =
+      /Level pages assign only the four Normal-difficulty quest skill points \(Den of Evil \+1, Radament \+1, Izual \+2\)\. The Nightmare and Hell versions of Den of Evil, Radament and Izual add 4 further skill points, unassigned here and covered in the endgame remaining plan\./
+    for (const page of pages) {
+      expect(page.questPointScope, `level ${page.level} questPointScope`).toMatch(notePattern)
+    }
+  })
+})
+
+describe('resolveBuildLevel sources and derived flags', () => {
+  it('gives every page resolved sources with non-empty labels and valid urls', () => {
+    for (const page of pages) {
+      expect(page.sources.length, `level ${page.level} sources`).toBeGreaterThan(0)
+      const refs = collectRefs(page)
+      expect(refs.length, `level ${page.level} refs`).toBeGreaterThan(0)
+      for (const ref of refs) {
+        const source = sourceById.get(ref.sourceId)
+        expect(source, `level ${page.level} source ${ref.sourceId}`).toBeDefined()
+        if (!source) continue
+        expect(ref.label.trim(), `level ${page.level} ${ref.sourceId} label`).not.toBe('')
+        expect(ref.label).toBe(source.label)
+        expect(ref.url, `level ${page.level} ${ref.sourceId} url`).toMatch(/^https?:\/\//)
+        expect(() => new URL(ref.url)).not.toThrow()
+        if (ref.at !== undefined) {
+          expect(source.kind, `level ${page.level} ${ref.sourceId} video`).toBe('video')
+          expect(
+            ref.url.endsWith(`&t=${ref.at}s`),
+            `level ${page.level} ${ref.sourceId} timestamp ${ref.url}`,
+          ).toBe(true)
+        }
+      }
+    }
+  })
+
+  it('propagates derived flags to skill steps, quests and notes', () => {
+    const level3 = resolveBuildLevel(build, 3)
+    expect(
+      level3.skillSteps.some((step) => step.skill === 'Resist Fire' && step.derived === true),
+    ).toBe(true)
+
+    const level27 = resolveBuildLevel(build, 27)
+    expect(level27.quests.find((quest) => quest.id === 'mid-izual')?.derived).toBe(true)
+    expect(
+      level27.notes.find((note) => note.title === 'Holy Fire reaches the cap')?.derived,
+    ).toBe(true)
+
+    const level30 = resolveBuildLevel(build, 30)
+    expect(level30.skillSteps.length).toBeGreaterThan(0)
+    expect(level30.skillSteps.every((step) => step.derived === true)).toBe(true)
+    expect(level30.notes.find((note) => note.level === 30)?.derived).toBeUndefined()
+  })
+})
+
+describe('resolveBuildLevel milestones by level', () => {
+  it('shows Zeal and the Zeal note at level 12', () => {
+    const page = resolveBuildLevel(build, 12)
+    expect(page.skillSteps.some((step) => step.skill === 'Zeal')).toBe(true)
+    expect(page.notes.some((note) => note.title === 'One point in Zeal')).toBe(true)
+  })
+
+  it('shows an early shop window and farm stop at level 12', () => {
+    const page = resolveBuildLevel(build, 12)
+    expect(page.shops.some((shop) => shop.id === 'early-charsi-bases')).toBe(true)
+    expect(page.farms.some((farm) => farm.id === 'early-normal-countess')).toBe(true)
+  })
+
+  it('shows the early shop windows and Den of Evil reminder at level 3', () => {
+    const page = resolveBuildLevel(build, 3)
+    expect(page.shops.some((shop) => shop.id === 'early-akara-scepter')).toBe(true)
+    expect(page.quests.some((quest) => quest.id === 'early-den-of-evil')).toBe(true)
+    expect(page.gear.some((item) => item.item === 'Simple Scepter')).toBe(true)
+  })
+
+  it('shows the Akara respec reminder at level 30', () => {
+    const page = resolveBuildLevel(build, 30)
+    expect(page.quests.some((quest) => quest.id === 'mid-akara-respec')).toBe(true)
+    expect(page.notes.some((note) => note.level === 30)).toBe(true)
+    expect(page.respec).toBeDefined()
+  })
+
+  it('shows gear milestones at their levels', () => {
+    const level13 = resolveBuildLevel(build, 13)
+    expect(level13.gear.map((item) => item.item)).toEqual(['Steel', 'Nadir'])
+    const level25 = resolveBuildLevel(build, 25)
+    expect(level25.gear.map((item) => item.item)).toEqual(["Ancient's Pledge", 'Spirit'])
+    const level75 = resolveBuildLevel(build, 75)
+    expect(level75.gear.map((item) => item.item)).toEqual(['Grief', 'Fortitude'])
+    expect(level75.notes.some((note) => note.level === 75)).toBe(true)
+    expect(level75.farms.some((farm) => farm.id === 'late-hell-andariel')).toBe(true)
+  })
+})
+
+describe('resolveBuildLevel invalid levels', () => {
+  it('throws RangeError for out-of-range and non-integer levels', () => {
+    const invalid: number[] = [0, -1, 76, 100, 1.5, 2.5, NaN, Infinity, -Infinity]
+    for (const level of invalid) {
+      expect(
+        () => resolveBuildLevel(build, level),
+        `level ${String(level)} throws RangeError`,
+      ).toThrow(RangeError)
+    }
+  })
+})

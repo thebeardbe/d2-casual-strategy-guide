@@ -10,6 +10,7 @@ import './styles/home.css'
 import './styles/runes.css'
 import './styles/runewords.css'
 import './styles/runeword-detail.css'
+import './styles/builds.css'
 import { initAnalytics } from './lib/analytics'
 import { App } from './App'
 

@@ -12,7 +12,7 @@ import {
 } from './lib/version'
 
 const SITE_URL = 'https://diablo2.strategy-guide.net'
-const DATA_FILES = ['runewords', 'runes', 'areas', 'recipes', 'bases'] as const
+const DATA_FILES = ['runewords', 'runes', 'areas', 'recipes', 'bases', 'builds'] as const
 const EXPECTED_CHECKED = CHECKED_VERSIONS.map(({ label, patch }) => ({ label, patch }))
 
 const files = exportData()
@@ -108,12 +108,23 @@ describe('agent export index', () => {
 
     expect(Object.keys(files).sort()).toEqual(['data/index.json', ...manifestFiles].sort())
   })
+
+  it('emits builds.json for every version and lists it in the manifest', () => {
+    for (const version of VERSION_IDS) {
+      const path = `data/${version}/builds.json`
+      expect(index.files[version]).toContain(path)
+      expect(files[path], `${path} emitted`).toBeTypeOf('string')
+      const parsed = parseFile<{ version: VersionId; builds: unknown[] }>(path)
+      expect(parsed.version).toBe(version)
+      expect(Array.isArray(parsed.builds)).toBe(true)
+    }
+  })
 })
 
 describe('agent export files', () => {
   it('are all valid JSON and newline terminated', () => {
     const paths = Object.keys(files)
-    expect(paths).toHaveLength(21)
+    expect(paths).toHaveLength(25)
     for (const path of paths) {
       const raw = readText(path)
       expect(raw.endsWith('\n'), `${path} ends with a newline`).toBe(true)

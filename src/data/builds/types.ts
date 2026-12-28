@@ -1,0 +1,334 @@
+import type { VersionId } from '../../lib/version'
+import type { ClassId } from '../runes/types'
+
+export type BuildMode = 'softcore' | 'hardcore'
+
+export type GearSlot =
+  | 'weapon'
+  | 'offhand'
+  | 'helm'
+  | 'body'
+  | 'gloves'
+  | 'belt'
+  | 'boots'
+  | 'amulet'
+  | 'ring'
+  | 'charms'
+  | 'weapon-swap'
+  | 'merc-weapon'
+  | 'merc-armor'
+  | 'merc-helm'
+
+export type GearTier = 'budget' | 'mid' | 'best'
+export type SkillTree = 'combat' | 'offensive' | 'defensive'
+export type Difficulty = 'normal' | 'nightmare' | 'hell'
+
+export interface BuildSource {
+  id: string
+  label: string
+  url: string
+  kind: 'video' | 'article'
+  author?: string
+  updated?: string
+}
+
+export interface SourceRef {
+  sourceId: string
+  /** Seconds into the video, omitted for articles. */
+  at?: number
+  /** Marks advice inferred from a stated general rule. */
+  derived?: boolean
+  note?: string
+}
+
+export interface ResolvedSourceRef {
+  sourceId: string
+  label: string
+  url: string
+  at?: number
+  derived?: boolean
+  note?: string
+}
+
+export interface StatAllocation {
+  strength: number
+  dexterity: number
+  vitality: number
+  energy: number
+}
+
+export interface SkillStep {
+  level: number
+  skill: string
+  tree: SkillTree
+  count?: number
+  quest?: string
+  note?: string
+  derived?: boolean
+  sources: SourceRef[]
+}
+
+export interface SkillPlan {
+  preRespec: SkillStep[]
+  respecLevel: number
+  postRespec: SkillStep[]
+  respecNote: string
+  respecSources: SourceRef[]
+}
+
+export interface StatRule {
+  id: string
+  fromLevel: number
+  toLevel: number
+  allocation: StatAllocation
+  description: string
+  derived?: boolean
+  sources: SourceRef[]
+}
+
+export interface StatPlan {
+  early: StatRule[]
+  respecLevel: number
+  respecAllocation: StatAllocation
+  respecNote: string
+  respecSources: SourceRef[]
+  late: StatRule[]
+  requirementReminder: string
+}
+
+export interface GearMilestone {
+  level: number
+  slot: GearSlot
+  item: string
+  base?: string
+  runewordId?: string
+  requirement: string
+  note?: string
+  derived?: boolean
+  sources: SourceRef[]
+}
+
+export interface ShopWindow {
+  id: string
+  fromLevel: number
+  toLevel: number
+  npc: string
+  location: string
+  difficulty: Difficulty
+  what: string
+  note?: string
+  derived?: boolean
+  sources: SourceRef[]
+}
+
+export interface FarmStop {
+  id: string
+  fromLevel: number
+  toLevel: number
+  name: string
+  difficulty: Difficulty
+  act: number
+  target: string
+  why: string
+  players?: string
+  starter?: boolean
+  sources: SourceRef[]
+}
+
+export interface QuestReminder {
+  id: string
+  level: number
+  name: string
+  act: number
+  reward: string
+  action: string
+  derived?: boolean
+  sources: SourceRef[]
+}
+
+export interface LevelNote {
+  level: number
+  title: string
+  text: string
+  derived?: boolean
+  sources: SourceRef[]
+}
+
+export interface BuildMilestones {
+  gear: GearMilestone[]
+  shops: ShopWindow[]
+  farms: FarmStop[]
+  quests: QuestReminder[]
+  notes: LevelNote[]
+}
+
+export interface EndgameGearOption {
+  tier: GearTier
+  item: string
+  base?: string
+  runewordId?: string
+  why: string
+  requirement: string
+  sources: SourceRef[]
+}
+
+export interface EndgameGearSlot {
+  slot: GearSlot
+  label: string
+  options: EndgameGearOption[]
+}
+
+export interface EndgameSkillSummary {
+  currentAt75: string
+  finalTarget: string
+  remaining: string
+  differenceNote?: string
+  sources: SourceRef[]
+}
+
+export interface EndgameStatTarget {
+  stat: string
+  target: string
+  note: string
+  sources: SourceRef[]
+}
+
+export interface MercenaryPlan {
+  choice: string
+  note: string
+  differenceNote?: string
+  sources: SourceRef[]
+  gear: EndgameGearSlot[]
+}
+
+export interface Breakpoint {
+  name: string
+  target: string
+  note: string
+  sources: SourceRef[]
+}
+
+export interface EndgameNote {
+  title: string
+  text: string
+  sources: SourceRef[]
+}
+
+export interface BuildEndgame {
+  summary: string
+  summarySources: SourceRef[]
+  skillPlan: EndgameSkillSummary
+  statTargets: EndgameStatTarget[]
+  gear: EndgameGearSlot[]
+  mercenary: MercenaryPlan
+  breakpoints: Breakpoint[]
+  farmingSpots: FarmStop[]
+  notes: EndgameNote[]
+}
+
+export interface CharacterBuild {
+  id: string
+  name: string
+  classId: ClassId
+  mode: BuildMode
+  versions: VersionId[]
+  summary: string
+  playstyleTags: string[]
+  lastLevel: number
+  sources: BuildSource[]
+  skillPlan: SkillPlan
+  statPlan: StatPlan
+  milestones: BuildMilestones
+  endgame: BuildEndgame
+}
+
+export interface ResolvedSkillStep extends Omit<SkillStep, 'sources'> {
+  sources: ResolvedSourceRef[]
+}
+
+export interface ResolvedGearMilestone extends Omit<GearMilestone, 'sources'> {
+  sources: ResolvedSourceRef[]
+}
+
+export interface ResolvedShopWindow extends Omit<ShopWindow, 'sources'> {
+  sources: ResolvedSourceRef[]
+}
+
+export interface ResolvedFarmStop extends Omit<FarmStop, 'sources'> {
+  sources: ResolvedSourceRef[]
+}
+
+export interface ResolvedQuestReminder extends Omit<QuestReminder, 'sources'> {
+  sources: ResolvedSourceRef[]
+}
+
+export interface ResolvedLevelNote extends Omit<LevelNote, 'sources'> {
+  sources: ResolvedSourceRef[]
+}
+
+export interface LevelSkillPoints {
+  levelUp: number
+  quest: number
+  newTotal: number
+  questTotal: number
+  totalAvailable: number
+  respec?: boolean
+  respecTotal?: number
+}
+
+export interface LevelStatPoints {
+  allocation: StatAllocation
+  total: number
+  respec?: boolean
+  respecTotal?: number
+}
+
+export interface BuildLevelPage {
+  buildId: string
+  buildName: string
+  classId: ClassId
+  mode: BuildMode
+  level: number
+  summary: string
+  skillPoints: LevelSkillPoints
+  skillSteps: ResolvedSkillStep[]
+  skillTotals: Record<string, number>
+  skillTotal: number
+  questPointScope: string
+  statPoints: LevelStatPoints
+  statTotals: StatAllocation
+  statRuleNote?: string
+  statRequirementReminder: string
+  gear: ResolvedGearMilestone[]
+  shops: ResolvedShopWindow[]
+  farms: ResolvedFarmStop[]
+  quests: ResolvedQuestReminder[]
+  notes: ResolvedLevelNote[]
+  sources: ResolvedSourceRef[]
+  respec?: {
+    level: number
+    totalPoints: number
+    note: string
+    sources: ResolvedSourceRef[]
+  }
+}
+
+type ResolveSources<T> = T extends SourceRef
+  ? ResolvedSourceRef
+  : T extends (infer U)[]
+    ? ResolveSources<U>[]
+    : T extends object
+      ? { [K in keyof T]: ResolveSources<T[K]> }
+      : T
+
+export type ResolvedBuildEndgame = ResolveSources<BuildEndgame>
+
+export interface BuildEndgamePage {
+  buildId: string
+  buildName: string
+  classId: ClassId
+  mode: BuildMode
+  questPointScope: string
+  endgame: ResolvedBuildEndgame
+  sources: ResolvedSourceRef[]
+}
