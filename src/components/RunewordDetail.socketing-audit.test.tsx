@@ -128,11 +128,11 @@ describe('Runeword detail newly mapped base guides', () => {
       name: 'Small Crescent, Feral Axe or Legendary Mallet',
       larzuk:
         'all three cap at 4 sockets, so he gives 4. Small Crescent drops from area level 61+, Feral Axe from 57+ and Legendary Mallet from 82+. Other elite axes and maces cap at 5–6 and would get 5–6.',
-      find: 'Hell; Small Crescent 61+, Feral Axe 57+, Legendary Mallet 82+ (Nightmare areas 57–64 and Hell)',
+      find: 'Hell; Small Crescent 61+, Feral Axe 57+, Legendary Mallet 82+ (Nightmare areas 57–68 and Hell)',
       buy: 'not sold by Normal vendors; find one or use the cube.',
       links: [
-        { text: 'Show Nightmare areas 57–64', href: '#/lod/areas/nightmare/57-64' },
-        { text: 'Show Hell areas 67–85', href: '#/lod/areas/hell/67-85' },
+        { text: 'Show Nightmare areas 57–68', href: '#/lod/areas/nightmare/57-68' },
+        { text: 'Show Hell areas 67–87', href: '#/lod/areas/hell/67-87' },
       ],
     })
     expect(items[1].larzuk).toContain('all three cap at 4 sockets')
@@ -147,9 +147,9 @@ describe('Runeword detail newly mapped base guides', () => {
 describe('Runeword detail concrete socketing audit', () => {
   it('clips every area link to the map spans and never labels out-of-span levels or codex wording', () => {
     const spans = {
-      normal: { min: 1, max: 28 },
-      nightmare: { min: 36, max: 64 },
-      hell: { min: 67, max: 85 },
+      normal: { min: 1, max: 43 },
+      nightmare: { min: 36, max: 68 },
+      hell: { min: 67, max: 87 },
     } as const
     const seen = new Set<string>()
     for (const word of runewords) {

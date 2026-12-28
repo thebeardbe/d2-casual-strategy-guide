@@ -15,14 +15,14 @@ import { findRunewordById } from './runewords'
 
 describe('socket guide area link clipping', () => {
   it('clips requested item-level ranges to the map codex spans', () => {
-    expect(areaLinkFor('normal', 26, 40)).toEqual({ difficulty: 'normal', min: 26, max: 28 })
+    expect(areaLinkFor('normal', 26, 40)).toEqual({ difficulty: 'normal', min: 26, max: 40 })
     expect(areaLinkFor('nightmare', 26, 40)).toEqual({
       difficulty: 'nightmare',
       min: 36,
       max: 40,
     })
-    expect(areaLinkFor('hell', 63, 99)).toEqual({ difficulty: 'hell', min: 67, max: 85 })
-    expect(areaLinkFor('hell', 85, 99)).toEqual({ difficulty: 'hell', min: 85, max: 85 })
+    expect(areaLinkFor('hell', 63, 99)).toEqual({ difficulty: 'hell', min: 67, max: 87 })
+    expect(areaLinkFor('hell', 85, 99)).toEqual({ difficulty: 'hell', min: 85, max: 87 })
     expect(areaLinkFor('normal', 60, 99)).toBeUndefined()
   })
 
@@ -33,23 +33,25 @@ describe('socket guide area link clipping', () => {
       min: 64,
       max: 64,
     })
-    expect(areaLinkFor('hell', 86, 99)).toBeUndefined()
-    expect(areaLinkFor('normal', 29, 35)).toBeUndefined()
+    expect(areaLinkFor('hell', 86, 99)).toEqual({ difficulty: 'hell', min: 86, max: 87 })
+    expect(areaLinkFor('hell', 88, 99)).toBeUndefined()
+    expect(areaLinkFor('normal', 44, 50)).toBeUndefined()
+    expect(areaLinkFor('normal', 29, 35)).toEqual({ difficulty: 'normal', min: 29, max: 35 })
     expect(areaLinkFor('nightmare', 99, 100)).toBeUndefined()
   })
 
   it('returns links for every difficulty whose codex span intersects the range', () => {
     expect(areaLinksForRange(64, 99)).toEqual([
-      { difficulty: 'nightmare', min: 64, max: 64 },
-      { difficulty: 'hell', min: 67, max: 85 },
+      { difficulty: 'nightmare', min: 64, max: 68 },
+      { difficulty: 'hell', min: 67, max: 87 },
     ])
     expect(areaLinksForRange(60, 99, ['nightmare'])).toEqual([
-      { difficulty: 'nightmare', min: 60, max: 64 },
+      { difficulty: 'nightmare', min: 60, max: 68 },
     ])
     expect(areaLinksForRange(1, 99)).toEqual([
-      { difficulty: 'normal', min: 1, max: 28 },
-      { difficulty: 'nightmare', min: 36, max: 64 },
-      { difficulty: 'hell', min: 67, max: 85 },
+      { difficulty: 'normal', min: 1, max: 43 },
+      { difficulty: 'nightmare', min: 36, max: 68 },
+      { difficulty: 'hell', min: 67, max: 87 },
     ])
     expect(areaLinksForRange(1, 10, ['nightmare', 'hell'])).toEqual([])
   })
@@ -57,11 +59,17 @@ describe('socket guide area link clipping', () => {
   it('formats the clipped link label with the actual min and max', () => {
     expect(areaLinkLabel({ difficulty: 'hell', min: 85, max: 85 })).toBe('Show Hell areas 85')
     expect(areaLinkLabel({ difficulty: 'normal', min: 1, max: 1 })).toBe('Show Normal areas 1')
-    expect(areaLinkLabel({ difficulty: 'normal', min: 1, max: 28 })).toBe(
-      'Show Normal areas 1–28',
+    expect(areaLinkLabel({ difficulty: 'normal', min: 1, max: 43 })).toBe(
+      'Show Normal areas 1–43',
     )
-    expect(areaLinkLabel({ difficulty: 'nightmare', min: 63, max: 64 })).toBe(
-      'Show Nightmare areas 63–64',
+    expect(areaLinkLabel({ difficulty: 'normal', min: 26, max: 40 })).toBe(
+      'Show Normal areas 26–40',
+    )
+    expect(areaLinkLabel({ difficulty: 'hell', min: 67, max: 87 })).toBe(
+      'Show Hell areas 67–87',
+    )
+    expect(areaLinkLabel({ difficulty: 'nightmare', min: 63, max: 68 })).toBe(
+      'Show Nightmare areas 63–68',
     )
   })
 })

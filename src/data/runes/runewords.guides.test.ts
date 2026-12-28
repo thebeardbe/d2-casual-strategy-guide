@@ -74,9 +74,9 @@ describe('reviewed guide mappings', () => {
     expect(bow.larzuk).toContain('item level 26–40 gives 4 sockets')
     expect(bow.larzuk).toContain('above 40 he gives 6')
     expect(bow.larzuk).toContain('below 26 he gives 3')
-    expect(bow.find).toBe('Normal areas 26–28 or Nightmare areas 36–40')
+    expect(bow.find).toBe('Normal areas 26–40 or Nightmare areas 36–40')
     expect(bow.findAreas).toEqual([
-      { difficulty: 'normal', min: 26, max: 28 },
+      { difficulty: 'normal', min: 26, max: 40 },
       { difficulty: 'nightmare', min: 36, max: 40 },
     ])
     expect(bow.buy).toMatch(/no Normal vendor sells 4-socket bows/i)
@@ -128,7 +128,7 @@ describe('reviewed guide mappings', () => {
     expect(axe.larzuk).toContain('Berserker Axe and Champion Axe cap at 6')
     expect(axe.larzuk).toContain('would get 6')
     expect(axe.find).toBe('Hell, area level 70+')
-    expect(axe.findAreas).toEqual([{ difficulty: 'hell', min: 70, max: 85 }])
+    expect(axe.findAreas).toEqual([{ difficulty: 'hell', min: 70, max: 87 }])
   })
 
   it('adds a staff base to Heart of the Oak alongside Flail, and staff never gets 4 from Larzuk', () => {
@@ -160,8 +160,8 @@ describe('reviewed guide mappings', () => {
     expect(other.find).toContain('Feral Axe 57+')
     expect(other.find).toContain('Legendary Mallet 82+')
     expect(other.findAreas).toEqual([
-      { difficulty: 'nightmare', min: 57, max: 64 },
-      { difficulty: 'hell', min: 67, max: 85 },
+      { difficulty: 'nightmare', min: 57, max: 68 },
+      { difficulty: 'hell', min: 67, max: 87 },
     ])
   })
 
@@ -207,11 +207,11 @@ describe('reviewed guide mappings', () => {
     const [guide] = itemGuidesFor(findRunewordById('spirit')!).filter(
       (entry) => entry.name === 'Broad Sword',
     )
-    expect(guide.find).toBe('any area level 26 or higher (Normal Act IV, Nightmare or Hell).')
+    expect(guide.find).toBe('any area level 26 or higher (Normal Act IV–V, Nightmare or Hell).')
     expect(guide.findAreas).toEqual([
-      { difficulty: 'normal', min: 26, max: 28 },
-      { difficulty: 'nightmare', min: 36, max: 40 },
-      { difficulty: 'hell', min: 67, max: 85 },
+      { difficulty: 'normal', min: 26, max: 43 },
+      { difficulty: 'nightmare', min: 36, max: 68 },
+      { difficulty: 'hell', min: 67, max: 87 },
     ])
   })
 

@@ -137,9 +137,9 @@ describe('Runeword detail Base section', () => {
     expect(subItems[1]).toHaveTextContent(
       'Find: drop from Act I Normal onward; any item level works because the base caps at 2.',
     )
-    expect(within(subItems[1]).getByRole('link', { name: 'Show Normal areas 1–28' })).toHaveAttribute(
+    expect(within(subItems[1]).getByRole('link', { name: 'Show Normal areas 1–43' })).toHaveAttribute(
       'href',
-      '#/lod/areas/normal/1-28',
+      '#/lod/areas/normal/1-43',
     )
     expect(subItems[2]).toHaveTextContent('Buy: Fara in Act II Normal can sell 2-socket armors.')
 

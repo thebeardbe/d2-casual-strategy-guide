@@ -1,92 +1,61 @@
 {
   "cards": {
-    "lut-gholein": {
-      "second": 1118,
+    "frozen-river": {
+      "second": 2296,
       "type": "Alternating Fixed",
       "expected": "Alternating Fixed",
       "confidence": "high",
-      "black": 0.753,
-      "hud": 0.0156,
-      "yellow": 1643
-    },
-    "sewers-1": {
-      "second": 1156,
-      "type": "Fixed Enough",
-      "expected": "Fixed Enough",
-      "confidence": "high",
-      "black": 0.689,
-      "hud": 0.0135,
-      "yellow": 467
-    },
-    "sewers-2": {
-      "second": 1172,
-      "type": "Counter-Clockwise",
-      "expected": "Counter-Clockwise",
-      "confidence": "high",
-      "black": 0.599,
-      "hud": 0.0176,
-      "yellow": 1014
-    },
-    "far-oasis": {
-      "second": 1268,
-      "type": "Big Square",
-      "expected": "Big Square",
-      "confidence": "high",
-      "black": 0.607,
-      "hud": 0.0189,
-      "yellow": 652
-    },
-    "harem-2": {
-      "second": 1338,
-      "type": "Fixed Enough",
-      "expected": "Fixed Enough",
-      "confidence": "high",
-      "black": 0.926,
+      "black": 0.835,
       "hud": 0.0,
-      "yellow": 492
+      "yellow": 678
     },
-    "arcane-sanctuary": {
-      "second": 1389,
-      "type": "Random",
-      "expected": "Random",
-      "confidence": "high",
-      "black": 0.784,
-      "hud": 0.0,
-      "yellow": 37
-    },
-    "canyon-of-the-magi": {
-      "second": 1431,
-      "type": "Fixed Enough",
-      "expected": "Fixed Enough",
-      "confidence": "high",
-      "black": 0.598,
-      "hud": 0.0,
-      "yellow": 47
-    },
-    "tal-rasha-chamber": {
-      "second": 1453,
+    "nihlathaks-temple": {
+      "second": 2398,
       "type": "Fixed",
       "expected": "Fixed",
       "confidence": "high",
-      "black": 0.835,
-      "hud": 0.0168,
-      "yellow": 1231
+      "black": 0.867,
+      "hud": 0.0,
+      "yellow": 582
+    },
+    "halls-of-anguish": {
+      "second": 2408,
+      "type": "Fixed Enough",
+      "expected": "Fixed Enough",
+      "confidence": "high",
+      "black": 0.887,
+      "hud": 0.0,
+      "yellow": 1044
+    },
+    "halls-of-pain": {
+      "second": 2452,
+      "type": "Fixed Enough",
+      "expected": "Fixed Enough",
+      "confidence": "high",
+      "black": 0.784,
+      "hud": 0.009,
+      "yellow": 389
+    },
+    "halls-of-vaught": {
+      "second": 2468,
+      "type": "Alternating Fixed",
+      "expected": "Alternating Fixed",
+      "confidence": "high",
+      "black": 0.946,
+      "hud": 0.0,
+      "yellow": 47
     }
   },
   "missing": [
-    "ancient-tunnels",
-    "claw-viper-1",
-    "dry-hills",
-    "halls-1",
-    "halls-2",
-    "halls-3",
-    "lost-city",
-    "maggot-1",
-    "maggot-2",
-    "maggot-3",
-    "rocky-waste",
-    "stony-tomb-2",
-    "tal-rasha-tomb",
-    "valley-of-snakes"
+    "arreat-summit",
+    "bloody-foothills",
+    "drifter-cavern",
+    "forgotten-sands",
+    "furnace-of-pain",
+    "harrogath",
+    "icy-cellar",
+    "throne-of-destruction",
+    "uber-tristram",
+    "worldstone-chamber"
   ]
 }

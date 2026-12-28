@@ -82,7 +82,7 @@ const GUIDE_OVERRIDES: Record<string, Record<string, Partial<ItemGuide>>> = {
         'non-Paladin shields reach 4 sockets from item level 41+ (Hell area level 67+), so a white Monarch (Hell 72+) or another elite shield gets 4',
       find: 'Hell areas level 67+; a Monarch drops from area level 72+',
       findAreas: (() => {
-        const link = areaLinkFor('hell', 67, 85)
+        const link = areaLinkFor('hell', 67, 87)
         return link ? [link] : []
       })(),
       buy: 'not sold by Normal vendors; Hell-only bases',

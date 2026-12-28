@@ -46,14 +46,14 @@ function renderPage(version: 'lod' | 'pd2' = 'lod', filter?: AreaLevelFilter, on
 }
 
 describe('Areas by level page', () => {
-  it('renders the heading, filters, Act V note and every built area with all difficulty columns', () => {
+  it('renders the heading, filters and every built area in Acts I to V with all difficulty columns', () => {
     renderPage()
 
     expect(screen.getByRole('heading', { level: 1, name: 'Areas by level' })).toBeInTheDocument()
     expect(screen.getByLabelText('Difficulty')).toHaveValue('normal')
     expect(screen.getByLabelText('Minimum area level')).toHaveValue('1')
     expect(screen.getByLabelText('Maximum area level')).toHaveValue('99')
-    expect(screen.getByText(/Act V areas are not in the map/)).toBeInTheDocument()
+    expect(screen.queryByText(/Act V areas are not in the map/)).not.toBeInTheDocument()
     expect(screen.getByRole('article')).not.toHaveTextContent(/codex/i)
 
     const table = screen.getByRole('table')
@@ -65,7 +65,7 @@ describe('Areas by level page', () => {
 
     const rows = bodyRows()
     expect(rows).toHaveLength(allAreas().length)
-    expect(screen.getByText(`Showing all ${allAreas().length} areas in Acts I to IV.`)).toHaveAttribute(
+    expect(screen.getByText(`Showing all ${allAreas().length} areas in Acts I to V.`)).toHaveAttribute(
       'aria-live',
       'polite',
     )
@@ -122,6 +122,17 @@ describe('Areas by level page', () => {
       expect(shown.has(name), `Normal 26-40 excludes ${name}`).toBe(false)
     }
     expect(shown.has('Secret Cow Level'), 'Cow Level sits at Normal 28').toBe(true)
+    for (const name of [
+      'Arreat Plateau',
+      'Crystalline Passage',
+      "Ancient's Way",
+      'Arreat Summit',
+      'Worldstone Keep - Level 1',
+      'Worldstone Keep - Level 2',
+    ]) {
+      expect(shown.has(name), `Normal 26-40 includes Act V ${name}`).toBe(true)
+    }
+    expect(shown.has('Worldstone Keep - Level 3'), 'Worldstone Keep L3 is Normal 42').toBe(false)
 
     const chaos = matchingAreas(filter).find((entry) => entry.area.name === 'Chaos Sanctuary')
     expect(chaos).toBeDefined()
@@ -197,5 +208,65 @@ describe('Areas by level page', () => {
     renderPage('pd2', { difficulty: 'normal', min: 26, max: 40 })
     const link = screen.getByRole('link', { name: 'Outer Steppes' })
     expect(link).toHaveAttribute('href', '#/pd2/act/4/outer-steppes')
+  })
+
+  it('shows Act V area levels in the unfiltered table and links to Act V map entries', () => {
+    renderPage()
+    const bloody = screen.getByRole('link', { name: 'Bloody Foothills' })
+    expect(bloody).toHaveAttribute('href', '#/lod/act/5/bloody-foothills')
+    expect(bloody.closest('tr')).toHaveTextContent('24')
+    const chamber = screen.getByRole('link', { name: 'Worldstone Chamber' })
+    expect(chamber).toHaveAttribute('href', '#/lod/act/5/worldstone-chamber')
+    const chamberRow = chamber.closest('tr') as HTMLElement
+    expect(chamberRow).toHaveTextContent('Act V')
+    expect(chamberRow).toHaveTextContent('43')
+    expect(chamberRow).toHaveTextContent('66')
+    expect(chamberRow).toHaveTextContent('85')
+  })
+
+  it('includes Act V areas in the Hell 67-87 range and matches the derived area list', () => {
+    const filter: AreaLevelFilter = { difficulty: 'hell', min: 67, max: 87 }
+    renderPage('lod', filter)
+
+    const expected = matchingAreas(filter)
+    expect(areaNamesInTable()).toHaveLength(expected.length)
+    expect(screen.getByText(`Showing ${expected.length} areas in Hell from area level 67 to 87.`)).toBeInTheDocument()
+
+    const shown = new Set(areaNamesInTable())
+    for (const name of [
+      'Bloody Foothills',
+      'Abaddon',
+      'Pit of Acheron',
+      'Infernal Pit',
+      'Icy Cellar',
+      'Arreat Summit',
+      'Worldstone Keep - Level 1',
+      'Throne of Destruction',
+      'Worldstone Chamber',
+    ]) {
+      expect(shown.has(name), `Hell 67-87 includes Act V ${name}`).toBe(true)
+    }
+    expect(shown.has('Frozen River'), 'Frozen River is Hell 83 and included').toBe(true)
+    expect(shown.has('Blood Moor'), 'Blood Moor is Hell 67 and sits on the lower boundary').toBe(true)
+    expect(shown.has('Nihlathak\'s Temple'), 'Nihlathak Temple is Hell 83 and included').toBe(true)
+    expect(shown.has('Town: Rogue Encampment'), 'towns have no Hell level').toBe(false)
+  })
+
+  it('excludes Act V towns and Uber areas without area levels from filtered results', () => {
+    const filter: AreaLevelFilter = { difficulty: 'hell', min: 1, max: 99 }
+    renderPage('lod', filter)
+    const shown = new Set(areaNamesInTable())
+    for (const name of [
+      'Town: Harrogath',
+      'Ubers: Forgotten Sands',
+      "Ubers: Matron's Den",
+      'Ubers: Furnace of Pain',
+      'Ubers: Tristram',
+    ]) {
+      expect(shown.has(name), `${name} has no area levels`).toBe(false)
+    }
+    const withLevels = allAreas().filter(({ area }) => (area.areaLevels ?? []).length > 0)
+    expect(bodyRows()).toHaveLength(withLevels.length)
+    expect(screen.getByText(`Showing ${withLevels.length} areas in Hell from area level 1 to 99.`)).toBeInTheDocument()
   })
 })

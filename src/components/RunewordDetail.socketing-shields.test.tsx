@@ -117,7 +117,7 @@ describe('Runeword detail shield and off-hand guides', () => {
         larzuk: 'these bases cap at 2 so he always gives 2; other shields get 3–4.',
         find: 'drop from Normal Act I onward.',
         buy: 'Fara in Act II Normal can sell 2-socket shields.',
-        links: [{ text: 'Show Normal areas 1–28', href: '#/lod/areas/normal/1-28' }],
+        links: [{ text: 'Show Normal areas 1–43', href: '#/lod/areas/normal/1-43' }],
       },
     ])
     const text = guideList(base).textContent ?? ''
@@ -146,7 +146,7 @@ describe('Runeword detail shield and off-hand guides', () => {
         find: 'drop from Normal Act I onward.',
         buy: 'Fara in Act II Normal can sell 2-socket shields.',
         links: [
-          { text: 'Show Normal areas 1–28', href: '#/d2r-rotw/areas/normal/1-28' },
+          { text: 'Show Normal areas 1–43', href: '#/d2r-rotw/areas/normal/1-43' },
         ],
       },
       {
@@ -155,7 +155,7 @@ describe('Runeword detail shield and off-hand guides', () => {
         find: 'drop from Normal onward',
         buy: 'no Normal vendor sells socketed Voodoo Heads; find one or use the cube.',
         links: [
-          { text: 'Show Normal areas 1–28', href: '#/d2r-rotw/areas/normal/1-28' },
+          { text: 'Show Normal areas 1–43', href: '#/d2r-rotw/areas/normal/1-43' },
         ],
       },
       {
@@ -208,7 +208,7 @@ describe('Runeword detail shield and off-hand guides', () => {
         larzuk: 'both cap at 3 so he gives 3.',
         find: 'drop from Normal Act I–II onward.',
         buy: 'Fara in Act II Normal can sell 3-socket shields.',
-        links: [{ text: 'Show Normal areas 1–28', href: '#/lod/areas/normal/1-28' }],
+        links: [{ text: 'Show Normal areas 1–43', href: '#/lod/areas/normal/1-43' }],
       },
     ])
     expect(guideItems(ancients.base).map((item) => item.name)).not.toContain('Monarch')
@@ -222,17 +222,17 @@ describe('Runeword detail shield and off-hand guides', () => {
     ancients.unmount()
   })
 
-  it('shows the corrected Paladin shield guidance for Shattered Wall with Nightmare 63–64 and Hell 67–85 links', () => {
+  it('shows the corrected Paladin shield guidance for Shattered Wall with Nightmare 63–68 and Hell 67–87 links', () => {
     const { base, unmount } = renderBase('shattered-wall', 'pd2')
     expect(guideItems(base)).toEqual([
       {
         name: 'Paladin shield',
         larzuk: 'any white Paladin shield with item level 26 or higher gives 4 sockets.',
-        find: 'Paladin shields drop from Normal; elite bases such as Sacred Targe (character level 47) drop from area level 63+ (Nightmare 63–64 or Hell).',
+        find: 'Paladin shields drop from Normal; elite bases such as Sacred Targe (character level 47) drop from area level 63+ (Nightmare 63–68 or Hell).',
         buy: 'Fara in Act II Normal can sell 2–3 socket shields, but never 4; a 4-socket Paladin shield has to drop or come from Larzuk on a white one from area 26+.',
         links: [
-          { text: 'Show Nightmare areas 63–64', href: '#/pd2/areas/nightmare/63-64' },
-          { text: 'Show Hell areas 67–85', href: '#/pd2/areas/hell/67-85' },
+          { text: 'Show Nightmare areas 63–68', href: '#/pd2/areas/nightmare/63-68' },
+          { text: 'Show Hell areas 67–87', href: '#/pd2/areas/hell/67-87' },
         ],
       },
     ])
@@ -252,8 +252,8 @@ describe('Runeword detail shield and off-hand guides', () => {
         find: 'Matriarchal Bow from area level 53+ (late Nightmare or Hell), Grand Matron Bow from 78+ (Hell).',
         buy: 'not sold by Normal vendors.',
         links: [
-          { text: 'Show Nightmare areas 53–64', href: '#/d2r/areas/nightmare/53-64' },
-          { text: 'Show Hell areas 67–85', href: '#/d2r/areas/hell/67-85' },
+          { text: 'Show Nightmare areas 53–68', href: '#/d2r/areas/nightmare/53-68' },
+          { text: 'Show Hell areas 67–87', href: '#/d2r/areas/hell/67-87' },
         ],
       },
     ])
@@ -279,10 +279,10 @@ describe('Runeword detail shield and off-hand guides', () => {
         name: 'Dagger',
         larzuk:
           'item level 26 or higher gives 3 sockets; below 26 he gives 2; Blade, Cinquedeas, Fanged Knife and Legend Spike cap at 3.',
-        find: 'Normal 26–28 or Nightmare 36–40.',
+        find: 'Normal 26–40 or Nightmare 36–40.',
         buy: 'no Normal vendor sells 3-socket daggers; find one or use the cube.',
         links: [
-          { text: 'Show Normal areas 26–28', href: '#/d2r-rotw/areas/normal/26-28' },
+          { text: 'Show Normal areas 26–40', href: '#/d2r-rotw/areas/normal/26-40' },
           { text: 'Show Nightmare areas 36–40', href: '#/d2r-rotw/areas/nightmare/36-40' },
         ],
         recipe: 'weapon + Ral + Amn + Perfect Amethyst',
@@ -293,11 +293,11 @@ describe('Runeword detail shield and off-hand guides', () => {
         version: 'd2r-rotw',
         name: 'Helm',
         larzuk: 'item level 41 or higher gives 3 sockets; below 41 he gives 2.',
-        find: 'Nightmare 41–64 or Hell.',
+        find: 'Nightmare 41–68 or Hell.',
         buy: 'Fara in Act II Normal sells only 2-socket helms; find one or use Larzuk on a 41+ white helm.',
         links: [
-          { text: 'Show Nightmare areas 41–64', href: '#/d2r-rotw/areas/nightmare/41-64' },
-          { text: 'Show Hell areas 67–85', href: '#/d2r-rotw/areas/hell/67-85' },
+          { text: 'Show Nightmare areas 41–68', href: '#/d2r-rotw/areas/nightmare/41-68' },
+          { text: 'Show Hell areas 67–87', href: '#/d2r-rotw/areas/hell/67-87' },
         ],
         recipe: 'helm + Ral + Thul + Perfect Sapphire',
         cubeNote: 'a helm with item level 41 or higher caps at 3',
@@ -308,11 +308,11 @@ describe('Runeword detail shield and off-hand guides', () => {
         name: 'Mage Plate',
         larzuk:
           'Hell, area level 60+, caps at 3 so he always gives 3; Dusk Shroud and Archon Plate cap at 4 and would get 4, too many for this runeword.',
-        find: 'drops from area level 60+ (Nightmare 60–64 and Hell).',
+        find: 'drops from area level 60+ (Nightmare 60–68 and Hell).',
         buy: 'not sold by Normal vendors; find one or use the cube.',
         links: [
-          { text: 'Show Nightmare areas 60–64', href: '#/d2r-rotw/areas/nightmare/60-64' },
-          { text: 'Show Hell areas 67–85', href: '#/d2r-rotw/areas/hell/67-85' },
+          { text: 'Show Nightmare areas 60–68', href: '#/d2r-rotw/areas/nightmare/60-68' },
+          { text: 'Show Hell areas 67–87', href: '#/d2r-rotw/areas/hell/67-87' },
         ],
         recipe: 'armor + Tal + Thul + Perfect Topaz',
         cubeNote: 'a Mage Plate caps at 3',
@@ -325,7 +325,7 @@ describe('Runeword detail shield and off-hand guides', () => {
           'non-Paladin shields reach 4 sockets from item level 41+ (Hell area level 67+), so a white Monarch (Hell 72+) or another elite shield gets 4',
         find: 'Hell areas level 67+; a Monarch drops from area level 72+',
         buy: 'not sold by Normal vendors; Hell-only bases',
-        links: [{ text: 'Show Hell areas 67–85', href: '#/pd2/areas/hell/67-85' }],
+        links: [{ text: 'Show Hell areas 67–87', href: '#/pd2/areas/hell/67-87' }],
         recipe: 'shield + Tal + Amn + Perfect Ruby',
         cubeNote: 'a 26+ Paladin shield or a Monarch caps at 4',
       },
@@ -349,7 +349,7 @@ describe('Runeword detail shield and off-hand guides', () => {
           'bases that cap at 5 from Hell (Thresher, Cryptic Axe, Grand Matron Bow, area level 71+) get 5; bases capping at 6 get 6.',
         find: 'Hell 71+ or find a 5-socket drop.',
         buy: 'not sold by Normal vendors.',
-        links: [{ text: 'Show Hell areas 71–85', href: '#/pd2/areas/hell/71-85' }],
+        links: [{ text: 'Show Hell areas 71–87', href: '#/pd2/areas/hell/71-87' }],
         recipe: 'weapon + Ral + Amn + Perfect Amethyst',
         cubeNote: 'about 33% for 5',
       },

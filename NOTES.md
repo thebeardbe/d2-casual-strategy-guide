@@ -27,8 +27,9 @@
   `#/<version>/areas/<difficulty>/<min>-<max>` live inside the Maps destination,
   use `availableActs` and each area's `areaLevels`, and link to area pages.
   Legacy `#/areas/...` resolves via the stored version; unknown difficulty or
-  range falls back to the unfiltered page. Act V areas are still missing from
-  the map codex, so the page notes that and only lists Acts I to IV.
+  range falls back to the unfiltered page. All five acts are now in the map
+  codex, so the page lists Acts I to V with Normal 1–43, Nightmare 36–68 and
+  Hell 67–87 spans.
 - **Socketing guidance**: the collapsible Base section now runs the requirement
   line (`What you need: N sockets in <base>.`), optional `baseNote`, vendor tips,
   **Where to get it** (nested per-item Larzuk / Find / Buy lists with Area links),
@@ -106,7 +107,8 @@
 
 ## Acts III to V
 
-Acts I and II are complete. Acts III to V need the same treatment:
+All five acts are built now. The notes below record the pipeline and the remaining
+pictures pass for Acts III to V:
 
 1. Add `src/data/act3/`, `act4/`, `act5/` with areas and connectors, and register
    them in `src/data/acts.ts`. The master list in the video (09:50) already gives
@@ -122,6 +124,38 @@ Acts I and II are complete. Acts III to V need the same treatment:
    ten classes in the video's legend and only appears in Act III, so its colour
    has not been sampled yet. Until it is, `mapTypeColor` logs a warning and falls
    back to grey.
+
+## Act V: built (2026-12-28)
+
+Act V is in the map codex with 28 areas and 27 connectors: Harrogath through
+Bloody Foothills, the three big rectangles, the two six-rule route levels,
+Arreat Summit, Worldstone Keep L1-L3, Throne of Destruction and Worldstone
+Chamber, plus 14 optional areas. Area levels use the PureDiablo table with the
+D2R Hell values flagged for Drifter Cavern, Icy Cellar, Abaddon, Pit of Acheron
+and Infernal Pit. Towns and the four Uber areas carry no `areaLevels`.
+
+Chart notes:
+
+- The reference chart has a single "Uber Portals" tile at row 0 col 0, not four
+  area nodes. The four Uber areas (Forgotten Sands, Matron's Den, Furnace of
+  Pain and Tristram) are placed on the bottom row after Halls of Vaught, in
+  columns 4-7, all optional. Their entrance and notes say the real access is
+  through the red portals opened in Harrogath with the three keys / three organs.
+- The Drifter Cavern mini card prints "From Crystalline Passage", a slip: the
+  master list and chart put Drifter Cavern off Glacial Trail, so the data uses
+  From Glacial Trail and records the card slip in the notes.
+- Frozen River, Drifter Cavern and Icy Cellar reuse their alternating-fixed map
+  art; Drifter Cavern and Icy Cellar share the exact same maps.
+
+Extraction: `tools/extract_cards.py .extract/act5-h264.mp4 --offset 2145 --act 5`
+wrote five examples: `frozen-river`, `nihlathaks-temple`, `halls-of-anguish`,
+`halls-of-pain` and `halls-of-vaught`. The other ten fixed-shaped candidates
+(`harrogath`, `bloody-foothills`, `drifter-cavern`, `icy-cellar`,
+`arreat-summit`, `throne-of-destruction`, `worldstone-chamber`,
+`forgotten-sands`, `furnace-of-pain`, `uber-tristram`) are missing from
+`tools/extract-report.json`: those cards sit over gameplay footage with the HUD,
+or are mini-card layouts whose purple title is outside the extractor's title
+region. `docs/act5-checklist.md` was generated from the same data.
 
 ## Act IV: built, no pictures
 
@@ -252,8 +286,6 @@ update, and `CHECKED_VERSIONS` whenever a game patch changes.
   shows Level 2 on its own card. Worth replacing when a better frame turns up.
 - `pit-2` uses the `allowLow` override: the card is only two seconds long, so the
   title box never settles and the confidence check cannot pass.
-- Act tabs for Acts II to V are disabled. That is intentional, so the structure of
-  the site is visible before the data lands.
 - `arrowBetween` assumes a visible gap between axis-aligned nodes. Two same-row
   areas closer together than one node width would draw an arrow that points the
   wrong way. No Act I pair is that close (the closest is 0.9 cells) and the data

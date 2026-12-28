@@ -120,7 +120,7 @@ describe('Runeword detail concrete socketing examples', () => {
         larzuk: 'gives 2 sockets; these bases can have at most 2.',
         find: 'drop from Act I Normal onward; any item level works because the base caps at 2.',
         buy: 'Fara in Act II Normal can sell 2-socket armors.',
-        links: [{ text: 'Show Normal areas 1–28', href: '#/lod/areas/normal/1-28' }],
+        links: [{ text: 'Show Normal areas 1–43', href: '#/lod/areas/normal/1-43' }],
       },
     ])
     const cube = cubeEntries(base)
@@ -147,7 +147,7 @@ describe('Runeword detail concrete socketing examples', () => {
     )
     expect(items[0].buy).toBe('Fara in Act II Normal can sell 2-socket armors.')
     expect(items[0].links).toEqual([
-      { text: 'Show Normal areas 1–28', href: '#/lod/areas/normal/1-28' },
+      { text: 'Show Normal areas 1–43', href: '#/lod/areas/normal/1-43' },
     ])
     unmount()
   })
@@ -171,7 +171,7 @@ describe('Runeword detail concrete socketing examples', () => {
       find: 'drops from Normal onward.',
       buy: 'Fara in Act II Normal sells 2-socket helms.',
       links: [
-        { text: 'Show Normal areas 1–28', href: '#/lod/areas/normal/1-28' },
+        { text: 'Show Normal areas 1–43', href: '#/lod/areas/normal/1-43' },
         { text: 'Show Nightmare areas 36–40', href: '#/lod/areas/nightmare/36-40' },
       ],
     }
@@ -187,7 +187,7 @@ describe('Runeword detail concrete socketing examples', () => {
       name: 'Mage Plate',
       larzuk:
         'Hell, area level 60+, caps at 3 so he always gives 3; Dusk Shroud and Archon Plate cap at 4 and would get 4, too many for this runeword.',
-      find: 'drops from area level 60+ (Nightmare 60–64 and Hell).',
+      find: 'drops from area level 60+ (Nightmare 60–68 and Hell).',
       buy: 'not sold by Normal vendors; find one or use the cube.',
     }
     const cases: { id: string; version: VersionId }[] = [
@@ -203,8 +203,8 @@ describe('Runeword detail concrete socketing examples', () => {
       expect(items[0], id).toEqual({
         ...expected,
         links: [
-          { text: 'Show Nightmare areas 60–64', href: `#/${version}/areas/nightmare/60-64` },
-          { text: 'Show Hell areas 67–85', href: `#/${version}/areas/hell/67-85` },
+          { text: 'Show Nightmare areas 60–68', href: `#/${version}/areas/nightmare/60-68` },
+          { text: 'Show Hell areas 67–87', href: `#/${version}/areas/hell/67-87` },
         ],
       })
       const cube = cubeEntries(base)
@@ -224,11 +224,11 @@ describe('Runeword detail concrete socketing examples', () => {
       {
         name: 'Helm',
         larzuk: 'item level 41 or higher gives 3 sockets; below 41 he gives 2.',
-        find: 'Nightmare 41–64 or Hell.',
+        find: 'Nightmare 41–68 or Hell.',
         buy: 'Fara in Act II Normal sells only 2-socket helms; find one or use Larzuk on a 41+ white helm.',
         links: [
-          { text: 'Show Nightmare areas 41–64', href: '#/d2r/areas/nightmare/41-64' },
-          { text: 'Show Hell areas 67–85', href: '#/d2r/areas/hell/67-85' },
+          { text: 'Show Nightmare areas 41–68', href: '#/d2r/areas/nightmare/41-68' },
+          { text: 'Show Hell areas 67–87', href: '#/d2r/areas/hell/67-87' },
         ],
       },
     ])
@@ -246,8 +246,8 @@ describe('Runeword detail concrete socketing examples', () => {
       find: 'Dusk Shroud Hell 65+, Archon Plate Hell 84+ (the Hell Cow Level at 81 is too low for Archon Plate).',
       buy: 'not sold by Normal vendors; find one or use the cube.',
       links: [
-        { text: 'Show Hell areas 67–85', href: '#/lod/areas/hell/67-85' },
-        { text: 'Show Hell areas 84–85', href: '#/lod/areas/hell/84-85' },
+        { text: 'Show Hell areas 67–87', href: '#/lod/areas/hell/67-87' },
+        { text: 'Show Hell areas 84–87', href: '#/lod/areas/hell/84-87' },
       ],
     }
     for (const id of ['fortitude', 'chains-of-honor']) {
@@ -273,9 +273,9 @@ describe('Runeword detail concrete socketing examples', () => {
       name: 'Any 4-socket polearm (for the Act II mercenary)',
       larzuk:
         'a white polearm at item level 26–40 gets 4 from Larzuk; below 26 he gives 3, above 40 he gives 6.',
-      find: 'the Normal Cow Level (area 28) drops 4-socket polearms.',
+      find: 'Normal areas 26–40 (Act IV–V); the Normal Cow Level (area 28) drops 4-socket polearms.',
       buy: 'Fara in Act II Normal sells 2–3 socket polearms, not 4; a 4-socket one has to drop or come from Larzuk.',
-      links: [{ text: 'Show Normal areas 26–28', href: '#/lod/areas/normal/26-28' }],
+      links: [{ text: 'Show Normal areas 26–40', href: '#/lod/areas/normal/26-40' }],
     })
     expect(insightItems[1]).toEqual({
       name: 'Colossus Voulge',
@@ -283,16 +283,16 @@ describe('Runeword detail concrete socketing examples', () => {
         'Hell, area level 64+, caps at 4 so he always gives 4; Thresher and Cryptic Axe cap at 5 and Giant Thresher at 6, so those must drop with 4 sockets (Hell Cow Level, 81) or come from the cube.',
       find: 'Hell 64+.',
       buy: 'not sold by Normal vendors.',
-      links: [{ text: 'Show Hell areas 67–85', href: '#/lod/areas/hell/67-85' }],
+      links: [{ text: 'Show Hell areas 67–87', href: '#/lod/areas/hell/67-87' }],
     })
     expect(insightItems[2]).toEqual({
       name: 'Bow',
       larzuk:
         'item level 26–40 gives 4 sockets (bows cap at 4 in that range; above 40 he gives 6, below 26 he gives 3).',
-      find: 'Normal areas 26–28 or Nightmare areas 36–40',
+      find: 'Normal areas 26–40 or Nightmare areas 36–40',
       buy: 'no Normal vendor sells 4-socket bows; find one or use the cube.',
       links: [
-        { text: 'Show Normal areas 26–28', href: '#/lod/areas/normal/26-28' },
+        { text: 'Show Normal areas 26–40', href: '#/lod/areas/normal/26-40' },
         { text: 'Show Nightmare areas 36–40', href: '#/lod/areas/nightmare/36-40' },
       ],
     })
@@ -328,7 +328,7 @@ describe('Runeword detail concrete socketing examples', () => {
     expect(infinityItems[0].larzuk).toContain('Thresher and Cryptic Axe cap at 5')
     expect(infinityItems[0].larzuk).toContain('Giant Thresher at 6')
     expect(infinityItems[0].links).toEqual([
-      { text: 'Show Hell areas 67–85', href: '#/lod/areas/hell/67-85' },
+      { text: 'Show Hell areas 67–87', href: '#/lod/areas/hell/67-87' },
     ])
     expect(infinity.base).not.toHaveTextContent('Infinity and Obedience')
     expect(infinity.base).not.toHaveTextContent('Infinity wants 4 sockets')
@@ -343,7 +343,7 @@ describe('Runeword detail concrete socketing examples', () => {
         'Hell area level 71+, caps at 5 so he always gives 5; Cryptic Axe also caps at 5 and Giant Thresher caps at 6, so those get more.',
       find: 'Hell area level 71+; the Hell Cow Level (81) drops 5-socket polearms.',
       buy: 'not sold by Normal vendors.',
-      links: [{ text: 'Show Hell areas 71–85', href: '#/lod/areas/hell/71-85' }],
+      links: [{ text: 'Show Hell areas 71–87', href: '#/lod/areas/hell/71-87' }],
     })
     expect(obedienceItems[0].larzuk).toContain('Cryptic Axe also caps at 5')
     expect(obedienceItems[0].larzuk).toContain('Giant Thresher caps at 6')
@@ -357,10 +357,10 @@ describe('Runeword detail concrete socketing examples', () => {
         name: 'Any 4-socket polearm, spear or staff',
         larzuk:
           'a white polearm at item level 26–40 gets 4 from Larzuk (below 26 he gives 3, above 40 he gives 6); Thresher, Cryptic Axe and Giant Thresher cap higher, so find a 4-socket one or use the cube.',
-        find: 'Normal 26–28 or Nightmare 36–40 for a 4-socket polearm; a 4-socket spear or staff is a lucky drop.',
+        find: 'Normal 26–40 or Nightmare 36–40 for a 4-socket polearm; a 4-socket spear or staff is a lucky drop.',
         buy: 'Fara in Act II Normal sells 2–3 socket polearms, never 4; a 4-socket one has to drop or come from Larzuk.',
         links: [
-          { text: 'Show Normal areas 26–28', href: '#/pd2/areas/normal/26-28' },
+          { text: 'Show Normal areas 26–40', href: '#/pd2/areas/normal/26-40' },
           { text: 'Show Nightmare areas 36–40', href: '#/pd2/areas/nightmare/36-40' },
         ],
       },

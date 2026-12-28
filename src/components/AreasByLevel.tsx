@@ -152,10 +152,8 @@ export function AreasByLevel({ version, filter, onNavigate }: AreasByLevelProps)
       <p className="runeword-count" aria-live="polite">
         {filter
           ? `Showing ${rows.length} areas in ${difficultyLabel} from area level ${min} to ${max}.`
-          : `Showing all ${rows.length} areas in Acts I to IV.`}
+          : `Showing all ${rows.length} areas in Acts I to V.`}
       </p>
-
-      <p className="areas-note">Act V areas are not in the map yet.</p>
 
       {rows.length === 0 ? (
         <p className="runeword-empty" aria-live="polite">

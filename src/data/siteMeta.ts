@@ -1,4 +1,4 @@
-export const LAST_UPDATED = '2026-12-27'
+export const LAST_UPDATED = '2026-12-28'
 
 export type CheckedVersion = {
   label: string

@@ -1,9 +1,9 @@
-# Finishing the map codex (Acts II-V)
+# Map codex: Acts I-V done
 
-Act I is done: 34 areas, chart, cards, example images, area levels, farming
-notes, the interactive compass, and `docs/act1-checklist.md`. Acts II-V use
-exactly the same pipeline; this file is the recipe so it does not have to be
-rediscovered.
+Status (2026-12-28): Acts I-V are built, with charts, cards, area levels,
+checklists and farming notes; example images are still partial for Acts III-V.
+Act I has 34 areas and Act V has 28; this file stays as the recipe for the
+pipeline so it does not have to be rediscovered.
 
 ## Source video and chapter times
 

@@ -507,5 +507,140 @@
       1461
     ],
     "act": 2
+  },
+  {
+    "id": "harrogath",
+    "cardType": "Fixed",
+    "window": [
+      2157,
+      2161
+    ],
+    "act": 5
+  },
+  {
+    "id": "bloody-foothills",
+    "cardType": "Fixed",
+    "window": [
+      2161,
+      2171
+    ],
+    "act": 5
+  },
+  {
+    "id": "frozen-river",
+    "cardType": "Alternating Fixed",
+    "window": [
+      2289,
+      2305
+    ],
+    "act": 5
+  },
+  {
+    "id": "drifter-cavern",
+    "cardType": "Alternating Fixed",
+    "window": [
+      2345,
+      2358
+    ],
+    "act": 5
+  },
+  {
+    "id": "icy-cellar",
+    "cardType": "Alternating Fixed",
+    "window": [
+      2345,
+      2358
+    ],
+    "act": 5
+  },
+  {
+    "id": "arreat-summit",
+    "cardType": "Fixed",
+    "window": [
+      2362,
+      2366
+    ],
+    "act": 5
+  },
+  {
+    "id": "throne-of-destruction",
+    "cardType": "Fixed",
+    "window": [
+      2382,
+      2389
+    ],
+    "act": 5
+  },
+  {
+    "id": "worldstone-chamber",
+    "cardType": "Fixed",
+    "window": [
+      2389,
+      2392
+    ],
+    "act": 5
+  },
+  {
+    "id": "nihlathaks-temple",
+    "cardType": "Fixed",
+    "window": [
+      2397,
+      2406
+    ],
+    "act": 5
+  },
+  {
+    "id": "halls-of-anguish",
+    "cardType": "Fixed Enough",
+    "window": [
+      2407,
+      2432
+    ],
+    "act": 5
+  },
+  {
+    "id": "halls-of-pain",
+    "cardType": "Fixed Enough",
+    "window": [
+      2433,
+      2463
+    ],
+    "act": 5
+  },
+  {
+    "id": "halls-of-vaught",
+    "cardType": "Alternating Fixed",
+    "window": [
+      2464,
+      2478
+    ],
+    "act": 5
+  },
+  {
+    "id": "forgotten-sands",
+    "cardType": "Fixed Enough",
+    "window": [
+      2498,
+      2504
+    ],
+    "act": 5
+  },
+  {
+    "id": "furnace-of-pain",
+    "cardType": "Alternating Fixed",
+    "window": [
+      2505,
+      2517
+    ],
+    "act": 5
+  },
+  {
+    "id": "uber-tristram",
+    "cardType": "Fixed",
+    "window": [
+      2517,
+      2524
+    ],
+    "act": 5
   }
 ]

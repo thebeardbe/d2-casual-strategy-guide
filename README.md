@@ -13,7 +13,8 @@ Start by picking a version. The destination menu then leads to three sections:
   controls also link to **Areas by level** (`#/<version>/areas`), a table of every
   area in the built acts with its area levels. You can filter by difficulty and an
   area-level range (`#/<version>/areas/normal/26-40`), and each area links to its
-  map area page. Act V areas are not in the map codex yet.
+  map area page. All five acts are in the codex; Act V adds 28 areas, including
+  Harrogath, the Worldstone Keep and the four Uber levels.
 - **Runes**: all 33 runes in order in one table. Each rune cell shows the rune
   name and bracket (Low, Mid, High) on the first line and what is required to
   make it underneath, derived from the previous rune's upgrade data (under Eld
@@ -65,7 +66,7 @@ Start by picking a version. The destination menu then leads to three sections:
   is a collapsible section: the requirement line (`What you need: N sockets in
   <base>.`), an optional `baseNote`, vendor tips where they apply, **Where to get
   it** (a nested list per item with Larzuk / Find / Buy and Area links such as
-  Show Normal areas 26–28), **Cube instead** (one recipe line per usable item
+  Show Normal areas 26–40), **Cube instead** (one recipe line per usable item
   kind with the known socket odds and item-level cap note), then the one-line
   `Base: white normal or superior only, exactly N sockets.` rule and sources.
   There is no generic Sockets rules block and no 1–25 / 26–40 / 41+ lecture on
@@ -199,6 +200,7 @@ src/
     act1/dungeons.ts     Act I caves, cellars and dungeons (side areas)
     act1/monastery.ts    Act I, Monastery Gate through the Catacombs
     act1/index.ts        assembles the areas and the arrows for the act
+    act5/                Act V areas (Harrogath to Baal, halls and ubers) and connectors
     acts.ts              which acts are available, chart order helpers
     runes/
       types.ts           Rune, Runeword, RuneUpgradeRecipe and Source types
@@ -240,8 +242,9 @@ src/
 ```
 
 Adding an act means adding one folder under `src/data/`, registering it in
-`acts.ts`, and adding its example images to `public/examples/`. The tab bar
-already lists all five acts; the ones without data are disabled on purpose.
+`acts.ts`, and adding its example images to `public/examples/`. All five acts
+are built now; Act V has 28 areas (14 optional) and spans Normal 1–43,
+Nightmare 36–68 and Hell 67–87 on the areas-by-level page.
 
 Chart positions are stored per area as `row` (0 is the top row) and `column`
 (fractional, so the layout matches the reference chart's uneven spacing). Nothing
@@ -343,7 +346,7 @@ fetch and transcode the section it needs.
 ## Contributing
 
 Issues and pull requests are welcome, especially corrections with a source. Read
-`references/planning/` for the direction and Act II-V recipe. Two key rules:
+`references/planning/` for the direction and the map-codex recipe. Two key rules:
 
 1. **Every fact needs a source.** Area data links to the video timestamp it came
    from; build pages link to the guide or video. A number with no source is a bug.
@@ -391,9 +394,8 @@ game patch changes, bump `CHECKED_VERSIONS` there too. It renders on every page.
 
 ## Deferred
 
-Planned direction, the reasoning and the recipe for finishing Acts II-V live in
+Planned direction, the reasoning and the map-codex recipe live in
 `references/planning/`. Read that before starting new work on this repo.
 
-See `NOTES.md`: separate mercenaries and sockets pages, Act V areas for the Areas
-by level page, Acts III to V and more example images, the Skinny Rectangle
-palette entry, PD2-specific drop tables and the interactive entrance helper.
+See `NOTES.md`: separate mercenaries and sockets pages, more example images,
+PD2-specific drop tables and the interactive entrance helper.

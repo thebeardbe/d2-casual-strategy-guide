@@ -3,7 +3,7 @@ import { CHECKED_VERSIONS, LAST_UPDATED, formatLastUpdated } from './siteMeta'
 
 describe('site metadata', () => {
   it('exports the last-updated date as an ISO YYYY-MM-DD string', () => {
-    expect(LAST_UPDATED).toBe('2026-12-27')
+    expect(LAST_UPDATED).toBe('2026-12-28')
     expect(LAST_UPDATED).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 
@@ -28,12 +28,12 @@ describe('site metadata', () => {
         ? pieces.join('')
         : `${pieces.slice(0, -1).join(', ')} and ${pieces[pieces.length - 1]}`
     expect(`Last updated ${formatLastUpdated()} · Checked against ${joined}.`).toBe(
-      'Last updated 27 December 2026 · Checked against LoD 1.14d, D2R 3.3 (Reign of the Warlock, Season 16) and PD2 Season 14.',
+      'Last updated 28 December 2026 · Checked against LoD 1.14d, D2R 3.3 (Reign of the Warlock, Season 16) and PD2 Season 14.',
     )
   })
 
   it('formats the default last-updated date deterministically', () => {
-    expect(formatLastUpdated()).toBe('27 December 2026')
+    expect(formatLastUpdated()).toBe('28 December 2026')
     expect(formatLastUpdated()).toBe(formatLastUpdated(LAST_UPDATED))
   })
 

@@ -91,6 +91,23 @@ describe('App Maps', () => {
     )
   })
 
+  it('shows the Act V chart when the Act V tab is clicked', () => {
+    loadAt('#/lod/act/1')
+
+    fireEvent.click(within(actNav()).getByRole('button', { name: 'Act V' }))
+
+    expect(window.location.hash).toBe('#/lod/act/5')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Act V')
+    expect(screen.getByRole('group', { name: 'Act V map chart' })).toBeInTheDocument()
+    expect(within(actNav()).getByRole('button', { name: 'Act V' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    expect(within(actNav()).getByRole('button', { name: 'Act I' })).not.toHaveAttribute(
+      'aria-current',
+    )
+  })
+
   it('marks Act I as the current page', () => {
     loadAt('#/lod/act/1')
 
@@ -115,6 +132,7 @@ describe('App Maps', () => {
     [2, 'II'],
     [3, 'III'],
     [4, 'IV'],
+    [5, 'V'],
   ] as const) {
     it(`opens the Act ${roman} chart for the valid act ${actNumber} link`, () => {
       loadAt(`#/lod/act/${actNumber}`)
@@ -131,8 +149,15 @@ describe('App Maps', () => {
     expect(screen.getByRole('group', { name: 'Act I map chart' })).toBeInTheDocument()
   })
 
+  it('opens the Act V chart for a legacy #/act/5 link', () => {
+    loadAt('#/act/5')
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Act V')
+    expect(screen.getByRole('group', { name: 'Act V map chart' })).toBeInTheDocument()
+  })
+
   it('lands on the LoD destination menu for an unbuilt act link and normalises the hash', () => {
-    loadAt('#/lod/act/5')
+    loadAt('#/lod/act/6')
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Diablo II: Lord of Destruction' }),
@@ -153,7 +178,7 @@ describe('App Maps', () => {
   })
 
   it('lands on the default destination menu for a legacy unbuilt act link and normalises the hash', () => {
-    loadAt('#/act/5')
+    loadAt('#/act/6')
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Diablo II: Lord of Destruction' }),
@@ -164,7 +189,7 @@ describe('App Maps', () => {
 
   it('normalises a legacy unbuilt act link to the stored version menu', () => {
     window.localStorage.setItem(VERSION_STORAGE_KEY, 'pd2')
-    loadAt('#/act/5')
+    loadAt('#/act/6')
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Project Diablo II' }),

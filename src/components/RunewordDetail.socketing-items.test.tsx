@@ -125,22 +125,22 @@ describe('Runeword detail weapon and sword guides', () => {
     expect(items[0]).toEqual({
       name: 'Crystal Sword',
       larzuk: 'item level 26–40 gives 4 sockets. Above 40 he gives 6, below 26 he gives 3.',
-      find: 'drops from Normal onward; for a 4-socket one take one from Normal areas 26–28 (Act IV) or Nightmare areas 36–40 (Act I).',
+      find: 'drops from Normal onward; for a 4-socket one take one from Normal areas 26–40 (Act IV–V) or Nightmare areas 36–40 (Act I).',
       buy: 'no vendor sells socketed swords; this one is drop, Larzuk or cube only.',
       links: [
-        { text: 'Show Normal areas 26–28', href: '#/lod/areas/normal/26-28' },
+        { text: 'Show Normal areas 26–40', href: '#/lod/areas/normal/26-40' },
         { text: 'Show Nightmare areas 36–40', href: '#/lod/areas/nightmare/36-40' },
       ],
     })
     expect(items[1]).toEqual({
       name: 'Broad Sword',
       larzuk: 'item level 26 or higher gives 4 sockets; its maximum is 4, so he never gives more.',
-      find: 'any area level 26 or higher (Normal Act IV, Nightmare or Hell).',
+      find: 'any area level 26 or higher (Normal Act IV–V, Nightmare or Hell).',
       buy: 'not sold socketed by any vendor.',
       links: [
-        { text: 'Show Normal areas 26–28', href: '#/lod/areas/normal/26-28' },
-        { text: 'Show Nightmare areas 36–40', href: '#/lod/areas/nightmare/36-40' },
-        { text: 'Show Hell areas 67–85', href: '#/lod/areas/hell/67-85' },
+        { text: 'Show Normal areas 26–43', href: '#/lod/areas/normal/26-43' },
+        { text: 'Show Nightmare areas 36–68', href: '#/lod/areas/nightmare/36-68' },
+        { text: 'Show Hell areas 67–87', href: '#/lod/areas/hell/67-87' },
       ],
     })
     expect(items[2]).toEqual({
@@ -148,16 +148,16 @@ describe('Runeword detail weapon and sword guides', () => {
       larzuk: 'any white Monarch gets 4 sockets (it caps at 4).',
       find: 'Hell only, area level 72+; the Hell Cow Level (81) drops 4-socket Monarchs.',
       buy: 'not an option; a Monarch is a Hell-only base and no Normal vendor stocks it.',
-      links: [{ text: 'Show Hell areas 72–85', href: '#/lod/areas/hell/72-85' }],
+      links: [{ text: 'Show Hell areas 72–87', href: '#/lod/areas/hell/72-87' }],
     })
     expect(items[3]).toEqual({
       name: 'Paladin shield',
       larzuk: 'any white Paladin shield with item level 26 or higher gives 4 sockets.',
-      find: 'Paladin shields drop from Normal; elite bases such as Sacred Targe (character level 47) drop from area level 63+ (Nightmare 63–64 or Hell).',
+      find: 'Paladin shields drop from Normal; elite bases such as Sacred Targe (character level 47) drop from area level 63+ (Nightmare 63–68 or Hell).',
       buy: 'Fara in Act II Normal can sell 2–3 socket shields, but never 4; a 4-socket Paladin shield has to drop or come from Larzuk on a white one from area 26+.',
       links: [
-        { text: 'Show Nightmare areas 63–64', href: '#/lod/areas/nightmare/63-64' },
-        { text: 'Show Hell areas 67–85', href: '#/lod/areas/hell/67-85' },
+        { text: 'Show Nightmare areas 63–68', href: '#/lod/areas/nightmare/63-68' },
+        { text: 'Show Hell areas 67–87', href: '#/lod/areas/hell/67-87' },
       ],
     })
     expect(items[0].buy).toContain('no vendor')
@@ -171,11 +171,13 @@ describe('Runeword detail weapon and sword guides', () => {
     const hrefs = new Set(items.flatMap((item) => item.links.map((link) => link.href)))
     expect(hrefs).toEqual(
       new Set([
-        '#/lod/areas/normal/26-28',
+        '#/lod/areas/normal/26-40',
+        '#/lod/areas/normal/26-43',
         '#/lod/areas/nightmare/36-40',
-        '#/lod/areas/hell/67-85',
-        '#/lod/areas/hell/72-85',
-        '#/lod/areas/nightmare/63-64',
+        '#/lod/areas/nightmare/36-68',
+        '#/lod/areas/nightmare/63-68',
+        '#/lod/areas/hell/67-87',
+        '#/lod/areas/hell/72-87',
       ]),
     )
     expect(base).toHaveTextContent('What you need: 4 sockets in a sword or a shield.')
@@ -216,7 +218,7 @@ describe('Runeword detail weapon and sword guides', () => {
           'a Phase Blade caps at 6 sockets, so he gives 6, not 5; the base only drops from area level 73+ (Hell).',
         find: 'Hell area level 73+; look for one that dropped with 5 sockets.',
         buy: 'not sold by Normal vendors; Hell-only base.',
-        links: [{ text: 'Show Hell areas 73–85', href: '#/lod/areas/hell/73-85' }],
+        links: [{ text: 'Show Hell areas 73–87', href: '#/lod/areas/hell/73-87' }],
       },
       {
         name: 'Ettin Axe or Decapitator',
@@ -224,7 +226,7 @@ describe('Runeword detail weapon and sword guides', () => {
           'Hell; Ettin Axe from area level 70+ and Decapitator from 73+; both cap at 5 sockets, so he gives 5. Berserker Axe and Champion Axe cap at 6 and would get 6.',
         find: 'Hell, area level 70+',
         buy: 'not sold by Normal vendors; Hell-only bases.',
-        links: [{ text: 'Show Hell areas 70–85', href: '#/lod/areas/hell/70-85' }],
+        links: [{ text: 'Show Hell areas 70–87', href: '#/lod/areas/hell/70-87' }],
       },
     ])
     const text = guideList(base).textContent ?? ''
@@ -280,7 +282,7 @@ describe('Runeword detail weapon and sword guides', () => {
         'a Scimitar caps at 2 sockets so he always gives 2; other 2-cap bases: Short Sword, Saber, Falchion, Hand Axe, Club or Mace; do not bring a Crystal Sword or an axe (Larzuk gives those 3–4).',
       find: 'drops from Normal Act I onward.',
       buy: 'Charsi in Act I Normal sells 2-socket Scimitars.',
-      links: [{ text: 'Show Normal areas 1–28', href: '#/lod/areas/normal/1-28' }],
+      links: [{ text: 'Show Normal areas 1–43', href: '#/lod/areas/normal/1-43' }],
     }
     const capTwoBases = [
       'Short Sword',

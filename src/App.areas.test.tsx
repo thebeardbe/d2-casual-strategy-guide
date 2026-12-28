@@ -34,7 +34,7 @@ describe('App Areas by level routes', () => {
     loadAt('#/d2r-rotw/areas')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Areas by level' })).toBeInTheDocument()
-    expect(screen.getByText(/Act V areas are not in the map/)).toBeInTheDocument()
+    expect(screen.queryByText(/Act V areas are not in the map/)).not.toBeInTheDocument()
     expect(screen.getByRole('article')).not.toHaveTextContent(/codex/i)
     const totalAreas = availableActs.reduce((sum, act) => sum + act.areas.length, 0)
     expect(screen.getAllByRole('row')).toHaveLength(totalAreas + 1)
@@ -86,7 +86,7 @@ describe('App Areas by level routes', () => {
     loadAt('#/lod/areas/bogus/40-26')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Areas by level' })).toBeInTheDocument()
-    expect(screen.getByText(/Showing all \d+ areas in Acts I to IV\./)).toBeInTheDocument()
+    expect(screen.getByText(/Showing all \d+ areas in Acts I to V\./)).toBeInTheDocument()
     expect(screen.getByLabelText('Difficulty')).toHaveValue('normal')
     expect(screen.getByLabelText('Minimum area level')).toHaveValue('1')
     expect(screen.getByLabelText('Maximum area level')).toHaveValue('99')
