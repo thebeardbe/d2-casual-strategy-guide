@@ -336,21 +336,52 @@ build finder feature (next section).
   and PD2.
 - No AI or API keys server-side: the MCP layer only serves the static content.
 
-## Build finder and party planner (future feature, from the owner)
+## Character Planner (planned feature, design decided 2026-12-28)
 
-Goal: a visitor answers a short questionnaire (playstyle preferences, budget,
-complexity, solo or party, version) and the site proposes builds they would
-enjoy, then helps a group build a team where everyone plays a style they want.
+Top-level destination named **Character Planner** (not "find a build"), built
+on a branch until ready, not live. Version scope: D2R + RotW first, then LoD
+(unchanged for years, cheap content) and PD2.
 
-- Needs a new structured build catalog: archetypes per version with class,
-  playstyle dimensions (melee, caster, summoner, bow, trap, aura, etc.), budget,
-  complexity, key runewords and level curve, role in a party.
-- Recommendation engine can be a deterministic scoring script over the catalog,
-  with an optional small AI layer for the free-text parts; party planner matches
-  players' answers to a balanced team.
-- The MCP tools for this (`list_builds`, `recommend_builds`, `plan_party`) come
-  after the catalog exists; the static JSON export above should be the single
-  data source so the site, the finder and MCP stay in sync.
+**Build pages**: full builds, walked through one page per level with arrow
+navigation. Each level page says what to do (skill points and exact stat
+numbers, gear to put on with its requirements and what to look out for, farm
+stops, vendor windows, quest rewards) and links every runeword and base used.
+Gear is shown per slot with "good enough" vs "ideal" brackets. Quest reward
+reminders are level-tied (Den of Evil, Radament, Lam Esen, Izual, Akara respecs,
+Larzuk, Charsi, Anya). Data should be shared item/runeword entities so the same
+items can later power an Items section.
+
+**SC vs HC**: one build identity, construction differs by mode (stats, gear,
+resists, safer routes, HC notes). HC viability marker where a build is fragile.
+Sources decide the construction; do not invent HC differences when no HC source
+exists.
+
+**Catalog sources**: start from MrLlamaSC's D2R build guide playlist (33 videos),
+ his D2R guided playthroughs (100 videos, incl. 5 Warlock runs), his RotW hardcore
+ guided playthroughs (50+ videos), and How to Level D2R Characters (7 class
+ videos). Cross-check every build against current text guides (Maxroll Season
+ 16 build and leveling guides, updated Nov/Dec 2026) and other creators,
+ comparing which makes more sense per build. Every claim cites video + timestamp
+ or text source; derived advice marked as opinion.
+
+**Quiz**: questions about how the player likes to experience the game (favourite
+moment, pets, risk/death preference, time and budget, hotkey appetite, solo or
+party, purpose, character fantasy, dealbreakers), in line with the owner's
+sample, not exact copies. Multiple-choice with checkboxes, plus an optional
+free-text box consumed by the AI/MCP layer. Character/class restriction pre-step
+(e.g. all classes, female-only, Warlock). All matches shown with absolute
+compatibility percentages, why lines and awkward-truth warnings. Matching is a
+ deterministic score, not a model; no AI keys server-side.
+
+**Party planner**: share link for 2-4 players (later expandable); each player
+fills the quiz, results link to build guides, group view shows team gaps and
+optional swaps. Needs a small database of party sessions keyed by a short link
+with auto-expiry and no accounts; decide hosting when building.
+
+**MCP**: phase 2 waits for the catalog and build data model, so one MCP server
+exposes existing content plus `list_builds`, `recommend_builds` and
+`plan_party`. The static JSON export is the single source for site, planner
+and MCP.
 
 ## Known rough edges
 
