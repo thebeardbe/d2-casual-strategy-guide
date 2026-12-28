@@ -342,17 +342,19 @@ fetch and transcode the section it needs.
 
 ## Contributing
 
-Issues and pull requests are welcome, especially corrections with a source.
-Read `references/planning/` first: it holds the agreed direction, the data rules
-and the recipe for finishing Acts II-V. Two rules that matter more than style:
+Issues and pull requests are welcome, especially corrections with a source. Read
+`references/planning/` for the direction and Act II-V recipe. Two key rules:
 
 1. **Every fact needs a source.** Area data links to the video timestamp it came
    from; build pages link to the guide or video. A number with no source is a bug.
-2. **Say what is deferred.** If something is not in the guide yet, record it in
-   `NOTES.md` and be honest about it; filling gaps from memory is not.
+2. **Say what is deferred.** Record gaps in `NOTES.md`; never fill them from memory.
 
-Run `npm run typecheck && npm run lint && npm run test && npm run build` before
-opening a pull request.
+Run `npm run typecheck && npm run lint && npm run test && npm run build` before opening a pull request.
+
+## Updating the last-updated footer
+
+Every content update must bump `LAST_UPDATED` in `src/data/siteMeta.ts`; when a
+game patch changes, bump `CHECKED_VERSIONS` there too. It renders on every page.
 
 ## Licence
 
@@ -392,8 +394,6 @@ opening a pull request.
 Planned direction, the reasoning and the recipe for finishing Acts II-V live in
 `references/planning/`. Read that before starting new work on this repo.
 
-See `NOTES.md`: a separate mercenaries page (which merc to pick and when), a
-separate sockets page (rune removal with Hel + Town Portal, Larzuk versus cube),
-Act V areas for the Areas by level page, Acts III to V example images, more
-example images, the Skinny Rectangle palette entry, PD2-specific drop tables,
-and the interactive "pick your entrance direction" helper.
+See `NOTES.md`: separate mercenaries and sockets pages, Act V areas for the Areas
+by level page, Acts III to V and more example images, the Skinny Rectangle
+palette entry, PD2-specific drop tables and the interactive entrance helper.

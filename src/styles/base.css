@@ -255,6 +255,16 @@ button {
   justify-content: center;
 }
 
+.site-footer {
+  margin-top: 24px;
+  padding: 12px 24px 16px;
+  border-top: 1px solid #1b1712;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
 /* Shared heading style ----------------------------------------------------- */
 
 .section-heading {

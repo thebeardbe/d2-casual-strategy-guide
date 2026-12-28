@@ -10,7 +10,14 @@ import { Runewords } from './components/Runewords'
 import { VersionHome } from './components/VersionHome'
 import { VersionSwitcher } from './components/VersionSwitcher'
 import { availableActs, areasInOrder, findAct, findArea, ROMAN_NUMERALS } from './data/acts'
+import { CHECKED_VERSIONS, formatLastUpdated } from './data/siteMeta'
 import { routeToHash, useRoute } from './lib/route'
+
+const checkedVersions = CHECKED_VERSIONS.map(({ label, patch }) => `${label} ${patch}`)
+const checkedVersionsText =
+  checkedVersions.length <= 1
+    ? checkedVersions.join('')
+    : `${checkedVersions.slice(0, -1).join(', ')} and ${checkedVersions[checkedVersions.length - 1]}`
 
 export function App() {
   const [route, navigate] = useRoute()
@@ -173,6 +180,10 @@ export function App() {
           />
         )}
       </main>
+
+      <footer className="site-footer">
+        Last updated {formatLastUpdated()} · Checked against {checkedVersionsText}.
+      </footer>
     </div>
   )
 }

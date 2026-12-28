@@ -236,6 +236,12 @@ The data already carries what it needs: `NavigationRule.turn` plus
 `NavigationRule.from`. `src/components/NavigationRule.tsx` renders a static
 version of exactly this diagram.
 
+## Last-updated footer
+
+The site footer shows `LAST_UPDATED` and `CHECKED_VERSIONS` from
+`src/data/siteMeta.ts` on every page. Bump `LAST_UPDATED` on every content
+update, and `CHECKED_VERSIONS` whenever a game patch changes.
+
 ## Known rough edges
 
 - `public/examples/*.webp` are screenshots from the video, so a few still include
