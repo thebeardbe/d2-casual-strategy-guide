@@ -72,6 +72,7 @@ export const act2Desert: Area[] = [
     mapType: 'big-square',
     row: 1,
     column: 2,
+    waypoint: { where: 'Placed randomly each game', random: true },
     features: ['High ground and low ground, split by a rock face'],
     entrance: ['From Rocky Waste'],
     exit: ['Far Oasis', 'Halls of the Dead, placed randomly'],
@@ -145,6 +146,7 @@ export const act2Desert: Area[] = [
     mapType: 'big-square',
     row: 1,
     column: 3,
+    waypoint: { where: 'Placed randomly each game', random: true },
     features: ['High ground and low ground'],
     entrance: ['From Dry Hills'],
     exit: ['Lost City', 'Maggot Lair, placed randomly'],
@@ -209,6 +211,7 @@ export const act2Desert: Area[] = [
     mapType: 'big-square',
     row: 1,
     column: 4,
+    waypoint: { where: 'Placed randomly each game', random: true },
     features: ['High ground and low ground', 'Trap door down to the Ancient Tunnels'],
     entrance: ['From Far Oasis'],
     exit: [

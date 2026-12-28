@@ -1,5 +1,14 @@
 # Notes: deferred work and open questions
 
+## Waypoint markers (2026-12-28)
+
+Every canonical Diablo II waypoint is now in the area data: Act I 9, Act II 9,
+Act III 9, Act IV 3 and Act V 9. The chart draws a pale gold W badge on each
+area that has a waypoint, the node's accessible name includes it, and the
+non-compact legend explains the badge. The Act I Outer Cloister waypoint stays on
+the grouped `monastery-gate-outer-cloister` node, and the River of Flame waypoint
+stays on `river-of-flame-end` (the start area keeps `waypoint: undefined`).
+
 ## Pre-launch adjustment pass (2026-12-27)
 
 - **PD2 stats**: runewords carry `pd2Stats` (full PD2 key stat lines from the

@@ -13,6 +13,7 @@ export const outdoor: Area[] = [
     mapType: 'alternating-fixed',
     row: 1,
     column: 0,
+    waypoint: { where: 'In town' },
     videoTime: 614,
     features: ['Town for Act 1', '4 layouts'],
     entrance: ['After creating a character'],

@@ -9,7 +9,9 @@ Start by picking a version. The destination menu then leads to three sections:
   [WithNoFiller's "The Code to Navigate Every Diablo 2 Map"](https://www.youtube.com/watch?v=J1EFUYGk4CA).
   Pick an act, click any area on the chart, and you get that area's card: map type,
   features (bosses, quests, super chests), where it is entered from, where it leads,
-  the turn rule, and an example layout captured from the video. The Maps header
+  the turn rule, and an example layout captured from the video. Areas with a
+  waypoint carry a pale gold W badge on the node's top-right corner, and the
+  legend explains the badge. The Maps header
   controls also link to **Areas by level** (`#/<version>/areas`), a table of every
   area in the built acts with its area levels. You can filter by difficulty and an
   area-level range (`#/<version>/areas/normal/26-40`), and each area links to its

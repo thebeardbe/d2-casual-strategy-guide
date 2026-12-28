@@ -9,6 +9,7 @@ const areas: Area[] = [
   {
     id: 'pandemonium-fortress', name: 'Pandemonium Fortress', label: 'Pandemonium\nFortress (Town)', act: 4,
     mapType: 'fixed', row: 0, column: 0,
+    waypoint: { where: 'In town' },
     features: ['Town for Act 4', 'Deckard Cain, Tyrael, Halbu, Jamella'],
     entrance: ['After beating Mephisto'], exit: ['Outer Steppes, lower right side'],
     rules: [{ turn: 'fixed', note: 'The way out is the lower right side of town' }],
@@ -52,7 +53,6 @@ const areas: Area[] = [
     id: 'river-of-flame-start', name: 'River of Flame - Start', label: 'River of\nFlame (Start)', act: 4,
     mapType: 'fixed-enough', row: 0, column: 4,
     features: ['Hell Forge', 'Branch to the waypoint and branch to the forge'],
-    waypoint: undefined,
     entrance: ['From City of the Damned'], exit: ['River of Flame - End, past the waypoint'],
     rules: [{ turn: 'straight', note: 'The whole way runs to the upper right' }],
     notes: [

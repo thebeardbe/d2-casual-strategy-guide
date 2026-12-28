@@ -10,7 +10,7 @@ export const act3Kurast: Area[] = [
   {
     id: 'lower-kurast', name: 'Lower Kurast', label: 'Lower\nKurast', act: 3,
     mapType: 'big-square', row: 1, column: 5,
-    waypoint: { where: 'Placed randomly in the square' },
+    waypoint: { where: 'Placed randomly in the square', random: true },
     features: ['Super chests around the rings of torches'],
     entrance: ['From Flayer Jungle'], exit: ['Kurast Bazaar, the opposite corner'],
     rules: [{ turn: 'straight', note: 'The exit is the corner opposite the entrance' }],
@@ -30,11 +30,11 @@ export const act3Kurast: Area[] = [
   {
     id: 'kurast-bazaar', name: 'Kurast Bazaar', label: 'Kurast\nBazaar', act: 3,
     mapType: 'big-square', row: 1, column: 6,
-    waypoint: { where: 'Placed randomly in the square' },
+    waypoint: { where: 'Placed randomly in the square', random: true },
     features: ['Two sewer entrances, always in the same place', 'Two small temples'],
     entrance: ['From Lower Kurast'], exit: ['Upper Kurast, the opposite corner'],
     rules: [{ turn: 'straight', note: 'The exit is the corner opposite the entrance' }],
-    notes: ['The two sewer entrances and the waypoint layout never move; the temples are placed randomly.'],
+    notes: ['The two sewer entrances are always in the same place; the temples are placed randomly.'],
     areaLevels: [{ normal: 22, nightmare: 52, hell: 81 }], videoTime: 1823,
   },
   {
@@ -84,6 +84,7 @@ export const act3Kurast: Area[] = [
   {
     id: 'upper-kurast', name: 'Upper Kurast', label: 'Upper\nKurast', act: 3,
     mapType: 'big-square', row: 1, column: 8,
+    waypoint: { where: 'Placed randomly each game', random: true },
     features: ['Two sewer entrances in fixed spots', 'Two small temples'],
     entrance: ['From Kurast Bazaar'], exit: ['Kurast Causeway, middle of the upper right side'],
     rules: [{ turn: 'straight', note: 'The exit is always the middle of the upper right side' }],

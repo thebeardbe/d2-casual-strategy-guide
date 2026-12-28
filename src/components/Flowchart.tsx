@@ -13,6 +13,7 @@ interface FlowchartProps {
 
 const LABEL_FONT_SIZE = 15
 const LABEL_LINE_HEIGHT = 17
+const WAYPOINT_RADIUS = 9
 
 /** Chart labels come from the data with explicit line breaks. */
 function labelLines(area: Area): string[] {
@@ -104,7 +105,7 @@ function ChartNode({ area, selected, interactive, onSelect }: ChartNodeProps) {
   const lines = labelLines(area)
   const centreX = rect.x + rect.width / 2
   const firstLineY = rect.y + rect.height / 2 - ((lines.length - 1) * LABEL_LINE_HEIGHT) / 2
-  const description = `${area.name}, ${areaMapTypeLabel(area)}`
+  const description = `${area.name}, ${areaMapTypeLabel(area)}${area.waypoint ? ', waypoint' : ''}`
 
   const activate = () => onSelect?.(area.id)
   const onKeyDown = (event: React.KeyboardEvent<SVGGElement>) => {
@@ -154,6 +155,18 @@ function ChartNode({ area, selected, interactive, onSelect }: ChartNodeProps) {
           </tspan>
         ))}
       </text>
+      {area.waypoint && (
+        <g
+          className="node__waypoint"
+          aria-hidden="true"
+          transform={`translate(${rect.x + rect.width - 3} ${rect.y + 3})`}
+        >
+          <circle className="node__waypoint-disc" r={WAYPOINT_RADIUS} />
+          <text className="node__waypoint-glyph" textAnchor="middle" dominantBaseline="central">
+            W
+          </text>
+        </g>
+      )}
     </g>
   )
 }
@@ -173,6 +186,10 @@ function Legend({ act }: { act: Act }) {
       <li className="legend__item legend__item--arrows">
         <span className="legend__arrow legend__arrow--necessary" /> necessary
         <span className="legend__arrow legend__arrow--optional" /> optional
+      </li>
+      <li className="legend__item legend__item--waypoint" title="Waypoint (checkpoint)">
+        <span className="legend__waypoint" aria-hidden="true">W</span>
+        Waypoint
       </li>
     </ul>
   )

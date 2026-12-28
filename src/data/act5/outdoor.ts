@@ -13,6 +13,7 @@ export const act5Outdoor: Area[] = [
     mapType: 'fixed',
     row: 1,
     column: 0,
+    waypoint: { where: 'In town' },
     features: ['Town for Act 5'],
     entrance: ['After beating Diablo'],
     exit: [

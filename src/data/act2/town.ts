@@ -10,6 +10,7 @@ export const act2Town: Area[] = [
     mapType: 'alternating-fixed',
     row: 0,
     column: 1,
+    waypoint: { where: 'In town' },
     features: ['Town for Act 2', '2 layouts'],
     entrance: ['After arriving from Act I'],
     exit: [

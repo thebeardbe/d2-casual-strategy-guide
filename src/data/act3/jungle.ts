@@ -8,6 +8,7 @@ export const act3Jungle: Area[] = [
   {
     id: 'kurast-docks', name: 'Kurast Docks', label: 'Kurast Docks\n(Town)', act: 3,
     mapType: 'fixed', row: 1, column: 0,
+    waypoint: { where: 'In town' },
     features: ['Town for Act 3'], entrance: ['After beating Duriel'],
     exit: ['Spider Forest, upper right'],
     rules: [{ turn: 'fixed', note: 'The way out is always the upper right' }],
@@ -16,7 +17,7 @@ export const act3Jungle: Area[] = [
   {
     id: 'spider-forest', name: 'Spider Forest', label: 'Spider\nForest', act: 3,
     mapType: 'skinny-rectangle', row: 1, column: 1,
-    waypoint: { where: 'In one of the three camps, next to the Arachnid Lair' },
+    waypoint: { where: 'In one of the three camps, next to the Arachnid Lair', random: true },
     features: ['Three camps', 'Waypoint in one of them'],
     entrance: ['From Kurast Docks'],
     exit: ['Great Marsh', 'Spider Cavern, in one of the camps', 'Arachnid Lair'],
@@ -54,7 +55,7 @@ export const act3Jungle: Area[] = [
   {
     id: 'great-marsh', name: 'Great Marsh', label: 'Great\nMarsh', act: 3,
     mapType: 'skinny-rectangle', row: 1, column: 2,
-    waypoint: { where: 'One camp holds the waypoint, the others hold golden chests' },
+    waypoint: { where: 'One camp holds the waypoint, the others hold golden chests', random: true },
     features: ['Three camps, one with the waypoint'],
     entrance: ['From Spider Forest'], exit: ['Flayer Jungle'],
     rules: [{ turn: 'straight', note: 'Hug the north side of the river and head north-east' }],
@@ -64,7 +65,7 @@ export const act3Jungle: Area[] = [
   {
     id: 'flayer-jungle', name: 'Flayer Jungle', label: 'Flayer\nJungle', act: 3,
     mapType: 'skinny-rectangle', row: 1, column: 3,
-    waypoint: { where: 'In the camp that also holds the Swampy Pit entrance' },
+    waypoint: { where: 'In the camp that also holds the Swampy Pit entrance', random: true },
     features: ['Three camps', 'Waypoint and Swampy Pit entrance in one camp'],
     entrance: ['From Great Marsh, Spider Forest, or both'],
     exit: ['Lower Kurast, always on the last row of the map'],

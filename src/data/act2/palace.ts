@@ -93,6 +93,7 @@ export const act2Palace: Area[] = [
     mapType: 'random',
     row: 0,
     column: 7,
+    waypoint: { where: 'Always right where the portal drops you' },
     features: ['Four branches in a similar layout', 'Three branches hold super chests'],
     entrance: ['From the Palace Cellar L3 portal'],
     exit: ['Canyon of the Magi, portal at the end of the Summoner branch'],
