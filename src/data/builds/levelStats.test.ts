@@ -169,7 +169,8 @@ describe('resolveBuildLevel gear requirements and stat checks', () => {
 
   it('computes requirement text and stat checks from the d2data base values', () => {
     const level3 = resolveBuildLevel(build, 3)
-    const scepter = level3.gear.find((item) => item.item === 'Simple Scepter')
+    const scepter = level3.gear.find((item) => item.item === 'Scepter')
+    expect(scepter?.base).toBeUndefined()
     expect(scepter?.requirement).toBe('25 Str')
     expect(scepter?.requiredStrength).toBe(25)
     expect(scepter?.statCheck).toContain('At level 3 your planned stats are 25 Strength')

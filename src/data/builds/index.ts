@@ -6,10 +6,13 @@ export type {
   BuildEndgamePage,
   BuildLevelPage,
   CharacterBuild,
+  GearPriority,
   ResolvedBuildOverview,
+  ResolvedGearPriority,
 } from './types'
 export { resolveBuildLevel, resolveBuildPhases } from './resolveLevel'
 export { resolveBuildEndgame, resolveBuildOverview } from './resolveEndgame'
+export { resolveGearGuide } from './resolveShared'
 export { QUEST_POINT_SCOPE } from './questPointScope'
 export { ITEM_REQUIREMENTS, D2DATA_SOURCE_URL } from './itemRequirements'
 export { CLASS_BASE_STATS } from './classBaseStats'

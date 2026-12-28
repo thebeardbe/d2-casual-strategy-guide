@@ -60,8 +60,8 @@ function areaFilterUrl(version: VersionId, link: SocketAreaLink): string {
   )
 }
 
-function json(value: unknown): string {
-  return `${JSON.stringify(value, null, 2)}\n`
+function json(value: unknown, compact = false): string {
+  return `${JSON.stringify(value, null, compact ? undefined : 2)}\n`
 }
 
 function sortedRunewordsForVersion(version: VersionId): Runeword[] {
@@ -393,7 +393,7 @@ export function exportData(): Record<string, string> {
     files[`data/${version}/areas.json`] = json(exportAreas(version))
     files[`data/${version}/recipes.json`] = json(exportRecipes(version))
     files[`data/${version}/bases.json`] = json(exportBases(version))
-    files[`data/${version}/builds.json`] = json(exportBuilds(version))
+    files[`data/${version}/builds.json`] = json(exportBuilds(version), true)
   }
   return files
 }

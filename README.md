@@ -227,15 +227,19 @@ summary, playstyle tags and a collapsed About this build fold (why, strengths
 and good to know); later levels use a compact header with the build name, class,
 mode, version, phase title and level progress.
 
-Each level page starts with the Do this at level N checklist, followed by the
-phase title, How to play, Wear and look out for (with Wearing now and Coming up
-entries and their citations), Skills, Stats with points-spent and character-stat
-base boxes, Gear with requirement numbers and stat checks, compact active Shop,
-Farm and Quest cards, Notes, and collapsed Sources for level N and How this
-plan works folds. Secondary sections use collapsible details elements. Endgame
-pages render the summary, skill plan, stat targets, per-slot gear grouped by
-budget, mid and best tiers, mercenary plan and gear, breakpoints, farming spots,
-notes and sources. Responsive styles live in `src/styles/builds.css` and reuse
+Each level page starts with the Do this at level N checklist, followed by Skills
+(including Skills so far), Stats with points-spent, cumulative and character-stat
+base boxes, Gear at this level with requirement numbers, stat checks, Wearing now
+and Coming up entries, What makes gear good, Which scepters to keep, the active
+Shop, Farm, Quest and Notes cards, then a collapsed `This stretch: <title>
+(levels X-Y)` fold containing How to play, Wear and Look out for, a collapsed
+How this plan works fold and a collapsed Sources for level N fold. The stretch
+block is collapsed and is no longer repeated at the top of the page. The gear
+guide is built from resolved `gearPriorities` and `scepters` with
+`scepterSources` on level and endgame pages. Secondary sections use collapsible
+details elements. Endgame pages render the summary, skill plan, stat targets,
+per-slot gear grouped by budget, mid and best tiers, mercenary plan and gear,
+breakpoints, farming spots, notes and sources. Responsive styles live in `src/styles/builds.css` and reuse
 the existing dark surface, gold accents, underlined headings and details
 styling. The stat plan accounts for Lam Esen's Tome 5 stat points from level 25
 onward, so the level 30 respec has 150 points (58 Dexterity and 92 Vitality)
@@ -276,8 +280,11 @@ from the same data and helpers the site renders. Every version id (`lod`, `d2r`,
   sources, resolved level pages 1 to 75 and an endgame page, with per-level
   skill points, stat allocation and cumulative totals, gear, shop, farm and
   quest milestones, notes, resolved source links and page URLs. Each level and
-  endgame page also carries a `questPointScope` note stating that only the
-  Normal quest skill points are assigned.
+  endgame page carries a `questPointScope` note stating that only the Normal
+  quest skill points are assigned. The shared resolved `gearPriorities`,
+  `scepters` and `scepterSources` for the gear guide sections live once at the
+  build root rather than being repeated on every level and endgame page, and the
+  builds.json file is emitted as compact single-line JSON with a trailing newline.
 
 Human pages stay hash based, so exported page links look like
 `https://diablo2.strategy-guide.net/#/<version>/runewords/<id>`,
@@ -315,7 +322,7 @@ src/
     builds/
       types.ts           Character Planner build, source, milestone, level page and endgame types
       index.ts           BUILDS, lookups, version filter, level and endgame resolvers
-      zealot-paladin-sc/ the softcore Zealot Paladin pilot build data split by source, skills, stats, milestones and endgame
+      zealot-paladin-sc/ the softcore Zealot Paladin pilot build data split by source, skills, stats, gear priorities, milestones and endgame
     runes/
       types.ts           Rune, Runeword, RuneUpgradeRecipe and Source types
       classes.ts         class and mercenary labels, version-gated class list

@@ -8,6 +8,7 @@ import type {
 } from './types'
 import {
   collectSources,
+  resolveGearGuide,
   resolveRefs,
   sourceMapFor,
 } from './resolveShared'
@@ -48,6 +49,7 @@ export function resolveBuildOverview(build: CharacterBuild): ResolvedBuildOvervi
 
 export function resolveBuildEndgame(build: CharacterBuild): BuildEndgamePage {
   const sources = sourceMapFor(build)
+  const gearGuide = resolveGearGuide(build)
   const endgame = build.endgame
   const resolved: ResolvedBuildEndgame = {
     summary: endgame.summary,
@@ -87,6 +89,8 @@ export function resolveBuildEndgame(build: CharacterBuild): BuildEndgamePage {
   collectSources(pageSources, seen, resolved.breakpoints.flatMap((item) => item.sources))
   collectSources(pageSources, seen, resolved.farmingSpots.flatMap((item) => item.sources))
   collectSources(pageSources, seen, resolved.notes.flatMap((item) => item.sources))
+  collectSources(pageSources, seen, gearGuide.gearPriorities.flatMap((item) => item.sources))
+  collectSources(pageSources, seen, gearGuide.scepterSources)
 
   return {
     buildId: build.id,
@@ -95,6 +99,9 @@ export function resolveBuildEndgame(build: CharacterBuild): BuildEndgamePage {
     mode: build.mode,
     questPointScope: QUEST_POINT_SCOPE,
     endgame: resolved,
+    gearPriorities: gearGuide.gearPriorities,
+    scepters: gearGuide.scepters,
+    scepterSources: gearGuide.scepterSources,
     sources: pageSources,
   }
 }

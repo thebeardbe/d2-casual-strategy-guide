@@ -74,10 +74,13 @@ describe('BuildDetail level 1 overview and first steps', () => {
       within(actions).getByText(/Create the Paladin on Softcore and Normal/),
     ).toBeInTheDocument()
 
-    const howToPlay = screen.getByRole('heading', { level: 2, name: 'How to play' })
+    const stretchHeading = screen.getByRole('heading', {
+      level: 2,
+      name: 'This stretch: Start in Act 1 (levels 1-5)',
+    })
     expect(
-      actions.compareDocumentPosition(howToPlay) & Node.DOCUMENT_POSITION_FOLLOWING,
-      'actions come before How to play',
+      actions.compareDocumentPosition(stretchHeading) & Node.DOCUMENT_POSITION_FOLLOWING,
+      'actions come before the stretch fold',
     ).toBeTruthy()
 
     expect(screen.getByText('No skill points at level 1 yet.')).toBeInTheDocument()
@@ -102,7 +105,7 @@ describe('BuildDetail level 1 overview and first steps', () => {
 })
 
 describe('BuildDetail compact level pages', () => {
-  it('renders level 10 with compact header, each action, wear blocks, Paladin stats and the guide fold', () => {
+  it('renders level 10 with compact header, each action, gear wear blocks, GearGuide, Paladin stats and closed stretch fold', () => {
     const build = requireBuild()
     const page = resolveBuildLevel(build, 10)
     renderDetail(10)
@@ -121,32 +124,85 @@ describe('BuildDetail compact level pages', () => {
     expect(within(actions).getByText('Put 1 skill point into Holy Fire.')).toBeInTheDocument()
     expect(within(actions).getByText('Put all 5 stat points into Vitality.')).toBeInTheDocument()
 
-    expect(screen.getByRole('heading', { level: 2, name: 'How to play' })).toBeInTheDocument()
-    for (const line of page.phase.play) {
-      expect(screen.getByText(line)).toBeInTheDocument()
+    expect(page.gear).toEqual([])
+    const gearSection = screen
+      .getByRole('heading', { level: 2, name: 'Gear at this level' })
+      .closest('section')
+    if (!gearSection) throw new Error('Missing gear section')
+    expect(
+      within(gearSection).getByRole('heading', { level: 3, name: 'Wearing now' }),
+    ).toBeInTheDocument()
+    expect(within(gearSection).getByText('Weapon: Scepter')).toBeInTheDocument()
+    expect(
+      within(gearSection).getByRole('heading', { level: 3, name: 'Coming up' }),
+    ).toBeInTheDocument()
+    expect(
+      within(gearSection).getByText('Level 13: Steel in a 2-socket Scimitar'),
+    ).toBeInTheDocument()
+    expect(
+      within(gearSection).getByText('Level 13: Nadir in a 2-socket helm'),
+    ).toBeInTheDocument()
+
+    const gearGuideHeading = screen.getByRole('heading', {
+      level: 2,
+      name: 'What makes gear good',
+    })
+    expect(gearGuideHeading).toBeVisible()
+    expect(gearGuideHeading.closest('details')).toBeNull()
+    const gearGuideSection = gearGuideHeading.closest('section')
+    if (!gearGuideSection) throw new Error('Missing gear priorities section')
+    const priorityTitles = within(gearGuideSection)
+      .getAllByRole('heading', { level: 3 })
+      .map((heading) => heading.textContent ?? '')
+    for (const priority of page.gearPriorities) {
+      expect(
+        priorityTitles.some((title) => title.startsWith(priority.name)),
+        `gear priority ${priority.name}`,
+      ).toBe(true)
+      expect(within(gearGuideSection).getByText(priority.why)).toBeInTheDocument()
     }
 
-    const wearSection = screen
-      .getByRole('heading', { level: 2, name: 'Wear and look out for' })
-      .closest('section')
-    if (!wearSection) throw new Error('Missing wear section')
-    expect(within(wearSection).getByRole('heading', { level: 3, name: 'Wear' })).toBeInTheDocument()
+    const scepterHeading = screen.getByRole('heading', {
+      level: 2,
+      name: 'Which scepters to keep',
+    })
+    expect(scepterHeading).toBeVisible()
+    expect(scepterHeading.closest('details')).toBeNull()
+    const scepterSection = scepterHeading.closest('section')
+    if (!scepterSection) throw new Error('Missing scepters section')
+    for (const line of page.scepters) {
+      expect(within(scepterSection).getByText(line)).toBeInTheDocument()
+    }
+
+    const stretchHeading = screen.getByRole('heading', {
+      level: 2,
+      name: 'This stretch: Holy Fire carries (levels 6-11)',
+    })
+    const stretch = stretchHeading.closest('details')
+    if (!stretch) throw new Error('Missing stretch details')
+    expect(stretch).not.toHaveAttribute('open')
+    expect((stretch as HTMLDetailsElement).open).toBe(false)
+    expect(within(stretch).getByRole('heading', { level: 3, name: 'How to play' })).toBeInTheDocument()
+    expect(within(stretch).getByRole('heading', { level: 3, name: 'Wear' })).toBeInTheDocument()
     expect(
-      within(wearSection).getByRole('heading', { level: 3, name: 'Look out for' }),
+      within(stretch).getByRole('heading', { level: 3, name: 'Look out for' }),
     ).toBeInTheDocument()
-    expect(
-      within(wearSection).getByRole('heading', { level: 3, name: 'Wearing now' }),
-    ).toBeInTheDocument()
-    expect(within(wearSection).getByText(/Weapon: Simple Scepter \(Scepter\)/)).toBeInTheDocument()
-    expect(
-      within(wearSection).getByRole('heading', { level: 3, name: 'Coming up' }),
-    ).toBeInTheDocument()
-    expect(
-      within(wearSection).getByText('Level 13: Steel in a 2-socket Scimitar'),
-    ).toBeInTheDocument()
-    expect(
-      within(wearSection).getByText('Level 13: Nadir in a 2-socket helm'),
-    ).toBeInTheDocument()
+    for (const line of page.phase.play) {
+      expect(within(stretch).getByText(line)).toBeInTheDocument()
+    }
+    for (const line of page.phase.wear) {
+      expect(within(stretch).getByText(line)).toBeInTheDocument()
+    }
+    for (const line of page.phase.lookFor) {
+      expect(within(stretch).getByText(line)).toBeInTheDocument()
+    }
+    for (const line of [...page.phase.play, ...page.phase.wear, ...page.phase.lookFor]) {
+      const matches = screen.getAllByText(line)
+      expect(matches.length, `stretch line rendered: ${line}`).toBeGreaterThan(0)
+      for (const match of matches) {
+        expect(stretch.contains(match), `${line} is only inside the stretch fold`).toBe(true)
+      }
+    }
 
     const charStats = screen
       .getByRole('heading', { level: 3, name: 'Character stats' })
@@ -161,6 +217,7 @@ describe('BuildDetail compact level pages', () => {
     const foldHeading = screen.getByRole('heading', { level: 2, name: 'How this plan works' })
     const fold = foldHeading.closest('details')
     if (!fold) throw new Error('Missing How this plan works fold')
+    expect(fold).not.toHaveAttribute('open')
     expect(within(fold).getByText(page.questPointScope)).toBeInTheDocument()
     expect(within(fold).getByText(page.statRequirementReminder)).toBeInTheDocument()
     expect(within(fold).getByText(page.statRequirementReminder)).toHaveTextContent(/25 Strength/)
@@ -172,6 +229,34 @@ describe('BuildDetail compact level pages', () => {
     const reminderMatches = screen.getAllByText(page.statRequirementReminder)
     expect(reminderMatches).toHaveLength(1)
     expect(fold.contains(reminderMatches[0])).toBe(true)
+  })
+
+  it('shows the plain Scepter action and card at level 3 with no Base line or Simple Scepter wording', () => {
+    const page = resolveBuildLevel(requireBuild(), 3)
+    renderDetail(3)
+
+    const actions = screen.getByRole('region', { name: 'Do this at level 3' })
+    expect(
+      within(actions).getByText(
+        'Buy a plain Scepter from Akara after the Den of Evil and equip it.',
+      ),
+    ).toBeInTheDocument()
+
+    const gearSection = screen
+      .getByRole('heading', { level: 2, name: 'Gear at this level' })
+      .closest('section')
+    if (!gearSection) throw new Error('Missing gear section at level 3')
+    const scepterCard = within(gearSection)
+      .getByRole('heading', { level: 3, name: 'Weapon' })
+      .closest('li')
+    if (!scepterCard) throw new Error('Missing Scepter gear card')
+    expect(scepterCard.querySelector('.build-gear-card__item')?.textContent).toMatch(/^Scepter\b/)
+    expect(scepterCard.querySelector('.build-gear-card__base')).toBeNull()
+    expect(within(scepterCard).queryByText(/^Base:/)).not.toBeInTheDocument()
+    expect(within(scepterCard).getByText('Requirement: 25 Str')).toBeInTheDocument()
+
+    expect(page.gear.find((item) => item.item === 'Scepter')?.base).toBeUndefined()
+    expect(document.body.textContent ?? '').not.toMatch(/Simple Scepter/i)
   })
 
   it('shows real requirement numbers, stat checks and runeword links at level 13', () => {
@@ -256,6 +341,64 @@ describe('BuildDetail compact level pages', () => {
     expect(
       within(actions).getByText('Get Oath or a better weapon.'),
     ).toBeInTheDocument()
+  })
+})
+
+describe('BuildDetail level page layout order', () => {
+  function expectLevelSectionsInOrder(level: number) {
+    const page = resolveBuildLevel(requireBuild(), level)
+    const { unmount } = render(
+      <BuildDetail
+        version="d2r-rotw"
+        buildId="zealot-paladin-sc"
+        level={level}
+        onNavigate={vi.fn()}
+      />,
+    )
+    const names = [
+      `Do this at level ${level}`,
+      'Skills',
+      'Stats',
+      ...(page.gear.length > 0 || page.currentGear.length > 0 || page.nextGear.length > 0
+        ? ['Gear at this level']
+        : []),
+      ...(page.gearPriorities.length > 0 ? ['What makes gear good'] : []),
+      ...(page.scepters.length > 0 ? ['Which scepters to keep'] : []),
+      ...(page.shops.length > 0 ? ['Shop'] : []),
+      ...(page.farms.length > 0 ? ['Farm'] : []),
+      ...(page.quests.length > 0 ? ['Quests'] : []),
+      ...(page.notes.length > 0 ? ['Notes'] : []),
+      `This stretch: ${page.phase.title} (levels ${page.phase.fromLevel}-${page.phase.toLevel})`,
+      'How this plan works',
+      ...(page.sources.length > 0 ? [`Sources for level ${level}`] : []),
+    ]
+    const headings = names.map((name) =>
+      screen.getByRole('heading', { level: 2, name }),
+    )
+    for (let index = 1; index < headings.length; index += 1) {
+      expect(
+        headings[index - 1].compareDocumentPosition(headings[index]) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        `level ${level}: ${names[index - 1]} comes before ${names[index]}`,
+      ).toBeTruthy()
+    }
+    for (const foldName of names.filter(
+      (name) =>
+        name.startsWith('This stretch: ') ||
+        name === 'How this plan works' ||
+        name.startsWith('Sources for level '),
+    )) {
+      const fold = screen.getByRole('heading', { level: 2, name: foldName }).closest('details')
+      expect(fold, `level ${level}: ${foldName} is a details fold`).not.toBeNull()
+      expect(fold, `level ${level}: ${foldName} starts closed`).not.toHaveAttribute('open')
+    }
+    unmount()
+  }
+
+  it('keeps the required section order on levels with shops, farms, quests and notes', () => {
+    for (const level of [1, 3, 12, 27, 35, 55, 75]) {
+      expectLevelSectionsInOrder(level)
+    }
   })
 })
 

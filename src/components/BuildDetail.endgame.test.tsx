@@ -41,6 +41,8 @@ describe('BuildDetail endgame page', () => {
       'Skill plan',
       'Stat targets',
       'Gear',
+      'What makes gear good',
+      'Which scepters to keep',
       'Mercenary',
       'Breakpoints',
       'Farming spots',
@@ -78,6 +80,53 @@ describe('BuildDetail endgame page', () => {
       screen.getAllByText(/Requirement: 25 Str \/ 136 Dex \/ level 54/).length,
     ).toBeGreaterThan(0)
     expect(screen.queryByText(/Check the item tooltip/i)).not.toBeInTheDocument()
+  })
+
+  it('renders the gear guide sections with priorities and scepter bullets', () => {
+    const page = resolveBuildEndgame(requireBuild())
+    renderEndgame()
+
+    const prioritiesHeading = screen.getByRole('heading', {
+      level: 2,
+      name: 'What makes gear good',
+    })
+    expect(prioritiesHeading).toBeVisible()
+    expect(prioritiesHeading.closest('details')).toBeNull()
+    const prioritiesSection = prioritiesHeading.closest('section')
+    if (!prioritiesSection) throw new Error('Missing gear priorities section')
+    const priorityTitles = within(prioritiesSection)
+      .getAllByRole('heading', { level: 3 })
+      .map((heading) => heading.textContent ?? '')
+    for (const priority of page.gearPriorities) {
+      expect(
+        priorityTitles.some((title) => title.startsWith(priority.name)),
+        `endgame gear priority ${priority.name}`,
+      ).toBe(true)
+      expect(within(prioritiesSection).getByText(priority.why)).toBeInTheDocument()
+    }
+
+    const scepterHeading = screen.getByRole('heading', {
+      level: 2,
+      name: 'Which scepters to keep',
+    })
+    expect(scepterHeading).toBeVisible()
+    expect(scepterHeading.closest('details')).toBeNull()
+    const scepterSection = scepterHeading.closest('section')
+    if (!scepterSection) throw new Error('Missing endgame scepters section')
+    for (const line of page.scepters) {
+      expect(within(scepterSection).getByText(line)).toBeInTheDocument()
+    }
+
+    const gearHeading = screen.getByRole('heading', { level: 2, name: 'Gear' })
+    const mercenaryHeading = screen.getByRole('heading', { level: 2, name: 'Mercenary' })
+    expect(
+      gearHeading.compareDocumentPosition(prioritiesHeading) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(
+      scepterHeading.compareDocumentPosition(mercenaryHeading) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
   })
 
   it('folds endgame sources once and includes the plain Hardcore advice note', () => {

@@ -20,6 +20,7 @@ const EXPECTED_BUILD_COUNTS: Record<VersionId, number> = {
   'd2r-rotw': 1,
   pd2: 0,
 }
+const GUIDE_FIELDS = ['gearPriorities', 'scepters', 'scepterSources'] as const
 
 interface ExportedBuild {
   id: string
@@ -32,6 +33,9 @@ interface ExportedBuild {
   howToUse: string[]
   overview: BuildLevelPage['overview']
   phases: BuildLevelPage['phase'][]
+  gearPriorities: BuildLevelPage['gearPriorities']
+  scepters: BuildLevelPage['scepters']
+  scepterSources: BuildLevelPage['scepterSources']
   lastLevel: number
   url: string
   sources: BuildSource[]
@@ -64,7 +68,9 @@ function expectValidSources(sources: { label: string; url: string }[], context: 
 }
 
 describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
-  const data = parseFile<ExportedBuildsFile>(`data/${version}/builds.json`)
+  const path = `data/${version}/builds.json`
+  const data = parseFile<ExportedBuildsFile>(path)
+  const raw = files[path] ?? ''
 
   it('has the expected build count and file metadata', () => {
     expect(data.version).toBe(version)
@@ -72,6 +78,44 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
     expect(data.lastUpdated).toBe(LAST_UPDATED)
     expect(Array.isArray(data.builds)).toBe(true)
     expect(data.builds).toHaveLength(EXPECTED_BUILD_COUNTS[version])
+  })
+
+  it('serializes builds.json compactly on a single trailing-newline-terminated line', () => {
+    expect(raw.endsWith('\n'), `${version} builds.json trailing newline`).toBe(true)
+    expect(raw.split('\n'), `${version} builds.json line count`).toHaveLength(2)
+    expect(raw.slice(0, -1), `${version} builds.json single line`).not.toContain('\n')
+    expect(raw, `${version} builds.json has no extra whitespace`).toBe(
+      `${JSON.stringify(data)}\n`,
+    )
+  })
+
+  it('serializes each gear guide field exactly once at the build root', () => {
+    const expectedCount = EXPECTED_BUILD_COUNTS[version]
+    for (const field of GUIDE_FIELDS) {
+      const keyMatches = raw.match(new RegExp(`"${field}":`, 'g')) ?? []
+      expect(
+        keyMatches.length,
+        `${version} builds.json ${field} key count`,
+      ).toBe(expectedCount)
+    }
+    for (const build of data.builds) {
+      for (const field of GUIDE_FIELDS) {
+        expect(build, `${version} build ${build.id} has ${field}`).toHaveProperty(field)
+      }
+      for (const page of build.levels) {
+        for (const field of GUIDE_FIELDS) {
+          expect(page, `${version} level ${page.level} omits ${field}`).not.toHaveProperty(field)
+        }
+      }
+      for (const field of GUIDE_FIELDS) {
+        expect(build.endgame, `${version} endgame omits ${field}`).not.toHaveProperty(field)
+      }
+    }
+  })
+
+  it('keeps builds.json under 3 MB raw', () => {
+    const byteLength = new TextEncoder().encode(raw).length
+    expect(byteLength, `${version} builds.json raw bytes`).toBeLessThan(3 * 1024 * 1024)
   })
 
   if (EXPECTED_BUILD_COUNTS[version] > 0) {
@@ -134,7 +178,14 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
     it('exports phases, actions, guide fields, character stats and resolved gear metadata', () => {
       const build = data.builds[0]
       expect(Object.keys(build)).toEqual(
-        expect.arrayContaining(['howToUse', 'overview', 'phases']),
+        expect.arrayContaining([
+          'howToUse',
+          'overview',
+          'phases',
+          'gearPriorities',
+          'scepters',
+          'scepterSources',
+        ]),
       )
       expect(build.howToUse.length).toBeGreaterThan(0)
       for (const line of build.howToUse) {
@@ -158,6 +209,18 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
         if (index > 0) expect(phase.fromLevel).toBe(build.phases[index - 1].toLevel + 1)
       }
 
+      expect(build.gearPriorities.length, `${version} gearPriorities`).toBeGreaterThan(0)
+      for (const priority of build.gearPriorities) {
+        expect(priority.name.trim(), `${version} priority name`).not.toBe('')
+        expect(priority.why.trim(), `${version} ${priority.name} why`).not.toBe('')
+        expectValidSources(priority.sources, `${version} gear priority ${priority.name}`)
+      }
+      expect(build.scepters.length, `${version} scepters`).toBeGreaterThan(0)
+      for (const line of build.scepters) {
+        expect(line.trim(), `${version} scepter line`).not.toBe('')
+      }
+      expectValidSources(build.scepterSources, `${version} scepter sources`)
+
       const paladinBase = { strength: 25, dexterity: 20, vitality: 25, energy: 15 }
       for (const page of build.levels) {
         expect(Object.keys(page)).toEqual(
@@ -172,6 +235,12 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
             'nextGear',
           ]),
         )
+        for (const field of GUIDE_FIELDS) {
+          expect(
+            page,
+            `${version} level ${page.level} must omit ${field}`,
+          ).not.toHaveProperty(field)
+        }
         expect(page.phase, `${version} level ${page.level} phase`).toBeDefined()
         expect(page.phase.title.trim(), `${version} level ${page.level} phase title`).not.toBe('')
         expect(page.phase.fromLevel, `${version} level ${page.level} phase from`).toBeLessThanOrEqual(
@@ -215,6 +284,10 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
           )
           expect(item.statCheck?.trim(), `${version} level ${page.level} ${item.item} statCheck`).not.toBe('')
         }
+      }
+
+      for (const field of GUIDE_FIELDS) {
+        expect(build.endgame, `${version} endgame must omit ${field}`).not.toHaveProperty(field)
       }
 
       const gameEndgame = build.endgame.endgame

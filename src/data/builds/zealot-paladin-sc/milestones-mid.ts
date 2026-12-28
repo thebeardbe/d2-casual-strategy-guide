@@ -41,6 +41,7 @@ const gear: GearMilestone[] = [
     item: 'Honor',
     base: 'melee weapon',
     ...baseRequirement('melee weapon'),
+    action: 'Make Honor in a melee weapon and equip it.',
     derived: true,
     note: 'MrLlamaSC likes Honor as a mid-tier weapon entering Nightmare Act 1. Level 35 is a derived placement.',
     sources: [guide(681), nightmare(1065)],

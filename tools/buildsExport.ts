@@ -4,6 +4,7 @@ import {
   resolveBuildLevel,
   resolveBuildOverview,
   resolveBuildPhases,
+  resolveGearGuide,
 } from '../src/data/builds'
 import type {
   BuildEndgamePage,
@@ -24,7 +25,19 @@ function pageUrl(version: VersionId, buildId: string, page: string): string {
   return `${SITE_URL}/#/${version}/builds/${buildId}/${page}`
 }
 
-function assertRunewordIds(pages: BuildLevelPage[], endgame: BuildEndgamePage): void {
+const GUIDE_FIELDS = ['gearPriorities', 'scepters', 'scepterSources'] as const
+type GuideField = (typeof GUIDE_FIELDS)[number]
+
+function withoutGearGuide<T extends object>(page: T): Omit<T, GuideField> {
+  const copy: Record<string, unknown> = { ...(page as Record<string, unknown>) }
+  for (const field of GUIDE_FIELDS) delete copy[field]
+  return copy as Omit<T, GuideField>
+}
+
+function assertRunewordIds(
+  pages: Array<Pick<BuildLevelPage, 'gear'>>,
+  endgame: Pick<BuildEndgamePage, 'endgame'>,
+): void {
   const ids: string[] = []
   for (const page of pages) {
     for (const gear of page.gear) {
@@ -49,12 +62,18 @@ function assertRunewordIds(pages: BuildLevelPage[], endgame: BuildEndgamePage): 
 }
 
 function exportBuild(build: CharacterBuild, version: VersionId) {
-  const levels: Array<BuildLevelPage & { url: string }> = []
+  const levels: Array<
+    Omit<BuildLevelPage, GuideField> & { url: string }
+  > = []
   for (let level = 1; level <= build.lastLevel; level += 1) {
     const page = resolveBuildLevel(build, level)
-    levels.push({ ...page, url: pageUrl(version, build.id, String(level)) })
+    levels.push({
+      ...withoutGearGuide(page),
+      url: pageUrl(version, build.id, String(level)),
+    })
   }
   const endgamePage = resolveBuildEndgame(build)
+  const gearGuide = resolveGearGuide(build)
   assertRunewordIds(levels, endgamePage)
   return {
     id: build.id,
@@ -67,12 +86,15 @@ function exportBuild(build: CharacterBuild, version: VersionId) {
     howToUse: [...build.howToUse],
     overview: resolveBuildOverview(build),
     phases: resolveBuildPhases(build),
+    gearPriorities: gearGuide.gearPriorities,
+    scepters: gearGuide.scepters,
+    scepterSources: gearGuide.scepterSources,
     lastLevel: build.lastLevel,
     url: buildUrl(version, build.id),
     sources: build.sources.map((source) => ({ ...source })),
     levels,
     endgame: {
-      ...endgamePage,
+      ...withoutGearGuide(endgamePage),
       url: pageUrl(version, build.id, 'endgame'),
     },
   }

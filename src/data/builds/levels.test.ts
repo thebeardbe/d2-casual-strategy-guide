@@ -188,7 +188,7 @@ describe('resolveBuildLevel sources and derived flags', () => {
 
   it('includes currentGear and nextGear sources in page sources between gear milestones', () => {
     const level10 = resolveBuildLevel(build, 10)
-    expect(level10.currentGear.map((item) => item.item)).toEqual(['Simple Scepter'])
+    expect(level10.currentGear.map((item) => item.item)).toEqual(['Scepter'])
     expect(level10.nextGear.map((item) => item.item)).toEqual(['Steel', 'Nadir'])
     const level10PageKeys = new Set(level10.sources.map(refKey))
     for (const item of [...level10.currentGear, ...level10.nextGear]) {
@@ -252,7 +252,11 @@ describe('resolveBuildLevel milestones by level', () => {
     const page = resolveBuildLevel(build, 3)
     expect(page.shops.some((shop) => shop.id === 'early-akara-scepter')).toBe(true)
     expect(page.quests.some((quest) => quest.id === 'early-den-of-evil')).toBe(true)
-    expect(page.gear.some((item) => item.item === 'Simple Scepter')).toBe(true)
+    expect(page.gear.some((item) => item.item === 'Scepter')).toBe(true)
+    expect(page.gear.find((item) => item.item === 'Scepter')?.base).toBeUndefined()
+    expect(page.actions).toContain(
+      'Buy a plain Scepter from Akara after the Den of Evil and equip it.',
+    )
   })
 
   it('shows the Akara respec reminder at level 30', () => {
@@ -324,6 +328,11 @@ describe('resolveBuildLevel phases and actions', () => {
     const level1 = resolveBuildLevel(build, 1)
     expect(level1.actions.some((action) => /create the paladin/i.test(action))).toBe(true)
 
+    const level3 = resolveBuildLevel(build, 3)
+    expect(level3.actions).toContain(
+      'Buy a plain Scepter from Akara after the Den of Evil and equip it.',
+    )
+
     const level10 = resolveBuildLevel(build, 10)
     expect(level10.actions).toContain('Put 1 skill point into Holy Fire.')
     expect(level10.actions).toContain('Put all 5 stat points into Vitality.')
@@ -382,6 +391,51 @@ describe('resolveBuildLevel phases and actions', () => {
     expect(level75.actions).toContain('Make Grief in a Phase Blade and equip it.')
     expect(level75.actions).toContain('Make Fortitude in a body armor and equip it.')
     expect(level75.actions.every((action) => !action.startsWith('Optional:'))).toBe(true)
+  })
+})
+
+describe('resolveBuildLevel gear guide', () => {
+  it('exposes resolved gear priorities, scepters and scepter sources on every level page', () => {
+    expect(build.gearPriorities.length).toBeGreaterThan(0)
+    expect(build.scepters.length).toBeGreaterThan(0)
+    expect(build.scepterSources.length).toBeGreaterThan(0)
+
+    const priorityNames = build.gearPriorities.map((item) => item.name)
+    for (const page of pages) {
+      expect(page.gearPriorities.map((item) => item.name), `level ${page.level}`).toEqual(
+        priorityNames,
+      )
+      for (const priority of page.gearPriorities) {
+        expect(priority.why.trim(), `level ${page.level} ${priority.name} why`).not.toBe('')
+        expect(priority.sources.length, `level ${page.level} ${priority.name} sources`).toBeGreaterThan(0)
+        for (const ref of priority.sources) {
+          const source = sourceById.get(ref.sourceId)
+          expect(source, `level ${page.level} ${priority.name} source ${ref.sourceId}`).toBeDefined()
+          if (!source) continue
+          expect(ref.label).toBe(source.label)
+          expect(ref.url).toMatch(/^https?:\/\//)
+        }
+      }
+      expect(page.scepters, `level ${page.level} scepters`).toEqual(build.scepters)
+      expect(page.scepterSources.length, `level ${page.level} scepterSources`).toBe(
+        build.scepterSources.length,
+      )
+      for (const ref of page.scepterSources) {
+        const source = sourceById.get(ref.sourceId)
+        expect(source, `level ${page.level} scepter source ${ref.sourceId}`).toBeDefined()
+        if (!source) continue
+        expect(ref.label).toBe(source.label)
+        expect(ref.url).toMatch(/^https?:\/\//)
+      }
+
+      const pageKeys = new Set(page.sources.map(refKey))
+      for (const ref of [
+        ...page.gearPriorities.flatMap((item) => item.sources),
+        ...page.scepterSources,
+      ]) {
+        expect(pageKeys.has(refKey(ref)), `level ${page.level} page source ${refKey(ref)}`).toBe(true)
+      }
+    }
   })
 })
 

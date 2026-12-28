@@ -5,6 +5,7 @@ import {
   DifficultyLabel,
   SourceRefList,
 } from './BuildShared'
+import { GearGuide } from './GearGuide'
 
 const TIER_LABELS: Record<GearTier, string> = {
   budget: 'Budget',
@@ -149,6 +150,8 @@ export function BuildEndgame({ version, page }: BuildEndgameProps) {
         <h2 className="build-section__heading">Gear</h2>
         <GearSlots version={version} slots={endgame.gear} openFirst />
       </section>
+
+      <GearGuide gearPriorities={page.gearPriorities} scepters={page.scepters} />
 
       <section className="build-section">
         <h2 className="build-section__heading">Mercenary</h2>

@@ -7,6 +7,7 @@ import { MID_MILESTONES } from './milestones-mid'
 import { LATE_MILESTONES } from './milestones-late'
 import { ENDGAME } from './endgame'
 import { PHASES } from './phases'
+import { GEAR_PRIORITIES, SCEPTERS, SCEPTER_SOURCES } from './gearPriorities'
 
 function mergeMilestones(...parts: BuildMilestones[]): BuildMilestones {
   return {
@@ -66,6 +67,9 @@ export const zealotPaladinSc: CharacterBuild = {
     'Base item Strength, Dexterity and level requirements come from the blizzhackers d2data files.',
   ],
   phases: PHASES,
+  gearPriorities: GEAR_PRIORITIES,
+  scepters: SCEPTERS,
+  scepterSources: SCEPTER_SOURCES,
   sources: SOURCES,
   skillPlan: SKILL_PLAN,
   statPlan: STAT_PLAN,

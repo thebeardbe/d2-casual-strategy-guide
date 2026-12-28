@@ -74,7 +74,9 @@ function alternativeItemText(item: string): string | undefined {
 function gearAction(entry: GearMilestone): string {
   const alternative = alternativeItemText(entry.item)
   let text: string
-  if (alternative) {
+  if (entry.action) {
+    text = entry.action
+  } else if (alternative) {
     if (/paladin shield/i.test(entry.base ?? '') && /shield/i.test(entry.item)) {
       text = `Get ${alternative} in a Paladin shield and equip it.`
     } else {

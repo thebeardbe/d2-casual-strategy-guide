@@ -427,6 +427,19 @@ Planner destination card only show when `buildsForVersion(version).length > 0`.
 The pilot is on the feature branch only and is not merged or deployed; the
 Character Planner quiz at `#/<version>/planner` is still not built.
 
+**Owner feedback fixes (2026-12-28, branch `feat/builds-planner`)**:
+`zealot-paladin-sc/phases.ts` was rewritten so every phase describes only the
+current stretch with present-tense play guidance, wear and look-for advice, with
+all point allocations left to the per-level actions, skills and stats. The
+plain Scepter milestone is now `Scepter` with no redundant base and an authored
+action, and `GearMilestone` gained an optional `action` field used for the
+Scepter, Gemmed Cap, Staff of Teleportation and Honor actions so gear text reads
+naturally. New `gearPriorities` and `scepters` data (with per-item sources,
+derived flags and companion `scepterSources`) lives in
+`zealot-paladin-sc/gearPriorities.ts`, resolves through `resolveGearGuide`, and
+is exposed on level pages, endgame pages and the builds.json export. Both pages
+now render What makes gear good and Which scepters to keep sections.
+
 **Reviewer fixes (2026-12-28, branch `feat/builds-planner`)**:
 - The level 30 respec page now shows `Skill points to place: 33 (respec).` so
   the skill line matches the 33 listed steps and the respec callout, while
@@ -455,11 +468,33 @@ Character Planner quiz at `#/<version>/planner` is still not built.
   Gear actions render optional milestones with an `Optional:` prefix and phrase
   alternative items naturally instead of forcing the `Make X in a Y` template.
   README describes the redesigned level-page layout.
-- **Follow-up (builds.json size optimisation)**: `builds.json` repeats the full
-  resolved sources and verbose page objects across all 75 levels plus endgame.
-  Later, hoist the shared sources catalog to the build root and reference it by
-  id, and/or emit compact JSON for the export, to reduce file size without
-  changing the rendered data.
+- **Final reviewer fixes (2026-12-28, branch `feat/builds-planner`)**:
+  - The Zealot gear priority FCR citation now points at `guide(57)`, where the
+    MrLlamaSC guide mentions frames/FHR/FCR/FBR instead of the intro at
+    `guide(20)`. The +Skills priority dropped the generic gear-section
+    `guide(353)` citation, keeping its Maxroll and `guide(588)` Highlord's
+    sources and its `derived: true` flag.
+  - README's Character Planner level-page order now matches the UI: the Do this
+    checklist, Skills, Stats, Gear at this level with Wearing now/Coming up,
+    What makes gear good, Which scepters to keep, active Shop/Farm/Quests/Notes,
+    then collapsed This stretch, How this plan works and Sources folds. The
+    stretch block is collapsed and no longer repeated at the top.
+  - `tools/buildsExport.ts` strips the identical `gearPriorities`, `scepters`
+    and `scepterSources` from each exported level and endgame page and keeps
+    them once at the build root; resolver types and UI still carry them per
+    page. `builds.json` is emitted as compact single-line JSON with a trailing
+    newline.
+  - `builds.json` for `d2r` went from 4,676,889 bytes raw (514,770 gzip -9) to
+    2,236,341 bytes raw (81,867 gzip -9); `d2r-rotw` is now 2,236,755 bytes raw
+    (81,942 gzip -9). The export has one `gearPriorities`, `scepters` and
+    `scepterSources` field per build at the root (1 each, not 77) and none on
+    any of the 76 level/endgame pages.
+- **Follow-up (builds.json size optimisation)**: `builds.json` used to repeat
+  the full resolved sources and verbose page objects across all 75 levels plus
+  endgame. The final reviewer fixes hoisted the shared `gearPriorities`,
+  `scepters` and `scepterSources` to the build root and switched `builds.json`
+  to compact JSON. Hoisting the shared sources catalog to the build root and
+  referencing it by id remains a possible later step.
 
 What is explicitly sourced vs derived:
 
@@ -470,7 +505,8 @@ What is explicitly sourced vs derived:
   skill, gear, mercenary, breakpoint and farming claims, each with a video
 timestamp or Maxroll article reference.
 - Derived and marked `derived: true`: the ten guide phases and their prose,
-  exact per-level stat split after level 30, exact level placement of the
+  the gear priority summaries and specific Scepter skill picks, exact per-level
+  stat split after level 30, exact level placement of the
   3 Vitality / 2 Dexterity ratio, quest point placement (Den of Evil and
   Radament into Resist Fire, Izual into Resist Fire), the level 27-29 Resist
   Fire points after Holy Fire hits the 20 point cap, post-30 ordering and 40s

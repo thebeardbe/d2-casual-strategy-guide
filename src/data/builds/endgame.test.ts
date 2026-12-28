@@ -31,6 +31,10 @@ function collectRefs(value: unknown): ResolvedRefLike[] {
   return []
 }
 
+function refKey(ref: ResolvedRefLike & { derived?: boolean; note?: string }): string {
+  return `${ref.sourceId}|${ref.at ?? ''}|${ref.derived ? '1' : '0'}|${ref.note ?? ''}`
+}
+
 const build = requireBuild('zealot-paladin-sc')
 const page = resolveBuildEndgame(build)
 const sourceById = new Map(build.sources.map((source) => [source.id, source]))
@@ -132,6 +136,49 @@ describe('resolveBuildEndgame', () => {
         expect(source.kind).toBe('video')
         expect(ref.url.endsWith(`&t=${ref.at}s`), ref.url).toBe(true)
       }
+    }
+  })
+})
+
+describe('resolveBuildEndgame gear guide', () => {
+  it('exposes resolved gear priorities, scepters and scepter sources', () => {
+    expect(build.gearPriorities.length).toBeGreaterThan(0)
+    expect(build.scepters.length).toBeGreaterThan(0)
+    expect(build.scepterSources.length).toBeGreaterThan(0)
+
+    expect(page.gearPriorities.map((item) => item.name)).toEqual(
+      build.gearPriorities.map((item) => item.name),
+    )
+    for (const priority of page.gearPriorities) {
+      expect(priority.why.trim(), `${priority.name} why`).not.toBe('')
+      expect(priority.sources.length, `${priority.name} sources`).toBeGreaterThan(0)
+      for (const ref of priority.sources) {
+        const source = sourceById.get(ref.sourceId)
+        expect(source, `${priority.name} source ${ref.sourceId}`).toBeDefined()
+        if (!source) continue
+        expect(ref.label).toBe(source.label)
+        expect(ref.url).toMatch(/^https?:\/\//)
+        expect(() => new URL(ref.url)).not.toThrow()
+      }
+    }
+
+    expect(page.scepters).toEqual(build.scepters)
+    expect(page.scepterSources.length).toBe(build.scepterSources.length)
+    for (const ref of page.scepterSources) {
+      const source = sourceById.get(ref.sourceId)
+      expect(source, `scepter source ${ref.sourceId}`).toBeDefined()
+      if (!source) continue
+      expect(ref.label).toBe(source.label)
+      expect(ref.url).toMatch(/^https?:\/\//)
+      expect(() => new URL(ref.url)).not.toThrow()
+    }
+
+    const pageKeys = new Set(page.sources.map(refKey))
+    for (const ref of [
+      ...page.gearPriorities.flatMap((item) => item.sources),
+      ...page.scepterSources,
+    ]) {
+      expect(pageKeys.has(refKey(ref)), `endgame page source ${refKey(ref)}`).toBe(true)
     }
   })
 })

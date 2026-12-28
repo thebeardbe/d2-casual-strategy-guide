@@ -6,6 +6,7 @@ import {
   GearSlotLabel,
   SourceRefList,
 } from './BuildShared'
+import { GearGuide } from './GearGuide'
 
 const SKILL_TREE_LABELS: Record<SkillTree, string> = {
   combat: 'Combat',
@@ -74,11 +75,10 @@ export function BuildLevel({ version, page, lastLevel }: BuildLevelProps) {
     .map((entry) => `${entry.label} ${page.statTotals[entry.key]}`)
     .join(', ')
   const showStatRule = page.statRuleNote && [2, 3, 30].includes(page.level)
-  const hasWearSection =
-    phase.wear.length > 0 ||
-    phase.lookFor.length > 0 ||
-    page.currentGear.length > 0 ||
-    page.nextGear.length > 0
+  const hasGearSection =
+    page.gear.length > 0 || page.currentGear.length > 0 || page.nextGear.length > 0
+  const hasStretchContent =
+    phase.play.length > 0 || phase.wear.length > 0 || phase.lookFor.length > 0
 
   return (
     <div className="build-level">
@@ -108,73 +108,6 @@ export function BuildLevel({ version, page, lastLevel }: BuildLevelProps) {
           </aside>
         )}
       </section>
-
-      {phase.play.length > 0 && (
-        <section className="build-section">
-          <h2 className="build-section__heading">How to play</h2>
-          <ul className="build-bullets">
-            {phase.play.map((line, index) => (
-              <li key={`${line}-${index}`}>{line}</li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {hasWearSection && (
-        <section className="build-section">
-          <h2 className="build-section__heading">Wear and look out for</h2>
-          {(phase.wear.length > 0 || phase.lookFor.length > 0) && (
-            <div className="build-wear-grid">
-              {phase.wear.length > 0 && (
-                <div>
-                  <h3 className="build-minor-heading">Wear</h3>
-                  <ul className="build-bullets">
-                    {phase.wear.map((line, index) => (
-                      <li key={`${line}-${index}`}>{line}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {phase.lookFor.length > 0 && (
-                <div>
-                  <h3 className="build-minor-heading">Look out for</h3>
-                  <ul className="build-bullets">
-                    {phase.lookFor.map((line, index) => (
-                      <li key={`${line}-${index}`}>{line}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          )}
-          {page.currentGear.length > 0 && (
-            <div className="build-wear-block">
-              <h3 className="build-minor-heading">Wearing now</h3>
-              <ul className="build-wear-list">
-                {page.currentGear.map((item, index) => (
-                  <li key={`${item.slot}-${item.item}-${index}`}>
-                    <GearSlotLabel slot={item.slot} />: {item.item}
-                    {item.base ? ` (${item.base})` : ''}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {page.nextGear.length > 0 && (
-            <div className="build-wear-block">
-              <h3 className="build-minor-heading">Coming up</h3>
-              <ul className="build-wear-list">
-                {page.nextGear.map((item, index) => (
-                  <li key={`${item.slot}-${item.level}-${index}`}>
-                    Level {item.level}: {item.item}
-                    {item.base ? ` in a ${item.base}` : ''}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </section>
-      )}
 
       <section className="build-section">
         <h2 className="build-section__heading">Skills</h2>
@@ -235,32 +168,62 @@ export function BuildLevel({ version, page, lastLevel }: BuildLevelProps) {
         {showStatRule && <p className="build-note">{page.statRuleNote}</p>}
       </section>
 
-      {page.gear.length > 0 && (
+      {hasGearSection && (
         <section className="build-section">
           <h2 className="build-section__heading">Gear at this level</h2>
-          <ul className="build-gear-list">
-            {page.gear.map((item, index) => (
-              <li key={`${item.slot}-${item.item}-${index}`} className="build-gear-card">
-                <h3 className="build-gear-card__title">
-                  <GearSlotLabel slot={item.slot} />
-                </h3>
-                <p className="build-gear-card__item">
-                  <BuildRunewordLink version={version} runewordId={item.runewordId}>
-                    {item.item}
-                  </BuildRunewordLink>
-                  {item.derived && <span className="build-flag"> (derived)</span>}
-                </p>
-                {item.base && <p className="build-gear-card__base">Base: {item.base}</p>}
-                <p className="build-gear-card__requirement">Requirement: {item.requirement}</p>
-                {item.statCheck && (
-                  <p className="build-gear-card__stat-check">{item.statCheck}</p>
-                )}
-                {item.note && <p className="build-gear-card__note">{item.note}</p>}
-              </li>
-            ))}
-          </ul>
+          {page.gear.length > 0 && (
+            <ul className="build-gear-list">
+              {page.gear.map((item, index) => (
+                <li key={`${item.slot}-${item.item}-${index}`} className="build-gear-card">
+                  <h3 className="build-gear-card__title">
+                    <GearSlotLabel slot={item.slot} />
+                  </h3>
+                  <p className="build-gear-card__item">
+                    <BuildRunewordLink version={version} runewordId={item.runewordId}>
+                      {item.item}
+                    </BuildRunewordLink>
+                    {item.derived && <span className="build-flag"> (derived)</span>}
+                  </p>
+                  {item.base && <p className="build-gear-card__base">Base: {item.base}</p>}
+                  <p className="build-gear-card__requirement">Requirement: {item.requirement}</p>
+                  {item.statCheck && (
+                    <p className="build-gear-card__stat-check">{item.statCheck}</p>
+                  )}
+                  {item.note && <p className="build-gear-card__note">{item.note}</p>}
+                </li>
+              ))}
+            </ul>
+          )}
+          {page.currentGear.length > 0 && (
+            <div className="build-wear-block">
+              <h3 className="build-minor-heading">Wearing now</h3>
+              <ul className="build-wear-list">
+                {page.currentGear.map((item, index) => (
+                  <li key={`${item.slot}-${item.item}-${index}`}>
+                    <GearSlotLabel slot={item.slot} />: {item.item}
+                    {item.base ? ` (${item.base})` : ''}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {page.nextGear.length > 0 && (
+            <div className="build-wear-block">
+              <h3 className="build-minor-heading">Coming up</h3>
+              <ul className="build-wear-list">
+                {page.nextGear.map((item, index) => (
+                  <li key={`${item.slot}-${item.level}-${index}`}>
+                    Level {item.level}: {item.item}
+                    {item.base ? ` in a ${item.base}` : ''}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
       )}
+
+      <GearGuide gearPriorities={page.gearPriorities} scepters={page.scepters} />
 
       {page.shops.length > 0 && (
         <section className="build-section">
@@ -353,6 +316,50 @@ export function BuildLevel({ version, page, lastLevel }: BuildLevelProps) {
             ))}
           </ul>
         </section>
+      )}
+
+      {hasStretchContent && (
+        <details className="build-details build-guide-fold">
+          <summary className="build-details__summary">
+            <span role="heading" aria-level={2}>
+              This stretch: {phase.title} (levels {phase.fromLevel}-{phase.toLevel})
+            </span>
+          </summary>
+          {phase.play.length > 0 && (
+            <div className="build-wear-block">
+              <h3 className="build-minor-heading">How to play</h3>
+              <ul className="build-bullets">
+                {phase.play.map((line, index) => (
+                  <li key={`${line}-${index}`}>{line}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {(phase.wear.length > 0 || phase.lookFor.length > 0) && (
+            <div className="build-wear-grid">
+              {phase.wear.length > 0 && (
+                <div>
+                  <h3 className="build-minor-heading">Wear</h3>
+                  <ul className="build-bullets">
+                    {phase.wear.map((line, index) => (
+                      <li key={`${line}-${index}`}>{line}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {phase.lookFor.length > 0 && (
+                <div>
+                  <h3 className="build-minor-heading">Look out for</h3>
+                  <ul className="build-bullets">
+                    {phase.lookFor.map((line, index) => (
+                      <li key={`${line}-${index}`}>{line}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+        </details>
       )}
 
       <details className="build-details build-guide-fold">

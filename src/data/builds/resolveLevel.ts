@@ -15,6 +15,7 @@ import {
   addStats,
   allocationFor,
   collectSources,
+  resolveGearGuide,
   resolveRefs,
   sourceMapFor,
   statsTotal,
@@ -274,6 +275,7 @@ export function resolveBuildLevel(build: CharacterBuild, level: number): BuildLe
     .filter((entry) => entry.level === level)
     .map((entry) => ({ ...entry, sources: resolveRefs(sources, entry.sources) }))
   const phase = resolvePhase(build, level, sources)
+  const gearGuide = resolveGearGuide(build)
   const overview = {
     ...build.overview,
     sources: resolveRefs(sources, build.overview.sources),
@@ -297,6 +299,8 @@ export function resolveBuildLevel(build: CharacterBuild, level: number): BuildLe
   collectSources(pageSources, seen, farms.flatMap((item) => item.sources))
   collectSources(pageSources, seen, quests.flatMap((item) => item.sources))
   collectSources(pageSources, seen, notes.flatMap((item) => item.sources))
+  collectSources(pageSources, seen, gearGuide.gearPriorities.flatMap((item) => item.sources))
+  collectSources(pageSources, seen, gearGuide.scepterSources)
 
   return {
     buildId: build.id,
@@ -327,6 +331,9 @@ export function resolveBuildLevel(build: CharacterBuild, level: number): BuildLe
     farms,
     quests,
     notes,
+    gearPriorities: gearGuide.gearPriorities,
+    scepters: gearGuide.scepters,
+    scepterSources: gearGuide.scepterSources,
     sources: pageSources,
     ...(skill.respec ? { respec: skill.respec } : {}),
   }

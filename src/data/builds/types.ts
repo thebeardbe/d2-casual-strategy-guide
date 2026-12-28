@@ -14,14 +14,18 @@ export interface BuildPhase {
   derived?: boolean
   sources: SourceRef[]
 }
-
+export interface GearPriority {
+  name: string
+  why: string
+  derived?: boolean
+  sources: SourceRef[]
+}
 export interface BuildOverview {
   why: string
   strengths: string[]
   goodToKnow: string[]
   sources: SourceRef[]
 }
-
 export type GearSlot =
   | 'weapon'
   | 'offhand'
@@ -37,7 +41,6 @@ export type GearSlot =
   | 'merc-weapon'
   | 'merc-armor'
   | 'merc-helm'
-
 export type GearTier = 'budget' | 'mid' | 'best'
 export type SkillTree = 'combat' | 'offensive' | 'defensive'
 export type Difficulty = 'normal' | 'nightmare' | 'hell'
@@ -50,7 +53,6 @@ export interface BuildSource {
   author?: string
   updated?: string
 }
-
 export interface SourceRef {
   sourceId: string
   /** Seconds into the video, omitted for articles. */
@@ -59,7 +61,6 @@ export interface SourceRef {
   derived?: boolean
   note?: string
 }
-
 export interface ResolvedSourceRef {
   sourceId: string
   label: string
@@ -68,14 +69,12 @@ export interface ResolvedSourceRef {
   derived?: boolean
   note?: string
 }
-
 export interface StatAllocation {
   strength: number
   dexterity: number
   vitality: number
   energy: number
 }
-
 export interface SkillStep {
   level: number
   skill: string
@@ -128,6 +127,7 @@ export interface GearMilestone {
   requiredDexterity?: number
   statCheck?: string
   optional?: boolean
+  action?: string
   note?: string
   derived?: boolean
   sources: SourceRef[]
@@ -269,6 +269,9 @@ export interface CharacterBuild {
   overview: BuildOverview
   howToUse: string[]
   phases: BuildPhase[]
+  gearPriorities: GearPriority[]
+  scepters: string[]
+  scepterSources: SourceRef[]
   sources: BuildSource[]
   skillPlan: SkillPlan
   statPlan: StatPlan
@@ -301,6 +304,10 @@ export interface ResolvedLevelNote extends Omit<LevelNote, 'sources'> {
 }
 
 export interface ResolvedBuildPhase extends Omit<BuildPhase, 'sources'> {
+  sources: ResolvedSourceRef[]
+}
+
+export interface ResolvedGearPriority extends Omit<GearPriority, 'sources'> {
   sources: ResolvedSourceRef[]
 }
 
@@ -356,6 +363,9 @@ export interface BuildLevelPage {
   farms: ResolvedFarmStop[]
   quests: ResolvedQuestReminder[]
   notes: ResolvedLevelNote[]
+  gearPriorities: ResolvedGearPriority[]
+  scepters: string[]
+  scepterSources: ResolvedSourceRef[]
   sources: ResolvedSourceRef[]
   respec?: {
     level: number
@@ -382,5 +392,8 @@ export interface BuildEndgamePage {
   mode: BuildMode
   questPointScope: string
   endgame: ResolvedBuildEndgame
+  gearPriorities: ResolvedGearPriority[]
+  scepters: string[]
+  scepterSources: ResolvedSourceRef[]
   sources: ResolvedSourceRef[]
 }
