@@ -10,6 +10,9 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 # Copy the rest of the build context so a local .env is available to Vite.
+# .env is copied into the build stage (and any VITE_* value additionally ends
+# up in the public bundle), so it may hold only public build-time values,
+# never secrets.
 COPY . .
 
 # tsc -b typechecks as part of the build, so a type error fails the image.

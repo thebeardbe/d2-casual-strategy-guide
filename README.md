@@ -100,7 +100,11 @@ set. Copy `.env.example` to `.env` and fill them in; `.env` and `.env.local` are
 git-ignored, while `.env.example` stays tracked. When both values are present,
 `src/lib/analytics.ts` appends the deferred Umami script to `document.head`
 before React renders. A build without `.env` still succeeds and simply skips the
-tracker (with one console warning at runtime).
+tracker (with one console warning at runtime). The Docker build context includes
+`.env` so Vite can read these values: `.env` is copied into the build stage (and
+any `VITE_*` value additionally ends up in the public bundle), so it may hold
+only public build-time values, never secrets. `.dockerignore` still excludes
+`.env.local` and `.env.*.local`.
 
 Gates:
 
@@ -112,6 +116,8 @@ npm run build      # static bundle in dist/
 ```
 
 `npm run build` produces a plain static site: serve `dist/` from any web server.
+CI pins both GitHub Actions to full commit SHAs and requests only
+`contents: read` permissions.
 Every view has its own URL (`#/lod`, `#/lod/act/1`, `#/lod/act/1/jail-2`,
 `#/lod/runes`, `#/lod/runes/tal`, `#/lod/runewords`, `#/lod/runewords/leaf`), so
 pages can be linked and reloaded. Links to a specific rune focus that row on
@@ -138,11 +144,23 @@ npm run docker:run               # docker run --rm -p 8080:80 d2-map-codex
 The image is a two-stage build: Node 24 compiles and typechecks the site, then
 only the built files are copied into `nginx:alpine` (~75 MB). The build stage
 copies the rest of the build context after `npm ci`, so a local `.env` is seen
-by Vite and baked into the bundle when present; a build without `.env` still
-succeeds. The container runs
-read-only with a `no-new-privileges` policy, serves gzip-compressed assets,
-caches hashed bundles for a year, and exposes `/healthz` for the built-in
-healthcheck. No runtime configuration or volumes are needed.
+by Vite when present; a build without `.env` still succeeds. `.env` is copied
+into the build stage (and any `VITE_*` value additionally ends up in the public
+bundle), so it may hold only public build-time values, never secrets.
+`.dockerignore` excludes `.env.local` and `.env.*.local`. The container runs
+read-only with a `no-new-privileges` policy and drops all Linux capabilities,
+adding back only `NET_BIND_SERVICE`, `CHOWN`, `SETUID` and `SETGID`. It serves
+gzip-compressed assets, caches hashed bundles for a year, and exposes `/healthz`
+for the built-in healthcheck. No runtime configuration or volumes are needed.
+
+Every response, including `/healthz`, hashed assets, example images and
+`index.html`, carries `X-Content-Type-Options: nosniff`,
+`Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` and
+a Content Security Policy. The policy allows scripts, connections and images
+from `https://stats.thebeard.be` for the optional analytics beacon, inline
+styles for React and SVG, and self-hosted fonts; everything else defaults to
+`'self'`, with `object-src 'none'`, `base-uri 'self'`, `form-action 'none'` and
+`frame-ancestors 'none'`.
 
 ## Versions and routing
 

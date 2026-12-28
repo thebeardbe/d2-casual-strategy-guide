@@ -1,5 +1,24 @@
 # Notes: deferred work and open questions
 
+## Security hardening pass
+
+- **Nginx headers**: nginx drops server-level `add_header` directives in any
+  location that sets its own. The four headers (`X-Content-Type-Options`,
+  `Referrer-Policy`, `X-Frame-Options` and the Content Security Policy) now
+  repeat inside `/healthz`, `/assets/`, `/examples/` and `/index.html`, and stay
+  at server level for inherited responses. The CSP allows the analytics script,
+  beacon and images from `https://stats.thebeard.be`, inline styles for
+  React/SVG and self-hosted fonts, and blocks everything else by default.
+- **Compose capabilities**: the web service drops all capabilities and adds
+  back only `NET_BIND_SERVICE`, `CHOWN`, `SETUID` and `SETGID`, alongside the
+  existing read-only root, tmpfs mounts and `no-new-privileges` policy.
+- **CI pinning**: `actions/checkout` and `actions/setup-node` are pinned to full
+  commit SHAs, and the workflow requests only `contents: read`.
+- **Build context `.env`**: `.env` stays in the Docker build context because
+  Vite needs the analytics variables at build time. It may contain only public
+  build-time `VITE_*` values and never secrets. `.env.local` and `.env.*.local`
+  remain excluded by `.dockerignore`.
+
 ## Waypoint markers (2026-12-28)
 
 Every canonical Diablo II waypoint is now in the area data: Act I 9, Act II 9,
