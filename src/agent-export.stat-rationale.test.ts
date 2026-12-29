@@ -41,6 +41,12 @@ function refKey(ref: ResolvedRefLike): string {
 
 const files = exportData()
 const VERSIONS: VersionId[] = ['d2r', 'd2r-rotw']
+const EXPECTED_BUILD_COUNTS: Record<VersionId, number> = {
+  lod: 0,
+  d2r: 8,
+  'd2r-rotw': 9,
+  pd2: 0,
+}
 
 function parseBuilds(version: VersionId): ExportedBuildsFile {
   const raw = files[`data/${version}/builds.json`]
@@ -53,7 +59,7 @@ describe.each(VERSIONS)('exported builds.json statRationale for %s', (version) =
   const raw = files[`data/${version}/builds.json`] ?? ''
 
   it('hoists four resolved statRationale entries to each build root', () => {
-    expect(data.builds).toHaveLength(2)
+    expect(data.builds).toHaveLength(EXPECTED_BUILD_COUNTS[version])
     for (const exported of data.builds) {
       const build = findBuildById(exported.id)
       if (!build) throw new Error(`Missing source build ${exported.id}`)

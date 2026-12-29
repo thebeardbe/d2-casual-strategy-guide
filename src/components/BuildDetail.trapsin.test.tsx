@@ -105,7 +105,10 @@ describe('BuildDetail trap assassin pages', () => {
     expect(callout).toHaveTextContent('Use Akara\'s free respec: 41 skill points and 185 stat points.')
     expect(callout).toHaveTextContent('37 level-up points')
     expect(callout).toHaveTextContent('four Normal quest points')
-    expect(callout).toHaveTextContent('one-point Shock Web and Fire Blast prerequisites')
+    expect(callout).toHaveTextContent(
+      'one-point Claw Mastery, Psychic Hammer, Shock Web and Fire Blast prerequisites',
+    )
+    expect(callout).toHaveTextContent('Charged Bolt Sentry starts at 8')
 
     const actions = screen.getByRole('region', { name: 'Do this at level 38' })
     expect(within(actions).getAllByRole('listitem').map((item) => item.textContent)).toEqual(
@@ -186,7 +189,12 @@ describe('BuildDetail trap assassin pages', () => {
     expect(screen.getByText('Charged Bolt Sentry 20')).toBeInTheDocument()
     expect(screen.getByText('Shock Web 20')).toBeInTheDocument()
     expect(screen.getByText('Death Sentry 9')).toBeInTheDocument()
-    expect(screen.getByText('Fire Blast 4')).toBeInTheDocument()
+    expect(screen.getByText('Fire Blast 2')).toBeInTheDocument()
+    expect(screen.getByText('Burst of Speed 3')).toBeInTheDocument()
+    expect(screen.getByText('Cloak of Shadows 1')).toBeInTheDocument()
+    expect(screen.getByText('Mind Blast 1')).toBeInTheDocument()
+    expect(screen.getByText('Claw Mastery 1')).toBeInTheDocument()
+    expect(screen.getByText('Psychic Hammer 1')).toBeInTheDocument()
 
     const charStats = screen
       .getByRole('heading', { level: 3, name: 'Character stats' })

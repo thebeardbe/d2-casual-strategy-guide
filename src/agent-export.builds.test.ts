@@ -14,11 +14,36 @@ import {
 } from './lib/version'
 
 const SITE_URL = 'https://diablo2.strategy-guide.net'
+const EXPECTED_BUILD_IDS: Record<VersionId, string[]> = {
+  lod: [],
+  d2r: [
+    'javazon-sc',
+    'trapsin-sc',
+    'trapsin-hc',
+    'warcry-barbarian-sc',
+    'wind-druid-sc',
+    'summon-necromancer-sc',
+    'zealot-paladin-sc',
+    'blizzard-sorceress-sc',
+  ],
+  'd2r-rotw': [
+    'javazon-sc',
+    'trapsin-sc',
+    'trapsin-hc',
+    'warcry-barbarian-sc',
+    'wind-druid-sc',
+    'summon-necromancer-sc',
+    'zealot-paladin-sc',
+    'blizzard-sorceress-sc',
+    'abyss-warlock-sc',
+  ],
+  pd2: [],
+}
 const EXPECTED_BUILD_COUNTS: Record<VersionId, number> = {
-  lod: 0,
-  d2r: 2,
-  'd2r-rotw': 2,
-  pd2: 0,
+  lod: EXPECTED_BUILD_IDS.lod.length,
+  d2r: EXPECTED_BUILD_IDS.d2r.length,
+  'd2r-rotw': EXPECTED_BUILD_IDS['d2r-rotw'].length,
+  pd2: EXPECTED_BUILD_IDS.pd2.length,
 }
 const GUIDE_FIELDS = ['gearGuide', 'gearPriorities', 'scepters', 'scepterSources', 'statRationale'] as const
 
@@ -128,21 +153,66 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
     }
   })
 
-  it('keeps builds.json around 4.6 MB raw', () => {
+  it('keeps builds.json below a 24 MB raw sanity bound', () => {
     const byteLength = new TextEncoder().encode(raw).length
-    expect(byteLength, `${version} builds.json raw bytes upper bound`).toBeLessThan(4_700_000)
+    expect(byteLength, `${version} builds.json raw bytes upper bound`).toBeLessThan(24_000_000)
     if (EXPECTED_BUILD_COUNTS[version] > 0) {
-      expect(byteLength, `${version} builds.json raw bytes lower bound`).toBeGreaterThan(4_500_000)
+      expect(byteLength, `${version} builds.json raw bytes lower bound`).toBeGreaterThan(10_000_000)
     }
   })
 
   if (EXPECTED_BUILD_COUNTS[version] > 0) {
+    it('exports every version build with root metadata, 75 level pages and unique urls', () => {
+      expect(data.builds.map((entry) => entry.id)).toEqual(EXPECTED_BUILD_IDS[version])
+      for (const build of data.builds) {
+        const context = `${version} ${build.id}`
+        expect(build.id.trim(), `${context} id`).not.toBe('')
+        expect(build.name.trim(), `${context} name`).not.toBe('')
+        expect(build.classId.trim(), `${context} classId`).not.toBe('')
+        expect(['softcore', 'hardcore'], `${context} mode`).toContain(build.mode)
+        expect(build.versions, `${context} versions`).toContain(version)
+        expect(build.lastLevel, `${context} lastLevel`).toBe(75)
+        expect(build.summary.trim(), `${context} summary`).not.toBe('')
+        expect(build.url).toBe(`${SITE_URL}/#/${version}/builds/${build.id}`)
+        expect(new URL(build.url).hash).toBe(
+          routeToHash({ kind: 'build', version, buildId: build.id }),
+        )
+        expectValidSources(build.sources, context)
+        expect(build.levels, `${context} level pages`).toHaveLength(build.lastLevel)
+        const seenUrls = new Set<string>()
+        for (const page of build.levels) {
+          const pageContext = `${context} level ${page.level}`
+          expect(page.buildId, pageContext).toBe(build.id)
+          expect(page.buildName, pageContext).toBe(build.name)
+          expect(page.url).toBe(
+            `${SITE_URL}/#/${version}/builds/${build.id}/${page.level}`,
+          )
+          expect(new URL(page.url).hash).toBe(
+            routeToHash({
+              kind: 'build',
+              version,
+              buildId: build.id,
+              level: page.level,
+            }),
+          )
+          expect(seenUrls.has(page.url), `${pageContext} unique url`).toBe(false)
+          seenUrls.add(page.url)
+        }
+        expect(build.endgame.url).toBe(
+          `${SITE_URL}/#/${version}/builds/${build.id}/endgame`,
+        )
+        expect(new URL(build.endgame.url).hash).toBe(
+          routeToHash({ kind: 'build', version, buildId: build.id, level: 'endgame' }),
+        )
+        expect(seenUrls.has(build.endgame.url), `${context} endgame unique url`).toBe(false)
+        expect(build.endgame.buildId, `${context} endgame buildId`).toBe(build.id)
+        expect(build.endgame.buildName, `${context} endgame buildName`).toBe(build.name)
+      }
+    })
+
     it('exports the zealot build metadata, level pages and endgame url', () => {
-      expect(data.builds).toHaveLength(2)
-      expect(data.builds.map((entry) => entry.id)).toEqual([
-        'zealot-paladin-sc',
-        'trapsin-hc',
-      ])
+      expect(data.builds).toHaveLength(EXPECTED_BUILD_COUNTS[version])
+      expect(data.builds.map((entry) => entry.id)).toEqual(EXPECTED_BUILD_IDS[version])
       const build = data.builds.find((entry) => entry.id === 'zealot-paladin-sc')
       if (!build) throw new Error('Missing zealot-paladin-sc export')
       expect(build.id).toBe('zealot-paladin-sc')

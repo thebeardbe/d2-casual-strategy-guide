@@ -288,14 +288,16 @@ describe('trapsin-hc skill accounting', () => {
   it('handles the level 38 respec with exactly 41 allocated skill points', () => {
     const level38 = pages[37]
     const expectedTotals: Record<string, number> = {
+      'Claw Mastery': 1,
+      'Psychic Hammer': 1,
+      'Fire Blast': 1,
+      'Shock Web': 1,
+      'Burst of Speed': 3,
       'Cloak of Shadows': 1,
       'Mind Blast': 1,
-      'Burst of Speed': 3,
       'Lightning Sentry': 15,
       'Death Sentry': 9,
-      'Charged Bolt Sentry': 10,
-      'Shock Web': 1,
-      'Fire Blast': 1,
+      'Charged Bolt Sentry': 8,
     }
     expect(groupSkillSteps(level38.skillSteps)).toEqual(expectedTotals)
     expect(level38.skillTotals).toEqual(expectedTotals)
@@ -334,38 +336,36 @@ describe('trapsin-hc skill accounting', () => {
     }
     expect(pages[42].skillTotals['Lightning Sentry']).toBe(20)
 
-    for (let level = 44; level <= 53; level += 1) {
+    for (let level = 44; level <= 55; level += 1) {
       const page = pages[level - 1]
       expect(page.skillSteps.map((step) => step.skill), `level ${level}`).toEqual([
         'Charged Bolt Sentry',
       ])
-      expect(page.skillTotals['Charged Bolt Sentry'], `level ${level} CBS`).toBe(level - 33)
+      expect(page.skillTotals['Charged Bolt Sentry'], `level ${level} CBS`).toBe(level - 35)
     }
-    expect(pages[52].skillTotals['Charged Bolt Sentry']).toBe(20)
+    expect(pages[54].skillTotals['Charged Bolt Sentry']).toBe(20)
 
-    for (let level = 54; level <= 72; level += 1) {
+    for (let level = 56; level <= 74; level += 1) {
       const page = pages[level - 1]
       expect(page.skillSteps.map((step) => step.skill), `level ${level}`).toEqual(['Shock Web'])
-      expect(page.skillTotals['Shock Web'], `level ${level} SW`).toBe(level - 52)
+      expect(page.skillTotals['Shock Web'], `level ${level} SW`).toBe(level - 54)
     }
-    expect(pages[71].skillTotals['Shock Web']).toBe(20)
-
-    for (let level = 73; level <= 75; level += 1) {
-      const page = pages[level - 1]
-      expect(page.skillSteps.map((step) => step.skill), `level ${level}`).toEqual(['Fire Blast'])
-      expect(page.skillTotals['Fire Blast'], `level ${level} FB`).toBe(level - 71)
-    }
+    expect(pages[73].skillTotals['Shock Web']).toBe(20)
 
     const level75 = pages[74]
+    expect(level75.skillSteps.map((step) => step.skill)).toEqual(['Fire Blast'])
+    expect(level75.skillTotals['Fire Blast']).toBe(2)
     expect(level75.skillTotals).toEqual({
       'Lightning Sentry': 20,
       'Charged Bolt Sentry': 20,
       'Shock Web': 20,
       'Death Sentry': 9,
-      'Fire Blast': 4,
+      'Fire Blast': 2,
       'Burst of Speed': 3,
       'Cloak of Shadows': 1,
       'Mind Blast': 1,
+      'Claw Mastery': 1,
+      'Psychic Hammer': 1,
     })
     expect(level75.skillTotal).toBe(78)
     expect(level75.skillPoints).toMatchObject({
@@ -400,7 +400,9 @@ describe('trapsin-hc skill accounting', () => {
           (step) =>
             step.quest && (step.quest === quest.id || quest.id.endsWith(`-${step.quest}`)),
         )
-        const respecQuestFiltered = Boolean(page.respec) && quest.id === 'mid-akara-respec'
+        const respecQuestFiltered =
+          Boolean(page.respec) &&
+          (/akara[-_\s]?respec/i.test(quest.id) || /akara\s+respec/i.test(quest.name))
         expect(
           hasCompleteAction,
           `level ${page.level} ${quest.name} completion action`,
@@ -632,7 +634,7 @@ describe('trapsin-hc quests, milestones and Hardcore guidance', () => {
       pages,
       endgame: endgamePage,
     })
-    for (const text of strings) {
+    for (const text of new Set(strings)) {
       expect(text, `check quest log in ${JSON.stringify(text)}`).not.toMatch(
         /check the quest log/i,
       )

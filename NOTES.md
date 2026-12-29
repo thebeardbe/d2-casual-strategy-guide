@@ -126,9 +126,9 @@ stays on `river-of-flame-end` (the start area keeps `waypoint: undefined`).
   from the Maxroll source. The card tags keep Merc I, Merc II, Merc III and Merc
   V as short reminders until that page exists.
 - **Builds pages**: runeword detail pages still carry a placeholder for "Builds
-  that use this runeword". The Character Planner pilot build overview and level
-  pages are wired on branch `feat/builds-planner` (not deployed); cross-links
-  from runewords and the Character Planner quiz are still deferred.
+  that use this runeword". The Character Planner build overview and level pages
+  (nine builds) are wired on branch `feat/builds-planner` (not deployed);
+  cross-links from runewords and the Character Planner quiz are still deferred.
 - **Softcore and hardcore mode**: the vision calls for a second header switcher
   next to version, with mode-specific content rather than a filter over one text.
 - **Other destinations from the vision**: Basics, Characters and Hardcore are
@@ -538,8 +538,8 @@ now render What makes gear good and Which scepters to keep sections.
   Endgame). It has `sources.ts`, `skills.ts`, `stats.ts`, `phases.ts`,
   `milestones-early.ts`, `milestones-mid.ts`, `milestones-late.ts`,
   `endgameGear.ts`, `endgame.ts`, `gearPriorities.ts` and `index.ts`, all under
-  400 lines. `BUILDS` now exports two builds, so `d2r` and `d2r-rotw`
-  `builds.json` list both and LoD and PD2 stay empty.
+  400 lines. At that point `BUILDS` exported two builds; it now exports nine
+  (see the seven softcore builds pass below).
 - The level plan follows the reconciled Maxroll Season 16 leveling order: Fire
   Blast and Wake of Fire to 38, Akara respec at 38 (41 points including the
   derived Shock Web 1 and Fire Blast 1 prerequisites), then Lightning Sentry,
@@ -564,6 +564,41 @@ now render What makes gear good and Which scepters to keep sections.
   uncurated runewords stay plain text with no `runewordId`. Maxroll source
   conflicts (respec 36 vs 38, duplicate Radament listing, Battle Staff vs
   Gnarled Staff) are noted in the endgame notes.
+
+**Seven softcore builds (2026-12-29, branch `feat/builds-planner`)**:
+- `src/data/builds/` adds seven softcore build folders: `javazon-sc`
+  (Lightning Fury Javazon, Amazon), `trapsin-sc` (Trap Assassin, Assassin),
+  `warcry-barbarian-sc` (Warcry Singer Barbarian, Barbarian), `wind-druid-sc`
+  (Wind Druid, Druid), `summon-necromancer-sc` (Summon Necromancer,
+  Necromancer), `blizzard-sorceress-sc` (Blizzard Sorceress, Sorceress) and
+  `abyss-warlock-sc` (Abyss Warlock, Warlock, `d2r-rotw` only).
+  `src/data/builds/index.ts` registers all of them in `BUILDS` alongside
+  `zealot-paladin-sc` and `trapsin-hc`, ordered alphabetically by class then
+  name/mode: Amazon, Assassin SC + HC, Barbarian, Druid, Necromancer, Paladin,
+  Sorceress, Warlock.
+- `BUILDS` now exports nine builds: eight softcore builds, one per class, plus
+  the existing Hardcore Trap Assassin (`trapsin-hc`). D2R `builds.json` lists
+  eight builds (the seven softcore builds without the Warlock plus the Hardcore
+  Trap Assassin) and D2R RotW lists all nine; LoD and PD2 stay empty. README,
+  NOTES and `public/llms.txt` describe the nine-build catalog.
+- Validation of all nine builds: each resolves levels 1 to 75 in sequence;
+  level 75 skill total is 78 with no skill above 20; phases are contiguous 1 to
+  75; every source ref and runeword id resolves (Abyss Warlock runewords in
+  `d2r-rotw`); `characterStats` equals base plus allocated at every level; no
+  `tooltip` placeholders; new build files have no em-dashes and stay under 400
+  lines. All seven new builds have a 5-point stat increment at every level 2+
+  (10 at level 25 including Normal Lam Esen), a 375-point allocated stat total
+  at level 75, and skill and stat respec totals matching available points.
+  Requirement text and existing-build findings are listed below.
+- Flagged content anomalies left for reviewer/test-writer (not changed here):
+  `trapsin-hc` intentionally omits Normal Lam Esen's 5 stat points, so level 25
+  adds 5 rather than 10, level 75 totals 370 rather than 375, and its level 38
+  stat respec is 185 rather than 190; `warcry-barbarian-sc` level 31
+  `statPoints.allocation` carries the full 155-point respec allocation rather
+  than the 5-point level-up allocation; and all builds contain some
+  non-numeric requirement strings such as `No Strength or Dexterity requirement`
+  or `No single base is pinned; use the base you find.` (all zero-requirement
+  gear or generic base slots; no `tooltip` placeholders).
 
 What is explicitly sourced vs derived:
 

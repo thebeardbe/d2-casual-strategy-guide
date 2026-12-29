@@ -166,6 +166,10 @@ function gearActions(gear: GearMilestone[]): string[] {
   return gear.map(gearAction)
 }
 
+function isAkaraRespecQuest(quest: BuildLevelPage['quests'][number]): boolean {
+  return /akara[-_\s]?respec/i.test(quest.id) || /akara\s+respec/i.test(quest.name)
+}
+
 function questActions(
   quests: BuildLevelPage['quests'],
   skillSteps: BuildLevelPage['skillSteps'],
@@ -174,7 +178,7 @@ function questActions(
   return quests
     .filter(
       (quest) =>
-        !(hasRespec && quest.id === 'mid-akara-respec') &&
+        !(hasRespec && isAkaraRespecQuest(quest)) &&
         !skillSteps.some(
           (step) =>
             step.quest && (step.quest === quest.id || quest.id.endsWith(`-${step.quest}`)),

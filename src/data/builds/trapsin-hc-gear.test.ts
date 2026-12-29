@@ -279,9 +279,31 @@ describe('trapsin-hc endgame completeness', () => {
     const endgame = endgamePage.endgame
     expect(endgame.summary.trim()).not.toBe('')
     expect(endgame.skillPlan.currentAt75).toContain('78 points spent')
-    expect(endgame.skillPlan.finalTarget.trim()).not.toBe('')
+    for (const phrase of [
+      '20 Lightning Sentry',
+      '20 Charged Bolt Sentry',
+      '20 Shock Web',
+      '9 Death Sentry',
+      '2 Fire Blast',
+      '3 Burst of Speed',
+      '1 Cloak of Shadows',
+      '1 Mind Blast',
+      '1 Claw Mastery',
+      '1 Psychic Hammer',
+    ]) {
+      expect(endgame.skillPlan.currentAt75, `currentAt75 ${phrase}`).toContain(phrase)
+    }
+    expect(endgame.skillPlan.finalTarget).toMatch(
+      /one point each in Claw Mastery, Psychic Hammer, Burst of Speed, Fade, Cloak of Shadows, Mind Blast and Weapon Block/,
+    )
+    expect(endgame.skillPlan.finalTarget).toMatch(/optional Shadow Master/)
     expect(endgame.skillPlan.remaining).toContain('8 Nightmare and Hell quest points')
-    expect(endgame.skillPlan.differenceNote?.trim()).not.toBe('')
+    expect(endgame.skillPlan.remaining).toContain('Shock Web is already maxed at 75')
+    expect(endgame.skillPlan.differenceNote).toMatch(
+      /adds the one-point Claw Mastery, Psychic Hammer, Shock Web and Fire Blast prerequisites at the level 38 respec/,
+    )
+    expect(endgame.skillPlan.differenceNote).toMatch(/Shock Web is done by 75/)
+    expect(endgame.skillPlan.differenceNote).toMatch(/Fire Blast and Death Sentry finish/)
     expect(endgame.skillPlan.sources.length).toBeGreaterThan(0)
 
     expect(endgame.statTargets.length).toBeGreaterThan(0)

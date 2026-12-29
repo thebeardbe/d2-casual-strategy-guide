@@ -58,13 +58,13 @@ export const ENDGAME: BuildEndgame = {
   summarySources: [maxroll(), leveling(), normal(2)],
   skillPlan: {
     currentAt75:
-      'At level 75: 20 Lightning Sentry, 20 Charged Bolt Sentry, 20 Shock Web, 9 Death Sentry, 4 Fire Blast, 3 Burst of Speed, 1 Cloak of Shadows and 1 Mind Blast, for 78 points spent.',
+      'At level 75: 20 Lightning Sentry, 20 Charged Bolt Sentry, 20 Shock Web, 9 Death Sentry, 2 Fire Blast, 3 Burst of Speed, 1 Cloak of Shadows, 1 Mind Blast, 1 Claw Mastery and 1 Psychic Hammer, for 78 points spent.',
     finalTarget:
-      'Maxroll endgame maxes Lightning Sentry, Shock Web, Charged Bolt Sentry, Death Sentry and Fire Blast, with one point each in Burst of Speed, Fade, Cloak of Shadows, Mind Blast and Weapon Block and an optional Shadow Master.',
+      'Maxroll endgame maxes Lightning Sentry, Shock Web, Charged Bolt Sentry, Death Sentry and Fire Blast, with one point each in Claw Mastery, Psychic Hammer, Burst of Speed, Fade, Cloak of Shadows, Mind Blast and Weapon Block, plus an optional Shadow Master.',
     remaining:
       'The 8 Nightmare and Hell quest points from Den of Evil, Radament and Izual (4 each) are not on the level pages. Put those and later level-up points into Death Sentry and Fire Blast, plus one point each in Fade and Weapon Block; Shock Web is already maxed at 75, and leftover points go to Weapon Block, Wake of Fire or an optional Shadow Master.',
     differenceNote:
-      'Maxroll endgame maxes Lightning Sentry, Shock Web, Charged Bolt Sentry, Death Sentry and Fire Blast, while this leveling plan follows the Maxroll leveling order Lightning Sentry, Charged Bolt Sentry, Shock Web and Fire Blast, so Shock Web is done at 75 and Death Sentry and Fire Blast finish after 75.',
+      'Maxroll endgame maxes Lightning Sentry, Shock Web, Charged Bolt Sentry, Death Sentry and Fire Blast, while this leveling plan follows the Maxroll leveling order Lightning Sentry, Charged Bolt Sentry, Shock Web and Fire Blast and adds the one-point Claw Mastery, Psychic Hammer, Shock Web and Fire Blast prerequisites at the level 38 respec. Shock Web is done by 75, and Fire Blast and Death Sentry finish with the Nightmare and Hell quest points and later levels.',
     sources: [maxroll(), leveling(), src(SOURCE.trapGuide, 226)],
   },
   statTargets: [
@@ -106,7 +106,7 @@ export const ENDGAME: BuildEndgame = {
     {
       name: 'Trap-laying speed (IAS and weapon speed)',
       target: 'IAS and weapon speed, not FCR.',
-      note: 'Trap laying uses attack speed breakpoints and Burst of Speed supplies the IAS for this build. A faster claw base such as Greater Talons or a Long Sword lays traps faster at the same IAS; no source gives claw breakpoint tables, so use an IAS calculator.',
+      note: 'Trap laying uses attack speed breakpoints and Burst of Speed supplies the IAS for this build. A faster claw base such as Greater Talons or a Long Sword lays traps faster at the same IAS; use an IAS calculator for claw breakpoints.',
       sources: [guide(65), maxroll(), normal(445), nightmare(2265)],
     },
     {

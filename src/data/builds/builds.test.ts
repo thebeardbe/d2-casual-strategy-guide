@@ -9,6 +9,84 @@ import {
 import type { CharacterBuild } from './types'
 import { runewordsForVersion } from '../runes/runewords'
 
+const EXPECTED_BUILD_IDS = [
+  'javazon-sc',
+  'trapsin-sc',
+  'trapsin-hc',
+  'warcry-barbarian-sc',
+  'wind-druid-sc',
+  'summon-necromancer-sc',
+  'zealot-paladin-sc',
+  'blizzard-sorceress-sc',
+  'abyss-warlock-sc',
+] as const
+
+const EXPECTED_BUILD_METADATA = [
+  {
+    id: 'javazon-sc',
+    name: 'Lightning Fury Javazon',
+    classId: 'amazon',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'trapsin-sc',
+    name: 'Trap Assassin',
+    classId: 'assassin',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'trapsin-hc',
+    name: 'Trap Assassin',
+    classId: 'assassin',
+    mode: 'hardcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'warcry-barbarian-sc',
+    name: 'Warcry Singer Barbarian',
+    classId: 'barbarian',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'wind-druid-sc',
+    name: 'Wind Druid',
+    classId: 'druid',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'summon-necromancer-sc',
+    name: 'Summon Necromancer',
+    classId: 'necromancer',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'zealot-paladin-sc',
+    name: 'Zealot Paladin',
+    classId: 'paladin',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'blizzard-sorceress-sc',
+    name: 'Blizzard Sorceress',
+    classId: 'sorceress',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'abyss-warlock-sc',
+    name: 'Abyss Warlock',
+    classId: 'warlock',
+    mode: 'softcore',
+    versions: ['d2r-rotw'],
+  },
+] as const
+
 function collectStrings(value: unknown): string[] {
   if (typeof value === 'string') return [value]
   if (Array.isArray(value)) return value.flatMap(collectStrings)
@@ -46,6 +124,22 @@ describe('build data catalog', () => {
     expect(build?.lastLevel).toBe(75)
   })
 
+  it('registers all nine builds in catalog order with their metadata', () => {
+    expect(BUILDS.map((build) => build.id)).toEqual([...EXPECTED_BUILD_IDS])
+    expect(BUILDS).toHaveLength(9)
+    expect(BUILDS.map((build) => build.mode).filter((mode) => mode === 'softcore')).toHaveLength(8)
+    expect(BUILDS.map((build) => build.mode).filter((mode) => mode === 'hardcore')).toHaveLength(1)
+    for (const expected of EXPECTED_BUILD_METADATA) {
+      const build = BUILDS.find((entry) => entry.id === expected.id)
+      expect(build, `build ${expected.id}`).toBeDefined()
+      expect(build?.name, `${expected.id} name`).toBe(expected.name)
+      expect(build?.classId, `${expected.id} class`).toBe(expected.classId)
+      expect(build?.mode, `${expected.id} mode`).toBe(expected.mode)
+      expect(build?.versions, `${expected.id} versions`).toEqual([...expected.versions])
+      expect(build?.lastLevel, `${expected.id} lastLevel`).toBe(75)
+    }
+  })
+
   it('finds builds case-insensitively and returns undefined for unknown ids', () => {
     expect(findBuildById('zealot-paladin-sc')?.id).toBe('zealot-paladin-sc')
     expect(findBuildById('ZEALOT-PALADIN-SC')?.id).toBe('zealot-paladin-sc')
@@ -53,6 +147,10 @@ describe('build data catalog', () => {
     expect(findBuildById('trapsin-hc')?.id).toBe('trapsin-hc')
     expect(findBuildById('TRAPSIN-HC')?.id).toBe('trapsin-hc')
     expect(findBuildById('Trapsin-Hc')?.id).toBe('trapsin-hc')
+    for (const id of EXPECTED_BUILD_IDS) {
+      expect(findBuildById(id)?.id, `${id} exact lookup`).toBe(id)
+      expect(findBuildById(id.toUpperCase())?.id, `${id} uppercase lookup`).toBe(id)
+    }
     expect(findBuildById('not-a-build')).toBeUndefined()
     expect(findBuildById('')).toBeUndefined()
   })
@@ -61,28 +159,46 @@ describe('build data catalog', () => {
     expect(buildsForVersion('lod')).toEqual([])
     expect(buildsForVersion('pd2')).toEqual([])
     expect(buildsForVersion('d2r').map((build) => build.id)).toEqual([
-      'zealot-paladin-sc',
+      'javazon-sc',
+      'trapsin-sc',
       'trapsin-hc',
+      'warcry-barbarian-sc',
+      'wind-druid-sc',
+      'summon-necromancer-sc',
+      'zealot-paladin-sc',
+      'blizzard-sorceress-sc',
     ])
     expect(buildsForVersion('d2r-rotw').map((build) => build.id)).toEqual([
-      'zealot-paladin-sc',
-      'trapsin-hc',
+      ...EXPECTED_BUILD_IDS,
     ])
+    expect(buildsForVersion('d2r')).toHaveLength(8)
+    expect(buildsForVersion('d2r-rotw')).toHaveLength(9)
+    expect(buildsForVersion('d2r').some((build) => build.id === 'abyss-warlock-sc')).toBe(false)
+    expect(buildsForVersion('d2r-rotw').some((build) => build.id === 'abyss-warlock-sc')).toBe(true)
   })
 })
 
 describe('build data integrity', () => {
-  it('only references runewords that exist in both d2r and d2r-rotw', () => {
+  it('only references runewords that exist in every version the build supports', () => {
     const d2rIds = new Set(runewordsForVersion('d2r').map((word) => word.id))
     const rotwIds = new Set(runewordsForVersion('d2r-rotw').map((word) => word.id))
     for (const build of BUILDS) {
       const ids = gearRunewordIds(build)
       expect(ids.length, `${build.id} gear runeword references`).toBeGreaterThan(0)
       for (const id of ids) {
-        expect(d2rIds.has(id), `${build.id} ${id} exists in d2r`).toBe(true)
-        expect(rotwIds.has(id), `${build.id} ${id} exists in d2r-rotw`).toBe(true)
+        if (build.versions.includes('d2r')) {
+          expect(d2rIds.has(id), `${build.id} ${id} exists in d2r`).toBe(true)
+        }
+        if (build.versions.includes('d2r-rotw')) {
+          expect(rotwIds.has(id), `${build.id} ${id} exists in d2r-rotw`).toBe(true)
+        }
       }
     }
+    const warlock = BUILDS.find((build) => build.id === 'abyss-warlock-sc')
+    expect(warlock?.versions).toEqual(['d2r-rotw'])
+    expect(gearRunewordIds(warlock as CharacterBuild)).toContain('void')
+    expect(rotwIds.has('void')).toBe(true)
+    expect(d2rIds.has('void')).toBe(false)
   })
 
   it('does not use em-dashes in any build content string', () => {

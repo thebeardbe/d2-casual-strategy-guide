@@ -211,12 +211,20 @@ stored version.
 ### Character Planner
 
 The Character Planner is available in D2R and D2R Reign of the Warlock, the
-versions that have builds: the Zealot Paladin (softcore) and the Trap Assassin
-(hardcore, `trapsin-hc`). It adds a Builds nav link and a Character Planner
-destination card only when `buildsForVersion(version).length > 0`. The builds
-overview at `#/<version>/builds` shows build cards with All, Softcore and
-Hardcore mode chips, plus class chips once more than one class exists. Versions
-without builds show a short empty state.
+versions that have builds. There are nine builds total: eight softcore builds,
+one per class (Lightning Fury Javazon `javazon-sc`, Trap Assassin `trapsin-sc`,
+Warcry Singer Barbarian `warcry-barbarian-sc`, Wind Druid `wind-druid-sc`,
+Summon Necromancer `summon-necromancer-sc`, Zealot Paladin `zealot-paladin-sc`,
+Blizzard Sorceress `blizzard-sorceress-sc` and the Abyss Warlock
+`abyss-warlock-sc` in Reign of the Warlock only), plus the existing Hardcore
+Trap Assassin (`trapsin-hc`). D2R includes the seven softcore builds available
+without the Warlock and the Hardcore Trap Assassin (eight builds); D2R Reign of
+the Warlock adds the Abyss Warlock (nine builds). It adds a Builds nav link and
+a Character Planner destination card only when
+`buildsForVersion(version).length > 0`. The builds overview at
+`#/<version>/builds` shows build cards with All, Softcore and Hardcore mode
+chips, plus class chips once more than one class exists. Versions without
+builds show a short empty state.
 
 A build page resolves the build, shows a back link to the builds overview, and
 keeps Previous and Next buttons with visible arrows and aria-labels above and
@@ -259,8 +267,8 @@ Radament +1, Izual +2); Nightmare and Hell add 4 quest skill points per
 difficulty (8 across both), covered on the endgame page. The endgame status
 reads `Endgame · Level 75+`. Level 1 action text and the character-stat label
 use the build's class and mode, and the stat rule note shows on the respec
-level as well as levels 2 and 3. The Trap Assassin build uses the same page
-shape with its own claw and gear keep guide.
+level as well as levels 2 and 3. Every build uses the same page shape with its
+own gear keep guide and class-specific guidance.
 
 ## Agent access and machine-readable data
 
@@ -285,20 +293,25 @@ from the same data and helpers the site renders. Every version id (`lod`, `d2r`,
 - `/data/<version>/bases.json`: item guides, base notes, item kinds, and the
   socket guide data for the version.
 - `/data/<version>/builds.json`: Character Planner build data for the version.
-  D2R and D2R RotW include the Zealot Paladin softcore and Trap Assassin
-  hardcore (`trapsin-hc`) builds; LoD and PD2 return an empty builds list. Each build carries metadata, playstyle tags,
-  sources, resolved level pages 1 to 75 and an endgame page, with per-level
-  skill points, stat allocation and cumulative totals, gear, shop, farm and
-  quest milestones, notes, resolved source links and page URLs. Level pages
-  carry `statRequirementReminder` gear requirement bullets; level and endgame
-  pages carry `howToUse` bullets. The shared resolved `statRationale` (four stat
-  bullets explaining each choice, also shown in the Stats section as Why these
-  stats) and `gearGuide` (with compatibility `gearPriorities`, `scepters` and
-  `scepterSources`) live once at the build root rather than being repeated on
-  every level and endgame page, and the builds.json file is emitted as compact
-  single-line JSON with a trailing newline. `itemRequirements.ts` now also holds d2data requirements
-  for claw bases, shields, circlet and helmet bases, gloves, boots and polearm
-  bases used by the Trap Assassin.
+  D2R includes the seven softcore builds available without the Warlock and the
+  Hardcore Trap Assassin (eight builds); D2R RotW adds the softcore Abyss
+  Warlock (nine builds). The eight softcore builds cover one class each:
+  Lightning Fury Javazon, Trap Assassin, Warcry Singer Barbarian, Wind Druid,
+  Summon Necromancer, Zealot Paladin, Blizzard Sorceress and Abyss Warlock
+  (Reign of the Warlock only). LoD and PD2 return an empty builds list. Each
+  build carries metadata, playstyle tags, sources, resolved level pages 1 to 75
+  and an endgame page, with per-level skill points, stat allocation and
+  cumulative totals, gear, shop, farm and quest milestones, notes, resolved
+  source links and page URLs. Level pages carry `statRequirementReminder` gear
+  requirement bullets; level and endgame pages carry `howToUse` bullets. The
+  shared resolved `statRationale` (four stat bullets explaining each choice,
+  also shown in the Stats section as Why these stats) and `gearGuide` (with
+  compatibility `gearPriorities`, `scepters` and `scepterSources`) live once at
+  the build root rather than being repeated on every level and endgame page, and
+  the builds.json file is emitted as compact single-line JSON with a trailing
+  newline. `itemRequirements.ts` now also holds d2data requirements for claw
+  bases, shields, circlet and helmet bases, gloves, boots and polearm bases used
+  by the builds.
 
 Human pages stay hash based, so exported page links look like
 `https://diablo2.strategy-guide.net/#/<version>/runewords/<id>`,
@@ -336,7 +349,16 @@ src/
     builds/
       types.ts           Character Planner build, source, milestone, level page and endgame types
       index.ts           BUILDS, lookups, version filter, level and endgame resolvers
-      zealot-paladin-sc/ the softcore Zealot Paladin pilot build data split by source, skills, stats, gear priorities, milestones and endgame
+      abyss-warlock-sc/    softcore Abyss Warlock (Reign of the Warlock only)
+      blizzard-sorceress-sc/ softcore Blizzard Sorceress
+      javazon-sc/          softcore Lightning Fury Javazon
+      summon-necromancer-sc/ softcore Summon Necromancer
+      trapsin-sc/          softcore Trap Assassin
+      trapsin-hc/          hardcore Trap Assassin
+      warcry-barbarian-sc/ softcore Warcry Singer Barbarian
+      wind-druid-sc/       softcore Wind Druid
+      zealot-paladin-sc/   softcore Zealot Paladin
+      (each build folder splits its data into sources, skills, stats, phases, gear priorities, milestones and endgame)
     runes/
       types.ts           Rune, Runeword, RuneUpgradeRecipe and Source types
       classes.ts         class and mercenary labels, version-gated class list
