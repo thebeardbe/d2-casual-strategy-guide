@@ -20,7 +20,7 @@ const EXPECTED_BUILD_COUNTS: Record<VersionId, number> = {
   'd2r-rotw': 2,
   pd2: 0,
 }
-const GUIDE_FIELDS = ['gearGuide', 'gearPriorities', 'scepters', 'scepterSources'] as const
+const GUIDE_FIELDS = ['gearGuide', 'gearPriorities', 'scepters', 'scepterSources', 'statRationale'] as const
 
 interface ExportedBuild {
   id: string
@@ -37,6 +37,7 @@ interface ExportedBuild {
   gearPriorities: BuildLevelPage['gearPriorities']
   scepters: BuildLevelPage['scepters']
   scepterSources: BuildLevelPage['scepterSources']
+  statRationale: BuildLevelPage['statRationale']
   lastLevel: number
   url: string
   sources: BuildSource[]
@@ -90,7 +91,7 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
     )
   })
 
-  it('serializes each gear guide field exactly once at the build root', () => {
+  it('serializes each shared guide field exactly once at the build root', () => {
     const expectedCount = EXPECTED_BUILD_COUNTS[version]
     for (const field of GUIDE_FIELDS) {
       const keyMatches = raw.match(new RegExp(`"${field}":`, 'g')) ?? []
@@ -103,6 +104,10 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
       for (const field of GUIDE_FIELDS) {
         expect(build, `${version} build ${build.id} has ${field}`).toHaveProperty(field)
       }
+      expect(
+        build.statRationale,
+        `${version} ${build.id} root statRationale`,
+      ).toHaveLength(4)
       const gearGuide = build.gearGuide
       expect(gearGuide.title.trim(), `${version} ${build.id} gearGuide title`).not.toBe('')
       expect(gearGuide.hint.trim(), `${version} ${build.id} gearGuide hint`).not.toBe('')
@@ -123,9 +128,12 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
     }
   })
 
-  it('keeps builds.json under 6 MB raw', () => {
+  it('keeps builds.json around 4.6 MB raw', () => {
     const byteLength = new TextEncoder().encode(raw).length
-    expect(byteLength, `${version} builds.json raw bytes`).toBeLessThan(6 * 1024 * 1024)
+    expect(byteLength, `${version} builds.json raw bytes upper bound`).toBeLessThan(4_700_000)
+    if (EXPECTED_BUILD_COUNTS[version] > 0) {
+      expect(byteLength, `${version} builds.json raw bytes lower bound`).toBeGreaterThan(4_500_000)
+    }
   })
 
   if (EXPECTED_BUILD_COUNTS[version] > 0) {
@@ -269,6 +277,7 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
         expect(page).not.toHaveProperty('gearPriorities')
         expect(page).not.toHaveProperty('scepters')
         expect(page).not.toHaveProperty('scepterSources')
+        expect(page).not.toHaveProperty('statRationale')
       }
       expect(trapsin.endgame.url).toBe(
         `${SITE_URL}/#/${version}/builds/trapsin-hc/endgame`,
@@ -295,6 +304,7 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
           'gearPriorities',
           'scepters',
           'scepterSources',
+          'statRationale',
         ]),
       )
       expect(build.howToUse).toHaveLength(5)

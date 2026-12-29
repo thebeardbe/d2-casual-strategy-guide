@@ -230,7 +230,8 @@ mode, version, phase title and level progress.
 
 Each level page starts with the Do this at level N checklist, followed by Skills
 (including Skills so far), Stats with points-spent, cumulative and character-stat
-base boxes, Gear at this level with requirement numbers, stat checks, Wearing now
+base boxes, the compact Why these stats rationale list and the stat rule note,
+Gear at this level with requirement numbers, stat checks, Wearing now
 and Coming up entries, the active Shop, Farm, Quest and Notes cards, then a
 collapsed What makes gear good fold whose summary shows the title and a short
 muted hint, with an intro paragraph, the gear priorities list and the keep list
@@ -288,13 +289,14 @@ from the same data and helpers the site renders. Every version id (`lod`, `d2r`,
   hardcore (`trapsin-hc`) builds; LoD and PD2 return an empty builds list. Each build carries metadata, playstyle tags,
   sources, resolved level pages 1 to 75 and an endgame page, with per-level
   skill points, stat allocation and cumulative totals, gear, shop, farm and
-  quest milestones, notes, resolved source links and page URLs. Level and
-  endgame pages carry `howToUse` bullets, and each level page also carries
-  `statRequirementReminder` gear requirement bullets. The shared resolved `gearGuide`
-  (with compatibility `gearPriorities`, `scepters` and `scepterSources`) lives
-  once at the build root rather than being repeated on every level and endgame
-  page, and the builds.json file is emitted as compact single-line JSON with a
-  trailing newline. `itemRequirements.ts` now also holds d2data requirements
+  quest milestones, notes, resolved source links and page URLs. Level pages
+  carry `statRequirementReminder` gear requirement bullets; level and endgame
+  pages carry `howToUse` bullets. The shared resolved `statRationale` (four stat
+  bullets explaining each choice, also shown in the Stats section as Why these
+  stats) and `gearGuide` (with compatibility `gearPriorities`, `scepters` and
+  `scepterSources`) live once at the build root rather than being repeated on
+  every level and endgame page, and the builds.json file is emitted as compact
+  single-line JSON with a trailing newline. `itemRequirements.ts` now also holds d2data requirements
   for claw bases, shields, circlet and helmet bases, gloves, boots and polearm
   bases used by the Trap Assassin.
 

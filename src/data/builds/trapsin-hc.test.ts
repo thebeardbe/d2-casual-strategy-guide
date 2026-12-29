@@ -524,6 +524,17 @@ describe('trapsin-hc stats', () => {
     expect(reminder).toMatch(/Greater Claws 76\/76 level 33/)
     expect(reminder).toMatch(/Quhab 57\/57 level 21/)
     expect(reminder).toMatch(/Suwayyah 99\/99/)
+    const longSwordReminder = plan.requirementReminder.find((line) =>
+      /Long Sword Spirit needs/.test(line),
+    )
+    expect(longSwordReminder, 'Long Sword requirement reminder').toBeDefined()
+    expect(longSwordReminder).toMatch(/55 Strength and 39 Dexterity/)
+    expect(longSwordReminder).toMatch(/39 Dexterity costs 19 points over the base 20/)
+    expect(longSwordReminder).toMatch(
+      /55 Strength costs 7 more than the 48 Strength Broad Sword baseline/,
+    )
+    expect(longSwordReminder).toMatch(/about 26 points total out of Vitality/)
+    expect(longSwordReminder).toMatch(/lays traps slightly faster/i)
     const lamEsenReminder = plan.requirementReminder.find((line) => /Lam Esen's Tome/.test(line))
     expect(lamEsenReminder, 'Lam Esen requirement reminder').toBeDefined()
     expect(lamEsenReminder).toMatch(/5 extra stat points in each difficulty/)

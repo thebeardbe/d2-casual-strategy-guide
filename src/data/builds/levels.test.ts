@@ -182,6 +182,12 @@ describe('resolveBuildLevel points accounting', () => {
     expect(reminder).toMatch(/4-socket body armor: Dusk Shroud 77 Strength/)
     expect(reminder).toMatch(/3-socket helms: Mask 23 Strength, Crown 55/)
     expect(reminder).toMatch(/Re-check 75% chance to block with Holy Shield active/)
+    expect(reminder).toMatch(
+      /Re-check 75% chance to block with Holy Shield active after every shield or gear change; Dexterity raises block chance/,
+    )
+    expect(reminder).toMatch(
+      /Strength is only for gear base requirements: move points from Vitality, or from Dexterity once block is capped/,
+    )
   })
 
   it('states the Normal quest point rule once in howToUse instead of a scope field', () => {

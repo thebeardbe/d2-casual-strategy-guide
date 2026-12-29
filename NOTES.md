@@ -636,6 +636,34 @@ exposes existing content plus `list_builds`, `recommend_builds` and
 `plan_party`. The static JSON export is the single source for site, planner
 and MCP.
 
+**Stat rationale and why explanations (2026-12-29, branch `feat/builds-planner`)**
+- `StatPlan` now carries `statRationale` (stat, why, optional derived flag and
+  sources), resolved onto every `BuildLevelPage` as `statRationale`. Each build
+  has four short bullets, one per stat, explaining the choice and the gear or
+  block requirement behind it. The entries are sourced and non-derived, so the
+  UI no longer repeats a derived marker on every bullet.
+- `tools/buildsExport.ts` hoists the identical resolved `statRationale` to the
+  build root in `builds.json` and strips it from exported level pages, matching
+  the `gearGuide` pattern; the UI and resolver still carry it per page. Each
+  build root has one `statRationale` array and none of the 75 level pages or the
+  endgame page do. For `d2r`, `builds.json` went from 5,275,654 bytes raw
+  (425,128 gzip -9) to 4,622,017 bytes raw (296,859 gzip -9); `d2r-rotw` went
+  from 5,276,453 bytes raw (425,365 gzip -9) to 4,622,816 bytes raw (297,086
+  gzip -9).
+- `BuildLevel.tsx` renders a compact Why these stats block in the Stats section
+  after the character stats and stat rule note, on every level page including
+  respec levels. Rationale sources join the page source list.
+- Trap Assassin and Zealot Paladin stat rule descriptions, requirement reminder
+  bullets and endgame stat targets state why each Strength, Dexterity, Vitality
+  and Energy choice is made. The Trap Assassin clarifies that Strength and
+  Dexterity only unlock gear (plus Dexterity block with Stormshield), the
+  baseline Spirit sword and shield route, Long Sword and dual-claw costs, and
+  the Maxroll Hardcore Stormshield path. Its Long Sword reminder now separates
+  the 19 Dexterity points over base 20 from the 7 Strength points over the 48
+  Strength Broad Sword baseline (about 26 points total out of Vitality, which
+  the HC video frames as roughly 20+ stat points). Lam Esen bullet wording is
+  clean and contains no internal source-gap wording.
+
 ## Known rough edges
 
 - `public/examples/*.webp` are screenshots from the video, so a few still include

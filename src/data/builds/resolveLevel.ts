@@ -279,6 +279,10 @@ export function resolveBuildLevel(build: CharacterBuild, level: number): BuildLe
     ...build.overview,
     sources: resolveRefs(sources, build.overview.sources),
   }
+  const statRationale = build.statPlan.statRationale.map((item) => ({
+    ...item,
+    sources: resolveRefs(sources, item.sources),
+  }))
   const baseStats = baseStatsFor(build.classId)
   const characterStats = { ...baseStats }
   addStats(characterStats, stat.statTotals)
@@ -296,6 +300,7 @@ export function resolveBuildLevel(build: CharacterBuild, level: number): BuildLe
   collectSources(pageSources, seen, overview.sources)
   collectSources(pageSources, seen, phase.sources)
   collectSources(pageSources, seen, stat.ruleSources)
+  collectSources(pageSources, seen, statRationale.flatMap((item) => item.sources))
   if (skill.respec) collectSources(pageSources, seen, skill.respec.sources)
   collectSources(pageSources, seen, skill.skillSteps.flatMap((step) => step.sources))
   collectSources(pageSources, seen, gearSet.gear.flatMap((item) => item.sources))
@@ -328,6 +333,7 @@ export function resolveBuildLevel(build: CharacterBuild, level: number): BuildLe
     baseStats,
     characterStats,
     ...(stat.statRuleNote ? { statRuleNote: stat.statRuleNote } : {}),
+    statRationale,
     statRequirementReminder: [...build.statPlan.requirementReminder],
     gear: gearSet.gear,
     currentGear: gearSet.currentGear,

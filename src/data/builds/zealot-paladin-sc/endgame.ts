@@ -245,26 +245,26 @@ export const ENDGAME: BuildEndgame = {
   statTargets: [
     {
       stat: 'Strength',
-      target: 'Enough for your gear. Extra Strength is optional.',
-      note: 'Put only enough points here for gear, then send the rest to Vitality. Maxroll notes extra Strength also boosts Zeal damage.',
+      target: 'Only enough for gear base requirements.',
+      note: 'Strength is only for meeting gear base requirements: put in the minimum for armor, shield and weapon bases, moving points from Vitality only when a base needs more. Maxroll notes extra Strength also adds Zeal damage, but this plan treats Strength as a gear requirement only.',
       sources: [guide(306), maxroll()],
     },
     {
       stat: 'Dexterity',
-      target: 'Enough for 75% chance to block with Holy Shield active.',
-      note: 'Re-check the character screen with Holy Shield on after every shield swap. Three Vitality and two Dexterity per level keeps roughly max block while leveling.',
+      target: 'Enough for 75% chance to block with Holy Shield active, plus gear requirements.',
+      note: 'Dexterity raises block chance, so two points per level after the respec keeps roughly 75% block with Holy Shield active, plus gear requirements such as a Phase Blade at 136 Dexterity. Check the character screen with Holy Shield on after every shield or gear change.',
       sources: [guide(306), guide(315), maxroll()],
     },
     {
       stat: 'Vitality',
       target: 'All remaining points.',
-      note: 'After Strength and max block, put every remaining point into Vitality.',
+      note: 'Vitality is your life pool: after Strength gear requirements and 75% block with Holy Shield, put every remaining point here.',
       sources: [guide(306), maxroll()],
     },
     {
       stat: 'Energy',
       target: 'None planned.',
-      note: 'This build does not put points into Energy.',
+      note: 'No points needed; mana comes from gear and leech, and the respec plan has 0 Energy.',
       sources: [guide(306), maxroll()],
     },
   ],

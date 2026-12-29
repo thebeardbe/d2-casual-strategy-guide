@@ -2,9 +2,7 @@ import type { VersionId } from '../../lib/version'
 import type { ClassId } from '../runes/types'
 import type { GearGuide, GearPriority, ResolvedGearGuide, ResolvedGearPriority } from './gearGuideTypes'
 export type { GearGuide, GearPriority, ResolvedGearGuide, ResolvedGearPriority } from './gearGuideTypes'
-
 export type BuildMode = 'softcore' | 'hardcore'
-
 export interface BuildPhase {
   id: string
   fromLevel: number
@@ -100,7 +98,15 @@ export interface StatRule {
   sources: SourceRef[]
 }
 
+export interface StatRationale {
+  stat: string
+  why: string
+  derived?: boolean
+  sources: SourceRef[]
+}
+
 export interface StatPlan {
+  statRationale: StatRationale[]
   early: StatRule[]
   respecLevel: number
   respecAllocation: StatAllocation
@@ -303,8 +309,6 @@ export interface ResolvedLevelNote extends Omit<LevelNote, 'sources'> {
 export interface ResolvedBuildPhase extends Omit<BuildPhase, 'sources'> {
   sources: ResolvedSourceRef[]
 }
-
-
 export interface ResolvedBuildOverview extends Omit<BuildOverview, 'sources'> {
   sources: ResolvedSourceRef[]
 }
@@ -348,6 +352,7 @@ export interface BuildLevelPage {
   /** Class base stats plus stat points spent so far. */
   characterStats: StatAllocation
   statRuleNote?: string
+  statRationale: ResolveSources<StatRationale>[]
   statRequirementReminder: string[]
   gear: ResolvedGearMilestone[]
   currentGear: ResolvedGearMilestone[]
@@ -378,7 +383,6 @@ type ResolveSources<T> = T extends SourceRef
       : T
 
 export type ResolvedBuildEndgame = ResolveSources<BuildEndgame>
-
 export interface BuildEndgamePage {
   buildId: string
   buildName: string

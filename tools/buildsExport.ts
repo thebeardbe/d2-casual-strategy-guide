@@ -25,7 +25,7 @@ function pageUrl(version: VersionId, buildId: string, page: string): string {
   return `${SITE_URL}/#/${version}/builds/${buildId}/${page}`
 }
 
-const GUIDE_FIELDS = ['gearGuide', 'gearPriorities', 'scepters', 'scepterSources'] as const
+const GUIDE_FIELDS = ['gearGuide', 'gearPriorities', 'scepters', 'scepterSources', 'statRationale'] as const
 type GuideField = (typeof GUIDE_FIELDS)[number]
 
 function withoutGearGuide<T extends object>(page: T): Omit<T, GuideField> {
@@ -65,8 +65,10 @@ function exportBuild(build: CharacterBuild, version: VersionId) {
   const levels: Array<
     Omit<BuildLevelPage, GuideField> & { url: string }
   > = []
+  let statRationale: BuildLevelPage['statRationale'] = []
   for (let level = 1; level <= build.lastLevel; level += 1) {
     const page = resolveBuildLevel(build, level)
+    if (level === 1) statRationale = page.statRationale
     levels.push({
       ...withoutGearGuide(page),
       url: pageUrl(version, build.id, String(level)),
@@ -90,6 +92,7 @@ function exportBuild(build: CharacterBuild, version: VersionId) {
     gearPriorities: gearGuide.gearPriorities,
     scepters: gearGuide.scepters,
     scepterSources: gearGuide.scepterSources,
+    statRationale,
     lastLevel: build.lastLevel,
     url: buildUrl(version, build.id),
     sources: build.sources.map((source) => ({ ...source })),

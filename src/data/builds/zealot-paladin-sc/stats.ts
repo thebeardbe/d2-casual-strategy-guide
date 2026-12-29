@@ -2,6 +2,28 @@ import type { StatPlan } from '../types'
 import { SOURCE, src } from './sources'
 
 export const STAT_PLAN: StatPlan = {
+  statRationale: [
+    {
+      stat: 'Strength',
+      why: 'Only to meet gear base requirements. Base 25 Strength covers early gear; move points from Vitality only when a base needs more Strength, and Maxroll notes extra Strength also adds Zeal damage, but this plan stops at gear.',
+      sources: [src(SOURCE.zealotGuide, 306), src(SOURCE.maxrollZealot), src(SOURCE.maxrollLeveling), src(SOURCE.d2data)],
+    },
+    {
+      stat: 'Dexterity',
+      why: 'Dexterity raises block chance, so two points per level after the level 30 respec keeps about 75% block with Holy Shield active. It also meets gear requirements such as a Phase Blade at 136 Dexterity; check the character screen with Holy Shield on.',
+      sources: [src(SOURCE.zealotGuide, 306), src(SOURCE.zealotGuide, 315), src(SOURCE.maxrollZealot), src(SOURCE.d2data)],
+    },
+    {
+      stat: 'Vitality',
+      why: 'Vitality is your life pool. After meeting Strength gear requirements and 75% block with Holy Shield, put all spare points here.',
+      sources: [src(SOURCE.zealotGuide, 306), src(SOURCE.maxrollZealot)],
+    },
+    {
+      stat: 'Energy',
+      why: 'No points needed. Mana comes from gear and leech, and the respec plan has 0 Energy.',
+      sources: [src(SOURCE.zealotGuide, 306), src(SOURCE.maxrollZealot)],
+    },
+  ],
   early: [
     {
       id: 'early-scimitar-dexterity',
@@ -9,7 +31,7 @@ export const STAT_PLAN: StatPlan = {
       toLevel: 2,
       allocation: { strength: 0, dexterity: 1, vitality: 4, energy: 0 },
       description:
-        'Level 2: put one point into Dexterity to equip a Scimitar. Put the other four into Vitality.',
+        'Level 2: put one point into Dexterity to equip a Scimitar (21 Dexterity with the base 20). Put the other four into Vitality for life.',
       derived: true,
       sources: [src(SOURCE.paladinLeveling, 373), src(SOURCE.zealotGuide, 306)],
     },
@@ -19,7 +41,7 @@ export const STAT_PLAN: StatPlan = {
       toLevel: 29,
       allocation: { strength: 0, dexterity: 0, vitality: 5, energy: 0 },
       description:
-        'Levels 3-29: put all five points into Vitality each level. Leave Strength alone for now; the only early Dexterity point is for the Scimitar.',
+        'Levels 3-29: put all five points into Vitality each level for life. Leave Strength alone until a gear base needs it; the only early Dexterity point is for the Scimitar.',
       derived: true,
       sources: [
         src(SOURCE.paladinLeveling, 373),
@@ -33,7 +55,7 @@ export const STAT_PLAN: StatPlan = {
       toLevel: 25,
       allocation: { strength: 0, dexterity: 0, vitality: 5, energy: 0 },
       description:
-        "At level 25, Lam Esen's Tome gives 5 stat points to spend. Put them into Vitality with your other early points; they show from level 25 through 29 and carry into the level 30 respec.",
+        "At level 25, Lam Esen's Tome gives 5 stat points to spend. Put them into Vitality for life with your other early points; they show from level 25 through 29 and carry into the level 30 respec.",
       derived: true,
       sources: [src(SOURCE.normal, 6796)],
     },
@@ -41,7 +63,7 @@ export const STAT_PLAN: StatPlan = {
   respecLevel: 30,
   respecAllocation: { strength: 0, dexterity: 58, vitality: 92, energy: 0 },
   respecNote:
-    "The level 30 respec resets stats and gives 150 points to reallocate: all level-up points plus the 5 from Lam Esen's Tome. The 3 Vitality / 2 Dexterity pattern shows as 58 Dexterity and 92 Vitality; take only enough Strength for gear and Dexterity for 75% block with Holy Shield on, then put the rest into Vitality.",
+    "The level 30 respec resets stats and gives 150 points to reallocate: all level-up points plus the 5 from Lam Esen's Tome. The 3 Vitality / 2 Dexterity pattern shows as 58 Dexterity and 92 Vitality; take only enough Strength for gear base requirements, Dexterity for 75% block with Holy Shield on because Dexterity raises block chance, then put the rest into Vitality for life. No points go into Energy; mana comes from gear and leech.",
   respecSources: [
     src(SOURCE.zealotGuide, 306),
     src(SOURCE.zealotGuide, 318),
@@ -54,7 +76,7 @@ export const STAT_PLAN: StatPlan = {
       toLevel: 75,
       allocation: { strength: 0, dexterity: 2, vitality: 3, energy: 0 },
       description:
-        'Levels 30-75: put three points into Vitality and two into Dexterity each level. This keeps roughly max block with Holy Shield on; adjust for gear Strength requirements at the milestones.',
+        'Levels 30-75: put three points into Vitality and two into Dexterity each level. Dexterity raises block chance, so this keeps roughly max block with Holy Shield on while Vitality builds your life pool; adjust Strength and Dexterity for gear requirements at the milestones and check the character screen with Holy Shield active.',
       derived: true,
       sources: [
         src(SOURCE.zealotGuide, 315),
@@ -85,7 +107,7 @@ export const STAT_PLAN: StatPlan = {
     '3-socket helms: Mask 23 Strength, Crown 55, Great Helm 63, Winged Helm 115.',
     'Phase Blade: 25 Strength and 136 Dexterity, level 54.',
     'Other weapon bases: Crystal Sword 43 Strength, Broad Sword 48 Strength, Long Sword 55 Strength and 39 Dexterity.',
-    'Move points from Vitality, or from Dexterity once block is capped, whenever a gear base needs more Strength.',
-    'Re-check 75% chance to block with Holy Shield active after every shield change.',
+    'Strength is only for gear base requirements: move points from Vitality, or from Dexterity once block is capped, whenever a gear base needs more Strength.',
+    'Re-check 75% chance to block with Holy Shield active after every shield or gear change; Dexterity raises block chance.',
   ],
 }

@@ -2,32 +2,17 @@ import type { BuildLevelPage, SkillTree, StatAllocation } from '../data/builds/t
 import { questPointStatement, skillPointSummary } from '../data/builds/levelActions'
 import { CLASS_LABELS } from '../data/runes/classes'
 import type { VersionId } from '../lib/version'
-import {
-  BuildRunewordLink,
-  DifficultyLabel,
-  GearSlotLabel,
-  SourceRefList,
-} from './BuildShared'
+import { BuildRunewordLink, DifficultyLabel, GearSlotLabel, SourceRefList } from './BuildShared'
 import { GearGuide } from './GearGuide'
 
-const SKILL_TREE_LABELS: Record<SkillTree, string> = {
-  combat: 'Combat',
-  offensive: 'Offensive',
-  defensive: 'Defensive',
-}
+const SKILL_TREE_LABELS: Record<SkillTree, string> = { combat: 'Combat', offensive: 'Offensive', defensive: 'Defensive' }
 
 const STAT_ENTRIES: { key: keyof StatAllocation; label: string }[] = [
-  { key: 'strength', label: 'Strength' },
-  { key: 'dexterity', label: 'Dexterity' },
-  { key: 'vitality', label: 'Vitality' },
-  { key: 'energy', label: 'Energy' },
+  { key: 'strength', label: 'Strength' }, { key: 'dexterity', label: 'Dexterity' },
+  { key: 'vitality', label: 'Vitality' }, { key: 'energy', label: 'Energy' },
 ]
 
-interface BuildLevelProps {
-  version: VersionId
-  page: BuildLevelPage
-  lastLevel: number
-}
+interface BuildLevelProps { version: VersionId; page: BuildLevelPage; lastLevel: number }
 
 interface StatBoxProps {
   title: string
@@ -164,6 +149,19 @@ export function BuildLevel({ version, page, lastLevel }: BuildLevelProps) {
           Character stats are your {CLASS_LABELS[page.classId]} base stats plus planned points spent so far.
         </p>
         {showStatRule && <p className="build-note">{page.statRuleNote}</p>}
+        {page.statRationale.length > 0 && (
+          <div className="build-stat-rationale">
+            <h3 className="build-minor-heading">Why these stats</h3>
+            <ul className="build-stat-rationale__list">
+              {page.statRationale.map((item) => (
+                <li key={item.stat}>
+                  <strong>{item.stat}:</strong> {item.why}
+                  {item.derived && <span className="build-flag"> (derived)</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
 
       {hasGearSection && (
