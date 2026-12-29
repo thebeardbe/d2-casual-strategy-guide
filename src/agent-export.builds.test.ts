@@ -16,33 +16,42 @@ import {
 const SITE_URL = 'https://diablo2.strategy-guide.net'
 const ALL_BUILD_IDS = [
   'charged-strike-javazon-sc',
+  'elemental-bowazon-sc',
   'javazon-sc',
   'bowazon-sc',
   'blade-assassin-sc',
+  'kicksin-assassin-sc',
   'martial-arts-assassin-sc',
   'trapsin-sc',
   'trapsin-hc',
+  'frenzy-barbarian-sc',
   'throw-barbarian-sc',
   'warcry-barbarian-sc',
   'whirlwind-barbarian-sc',
   'fire-druid-sc',
   'fury-druid-sc',
+  'summon-druid-sc',
   'wind-druid-sc',
   'bone-necromancer-sc',
+  'mage-summon-necromancer-sc',
   'poison-nova-necromancer-sc',
   'summon-necromancer-sc',
   'fist-of-heavens-paladin-sc',
   'hammerdin-paladin-sc',
+  'smiter-paladin-sc',
   'zealot-paladin-sc',
   'blizzard-sorceress-sc',
   'lightning-sorceress-sc',
   'meteorb-sorceress-sc',
+  'nova-sorceress-sc',
   'abyss-warlock-sc',
+  'blood-boil-warlock-sc',
   'echoing-strike-warlock-sc',
   'summoner-warlock-sc',
 ]
 const D2R_EXCLUDED_BUILD_IDS = new Set([
   'abyss-warlock-sc',
+  'blood-boil-warlock-sc',
   'echoing-strike-warlock-sc',
   'summoner-warlock-sc',
 ])
@@ -166,9 +175,9 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
     }
   })
 
-  it('keeps builds.json within the 40-80 MB raw sanity bounds', () => {
+  it('keeps builds.json within the 40-120 MB raw sanity bounds', () => {
     const byteLength = new TextEncoder().encode(raw).length
-    expect(byteLength, `${version} builds.json raw bytes upper bound`).toBeLessThan(80_000_000)
+    expect(byteLength, `${version} builds.json raw bytes upper bound`).toBeLessThan(120_000_000)
     if (EXPECTED_BUILD_COUNTS[version] > 0) {
       expect(byteLength, `${version} builds.json raw bytes lower bound`).toBeGreaterThan(40_000_000)
     }

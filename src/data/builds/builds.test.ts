@@ -11,34 +11,43 @@ import { runewordsForVersion } from '../runes/runewords'
 
 const EXPECTED_BUILD_IDS = [
   'charged-strike-javazon-sc',
+  'elemental-bowazon-sc',
   'javazon-sc',
   'bowazon-sc',
   'blade-assassin-sc',
+  'kicksin-assassin-sc',
   'martial-arts-assassin-sc',
   'trapsin-sc',
   'trapsin-hc',
+  'frenzy-barbarian-sc',
   'throw-barbarian-sc',
   'warcry-barbarian-sc',
   'whirlwind-barbarian-sc',
   'fire-druid-sc',
   'fury-druid-sc',
+  'summon-druid-sc',
   'wind-druid-sc',
   'bone-necromancer-sc',
+  'mage-summon-necromancer-sc',
   'poison-nova-necromancer-sc',
   'summon-necromancer-sc',
   'fist-of-heavens-paladin-sc',
   'hammerdin-paladin-sc',
+  'smiter-paladin-sc',
   'zealot-paladin-sc',
   'blizzard-sorceress-sc',
   'lightning-sorceress-sc',
   'meteorb-sorceress-sc',
+  'nova-sorceress-sc',
   'abyss-warlock-sc',
+  'blood-boil-warlock-sc',
   'echoing-strike-warlock-sc',
   'summoner-warlock-sc',
 ] as const
 
 const D2R_EXCLUDED_BUILD_IDS = [
   'abyss-warlock-sc',
+  'blood-boil-warlock-sc',
   'echoing-strike-warlock-sc',
   'summoner-warlock-sc',
 ] as const
@@ -50,6 +59,13 @@ const EXPECTED_BUILD_METADATA = [
   {
     id: 'charged-strike-javazon-sc',
     name: 'Charged Strike Javazon',
+    classId: 'amazon',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'elemental-bowazon-sc',
+    name: 'Elemental Bowazon',
     classId: 'amazon',
     mode: 'softcore',
     versions: ['d2r', 'd2r-rotw'],
@@ -76,6 +92,13 @@ const EXPECTED_BUILD_METADATA = [
     versions: ['d2r', 'd2r-rotw'],
   },
   {
+    id: 'kicksin-assassin-sc',
+    name: 'Kicksin Assassin',
+    classId: 'assassin',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
     id: 'martial-arts-assassin-sc',
     name: 'Martial Arts Assassin',
     classId: 'assassin',
@@ -94,6 +117,13 @@ const EXPECTED_BUILD_METADATA = [
     name: 'Trap Assassin',
     classId: 'assassin',
     mode: 'hardcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'frenzy-barbarian-sc',
+    name: 'Frenzy Barbarian',
+    classId: 'barbarian',
+    mode: 'softcore',
     versions: ['d2r', 'd2r-rotw'],
   },
   {
@@ -132,6 +162,13 @@ const EXPECTED_BUILD_METADATA = [
     versions: ['d2r', 'd2r-rotw'],
   },
   {
+    id: 'summon-druid-sc',
+    name: 'Summon Druid',
+    classId: 'druid',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
     id: 'wind-druid-sc',
     name: 'Wind Druid',
     classId: 'druid',
@@ -141,6 +178,13 @@ const EXPECTED_BUILD_METADATA = [
   {
     id: 'bone-necromancer-sc',
     name: 'Bone Necromancer',
+    classId: 'necromancer',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'mage-summon-necromancer-sc',
+    name: 'Mage Summon Necromancer',
     classId: 'necromancer',
     mode: 'softcore',
     versions: ['d2r', 'd2r-rotw'],
@@ -174,6 +218,13 @@ const EXPECTED_BUILD_METADATA = [
     versions: ['d2r', 'd2r-rotw'],
   },
   {
+    id: 'smiter-paladin-sc',
+    name: 'Smiter Paladin',
+    classId: 'paladin',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
     id: 'zealot-paladin-sc',
     name: 'Zealot Paladin',
     classId: 'paladin',
@@ -202,8 +253,22 @@ const EXPECTED_BUILD_METADATA = [
     versions: ['d2r', 'd2r-rotw'],
   },
   {
+    id: 'nova-sorceress-sc',
+    name: 'Nova Sorceress',
+    classId: 'sorceress',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
     id: 'abyss-warlock-sc',
     name: 'Abyss Warlock',
+    classId: 'warlock',
+    mode: 'softcore',
+    versions: ['d2r-rotw'],
+  },
+  {
+    id: 'blood-boil-warlock-sc',
+    name: 'Blood Boil Warlock',
     classId: 'warlock',
     mode: 'softcore',
     versions: ['d2r-rotw'],
@@ -261,10 +326,10 @@ describe('build data catalog', () => {
     expect(build?.lastLevel).toBe(75)
   })
 
-  it('registers all 25 builds in catalog order with their metadata', () => {
+  it('registers all 33 builds in catalog order with their metadata', () => {
     expect(BUILDS.map((build) => build.id)).toEqual([...EXPECTED_BUILD_IDS])
-    expect(BUILDS).toHaveLength(25)
-    expect(BUILDS.map((build) => build.mode).filter((mode) => mode === 'softcore')).toHaveLength(24)
+    expect(BUILDS).toHaveLength(33)
+    expect(BUILDS.map((build) => build.mode).filter((mode) => mode === 'softcore')).toHaveLength(32)
     expect(BUILDS.map((build) => build.mode).filter((mode) => mode === 'hardcore')).toHaveLength(1)
     for (const expected of EXPECTED_BUILD_METADATA) {
       const build = BUILDS.find((entry) => entry.id === expected.id)
@@ -275,6 +340,26 @@ describe('build data catalog', () => {
       expect(build?.versions, `${expected.id} versions`).toEqual([...expected.versions])
       expect(build?.lastLevel, `${expected.id} lastLevel`).toBe(75)
     }
+  })
+
+  it('registers four builds for each of the eight classes', () => {
+    const expectedClassCounts: Record<string, number> = {
+      amazon: 4,
+      assassin: 5,
+      barbarian: 4,
+      druid: 4,
+      necromancer: 4,
+      paladin: 4,
+      sorceress: 4,
+      warlock: 4,
+    }
+    for (const [classId, expectedCount] of Object.entries(expectedClassCounts)) {
+      expect(
+        BUILDS.filter((build) => build.classId === classId).length,
+        `${classId} build count`,
+      ).toBe(expectedCount)
+    }
+    expect(BUILDS).toHaveLength(Object.values(expectedClassCounts).reduce((a, b) => a + b, 0))
   })
 
   it('finds builds case-insensitively and returns undefined for unknown ids', () => {
@@ -299,8 +384,8 @@ describe('build data catalog', () => {
     expect(buildsForVersion('d2r-rotw').map((build) => build.id)).toEqual([
       ...EXPECTED_BUILD_IDS,
     ])
-    expect(buildsForVersion('d2r')).toHaveLength(22)
-    expect(buildsForVersion('d2r-rotw')).toHaveLength(25)
+    expect(buildsForVersion('d2r')).toHaveLength(29)
+    expect(buildsForVersion('d2r-rotw')).toHaveLength(33)
     for (const id of D2R_EXCLUDED_BUILD_IDS) {
       expect(buildsForVersion('d2r').some((build) => build.id === id), `${id} excluded from d2r`).toBe(false)
       expect(buildsForVersion('d2r-rotw').some((build) => build.id === id), `${id} included in d2r-rotw`).toBe(true)

@@ -1,0 +1,238 @@
+import type { BuildMilestones, GearMilestone, LevelNote, ShopWindow } from '../types'
+import { SOURCE, src } from './sources'
+import { uniqueSetRequirement } from '../uniqueSetRequirements'
+
+const leveling = () => src(SOURCE.maxrollLeveling)
+const maxroll = () => src(SOURCE.maxrollNova)
+const normal = (at: number) => src(SOURCE.normal, at)
+const nightmare = (at: number) => src(SOURCE.nightmare, at)
+const hell = (at: number) => src(SOURCE.hell, at)
+const guide = (at: number) => src(SOURCE.lightningGuide, at)
+const d2data = () => src(SOURCE.d2data)
+
+const gear: GearMilestone[] = [
+  {
+    level: 63,
+    slot: 'body',
+    item: 'Chains of Honor',
+    base: '4-socket Dusk Shroud',
+    runewordId: 'chains-of-honor',
+    runes: 'Dol + Um + Ber + Ist',
+    sockets: 4,
+    requirement: 'Dusk Shroud base: 77 Str / level 49; Chains of Honor requires level 63',
+    requiredStrength: 77,
+    note: '+2 skills, +20 Strength, 65 all res, 8% damage reduction and 25% magic find.',
+    sources: [maxroll(), d2data()],
+  },
+  {
+    level: 63,
+    slot: 'merc-weapon',
+    item: 'Infinity',
+    base: '4-socket Thresher',
+    runewordId: 'infinity',
+    runes: 'Ber + Mal + Ber + Ist',
+    sockets: 4,
+    requirement: 'Thresher base: 152 Str / 118 Dex / level 53; Infinity requires level 63',
+    requiredStrength: 152,
+    requiredDexterity: 118,
+    statCheck: 'Mercenary item: the Thresher base needs 152 Strength and 118 Dexterity at level 53 on the mercenary, and Infinity requires level 63. A self-wield Scythe needs 41 Strength and 41 Dexterity on your Sorceress.',
+    note: 'Level 12 Conviction gives -45 to 55% enemy lightning resistance and breaks most lightning immunities; Giant Thresher 188 Strength and 140 Dexterity at level 66 is the top mercenary base.',
+    sources: [maxroll(), d2data()],
+  },
+  {
+    level: 64,
+    slot: 'boots',
+    item: 'Sandstorm Trek',
+    base: 'Scarabshell Boots',
+    requirement: 'Scarabshell Boots base: 91 Str / level 49; Sandstorm Trek requires level 64',
+    requiredStrength: 91,
+    note: '20% FHR and faster run/walk, +10 to 15 Strength and Vitality, and 40 to 70 poison res.',
+    sources: [maxroll(), d2data()],
+  },
+  {
+    level: 67,
+    slot: 'amulet',
+    item: "Mara's Kaleidoscope",
+    ...uniqueSetRequirement("Mara's Kaleidoscope"),
+    note: '+2 skills, 20 to 30 all res and +5 to all stats.',
+    sources: [maxroll(), d2data()],
+  },
+  {
+    level: 67,
+    slot: 'amulet',
+    item: "Tal Rasha's Adjudication",
+    requirement: "Amulet base: no Strength or Dexterity requirement; Tal Rasha's Adjudication requires level 67",
+    requiredStrength: 0,
+    requiredDexterity: 0,
+    optional: true,
+    note: '+2 sorceress skills, 33 lightning res, 50 life and 42 mana.',
+    sources: [maxroll(), d2data()],
+  },
+  {
+    level: 70,
+    slot: 'charms',
+    item: 'Annihilus',
+    ...uniqueSetRequirement('Annihilus'),
+    note: '+1 skills, 10 to 20 all stats and resistances, and 5 to 10% experience.',
+    sources: [maxroll(), d2data()],
+  },
+  {
+    level: 71,
+    slot: 'belt',
+    item: "Gheed's Wager",
+    base: 'Troll Belt',
+    requirement: "Troll Belt base: 151 Str / level 62; Gheed's Wager requires level 71",
+    requiredStrength: 151,
+    optional: true,
+    statCheck: 'Optional: needs 151 Strength. The plan reaches 152 total Strength at level 73, so wait two levels or use another belt.',
+    note: '10 to 20% FCR, FHR and faster run/walk, 5 to 15 all res and magic pierce.',
+    sources: [maxroll(), d2data()],
+  },
+  {
+    level: 72,
+    slot: 'weapon',
+    item: "Eschuta's Temper",
+    base: 'Eldritch Orb',
+    requirement: "Eldritch Orb base: 0 Str / 0 Dex / level 50; Eschuta's Temper requires level 72",
+    requiredStrength: 0,
+    requiredDexterity: 0,
+    note: '+1 to 3 sorceress skills, 40% FCR, +10 to 20% lightning damage and +20 to 30 Energy.',
+    sources: [maxroll(), d2data()],
+  },
+  {
+    level: 73,
+    slot: 'helm',
+    item: 'Veil of Steel',
+    ...uniqueSetRequirement('Veil of Steel'),
+    optional: true,
+    statCheck: 'Optional: 192 Strength is off-plan because the plan ends at 156 Strength. Skip it unless you respec for Strength.',
+    note: '+2 skills, +15 Strength and Vitality, 50 all res and 15 to 25% damage reduction.',
+    sources: [maxroll(), d2data()],
+  },
+  {
+    level: 73,
+    slot: 'offhand',
+    item: 'Stormshield',
+    ...uniqueSetRequirement('Stormshield'),
+    optional: true,
+    statCheck: 'Optional: needs 156 Strength. The plan reaches 156 at level 74; this is the Hardcore and swap shield.',
+    note: '35% damage reduction, 25 or 35% block, cold res 60 and lightning res 25.',
+    sources: [maxroll(), d2data()],
+  },
+  {
+    level: 74,
+    slot: 'offhand',
+    item: 'Spirit Monarch',
+    base: '4-socket Monarch',
+    runewordId: 'spirit',
+    runes: 'Tal + Thul + Ort + Amn',
+    sockets: 4,
+    requirement: '4-socket Monarch base: 156 Str / level 54; Spirit requires level 25',
+    requiredStrength: 156,
+    derived: true,
+    note: 'Second Spirit gives +2 skills, 25 to 35% FCR, 55% FHR, +22 Vitality, +89 to 112 mana and 35 cold, lightning and poison res; the plan reaches 156 Strength at level 74.',
+    sources: [maxroll(), guide(264), d2data()],
+  },
+  {
+    level: 75,
+    slot: 'body',
+    item: "Ormus' Robes",
+    base: 'Dusk Shroud',
+    requirement: "Dusk Shroud base: 77 Str / level 49; Ormus' Robes requires level 75",
+    requiredStrength: 77,
+    note: '+3 to a random sorceress skill, 20% FCR and +10 to 15% lightning damage.',
+    sources: [maxroll(), d2data()],
+  },
+  {
+    level: 75,
+    slot: 'charms',
+    item: 'Crack of the Heavens',
+    ...uniqueSetRequirement('Crack of the Heavens'),
+    note: 'Sets lightning immunity to 95% lightning res and gives -70 to -90 lightning res; then -x% enemy lightning resistance applies and Conviction applies at one fifth.',
+    sources: [maxroll(), d2data()],
+  },
+  {
+    level: 75,
+    slot: 'charms',
+    item: 'Hellfire Torch',
+    ...uniqueSetRequirement('Hellfire Torch'),
+    note: '+3 sorceress skills, 10 to 20 all stats and resistances.',
+    sources: [maxroll(), d2data()],
+  },
+]
+
+const shops: ShopWindow[] = []
+
+const notes: LevelNote[] = [
+  {
+    level: 63,
+    title: 'Ancients immunities',
+    text: 'Korlic is always cold immune, Talic always fire immune and Madawc always lightning immune, and each can roll one extra immunity. Drop a town portal and reset them if the affixes are not survivable, and let the mercenary kill Madawc while you avoid Talic\'s Whirlwind.',
+    sources: [leveling(), nightmare(4067), hell(3755), hell(4067)],
+  },
+  {
+    level: 63,
+    title: 'Softcore has no block target',
+    text: 'Strength and Dexterity only unlock gear and block, never Nova damage. Softcore keeps base 25 Dexterity and spends nothing on block; Hardcore builds 75% chance to block with Stormshield and an Eld rune.',
+    sources: [maxroll(), normal(102), d2data()],
+  },
+  {
+    level: 65,
+    title: 'Chaos Sanctuary seal bosses',
+    text: 'Check each seal boss for lightning immune or lightning enchanted, pull packs into cleared space one at a time, and use Telekinesis on the seals. If Infector of Souls or Lord de Seis rolls lightning immune, reset the area or take a Hydra or Frozen Orb hybrid respec.',
+    sources: [maxroll(), hell(2446), hell(2480), hell(3004), hell(3057)],
+  },
+  {
+    level: 68,
+    title: 'Hell Chaos is low at 63',
+    text: 'MrLlama says a level 63 character in Hell Chaos is low and recommends farming a Heart of the Oak and reaching the mid or high 70s first.',
+    sources: [hell(2806)],
+  },
+  {
+    level: 69,
+    title: 'Energy Shield is not a leveling skill here',
+    text: 'MrLlama skips Energy Shield through Normal because it needs points he does not have yet, and Maxroll targets it only with the Standard and Magic Find variants. Do not switch without Telekinesis and a real mana pool.',
+    sources: [maxroll(), normal(5765), normal(5776), normal(5809), hell(320)],
+  },
+  {
+    level: 70,
+    title: 'Self-wield Infinity Scythe is two-handed',
+    text: 'There is no off-hand Spirit Monarch in that setup, so the Monarch belongs to one-hand setups such as Spirit sword, Crescent Moon, Heart of the Oak, Oculus or Eschuta. A Scythe needs 41 Strength and 41 Dexterity.',
+    derived: true,
+    sources: [maxroll(), d2data()],
+  },
+  {
+    level: 72,
+    title: 'Strength and Dexterity never scale Nova damage',
+    text: 'Strength and Dexterity only unlock gear and block. 156 Strength is for a Spirit Monarch, 41 Strength and 41 Dexterity is for a Scythe, and Crystal Sword, Broad Sword and all orbs need 0 Dexterity.',
+    sources: [maxroll(), d2data(), normal(85), normal(89), normal(102)],
+  },
+  {
+    level: 74,
+    title: 'Hellforge and Cows are the rune and base stops',
+    text: 'Normal Hellforge wants Amn, Thul and Ort early, and Normal Cows find a white sword base. Hell Countess and Hell Cows supply Ko, Pul, Monarch and elite polearm bases.',
+    sources: [normal(4701), hell(933), hell(1081), normal(5619)],
+  },
+  {
+    level: 75,
+    title: 'Magic Find is its own variant',
+    text: 'Maxroll says the Magic Find variant reaches above 300% magic find with Small Charms of Good Luck plus mana or resistances and an Ist in the armor instead of a Rainbow Facet. No specific socket plan is shown.',
+    sources: [maxroll()],
+  },
+  {
+    level: 75,
+    title: 'Hybrid prerequisites are easy to miss',
+    text: 'Hydra needs Fire Bolt 1, Fire Ball 1 and Enchant 1; Frozen Orb needs Ice Bolt, Ice Blast, Glacial Spike, Frost Nova and Blizzard. The Maxroll variant lists do not name these prerequisite points.',
+    derived: true,
+    sources: [maxroll(), d2data()],
+  },
+  {
+    level: 75,
+    title: 'Endgame quest points',
+    text: 'The level pages end on 78 skill points at level 75. The 8 Nightmare and Hell quest skill points and the 10 Nightmare and Hell Lam Esen stat points belong on the Endgame page.',
+    derived: true,
+    sources: [maxroll(), leveling(), d2data()],
+  },
+]
+
+export const LATE_MILESTONES: BuildMilestones = { gear, shops, farms: [], quests: [], notes }

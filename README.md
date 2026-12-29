@@ -211,26 +211,31 @@ stored version.
 ### Character Planner
 
 The Character Planner is available in D2R and D2R Reign of the Warlock, the
-versions that have builds. There are 25 builds total: 24 softcore builds, three
+versions that have builds. There are 33 builds total: 32 softcore builds, four
 per class (Amazon: Charged Strike Javazon `charged-strike-javazon-sc`,
-Lightning Fury Javazon `javazon-sc` and Physical Bowazon `bowazon-sc`;
-Assassin: Blade Assassin `blade-assassin-sc`, Martial Arts Assassin
-`martial-arts-assassin-sc` and Trap Assassin `trapsin-sc`; Barbarian: Throw
-Barbarian `throw-barbarian-sc`, Warcry Singer Barbarian `warcry-barbarian-sc`
-and Whirlwind Barbarian `whirlwind-barbarian-sc`; Druid: Fire Druid
-`fire-druid-sc`, Fury Druid `fury-druid-sc` and Wind Druid `wind-druid-sc`;
-Necromancer: Bone Necromancer `bone-necromancer-sc`, Poison Nova Necromancer
+Elemental Bowazon `elemental-bowazon-sc`, Lightning Fury Javazon `javazon-sc`
+and Physical Bowazon `bowazon-sc`; Assassin: Blade Assassin
+`blade-assassin-sc`, Kicksin Assassin `kicksin-assassin-sc`, Martial Arts
+Assassin `martial-arts-assassin-sc` and Trap Assassin `trapsin-sc`; Barbarian:
+Frenzy Barbarian `frenzy-barbarian-sc`, Throw Barbarian `throw-barbarian-sc`,
+Warcry Singer Barbarian `warcry-barbarian-sc` and Whirlwind Barbarian
+`whirlwind-barbarian-sc`; Druid: Fire Druid `fire-druid-sc`, Fury Druid
+`fury-druid-sc`, Summon Druid `summon-druid-sc` and Wind Druid `wind-druid-sc`;
+Necromancer: Bone Necromancer `bone-necromancer-sc`, Mage Summon Necromancer
+`mage-summon-necromancer-sc`, Poison Nova Necromancer
 `poison-nova-necromancer-sc` and Summon Necromancer `summon-necromancer-sc`;
 Paladin: Fist of Heavens Paladin `fist-of-heavens-paladin-sc`, Hammerdin
-Paladin `hammerdin-paladin-sc` and Zealot Paladin `zealot-paladin-sc`;
-Sorceress: Blizzard Sorceress `blizzard-sorceress-sc`, Lightning Sorceress
-`lightning-sorceress-sc` and Meteorb Sorceress `meteorb-sorceress-sc`; Warlock:
-Abyss Warlock `abyss-warlock-sc`, Echoing Strike Warlock
+Paladin `hammerdin-paladin-sc`, Smiter Paladin `smiter-paladin-sc` and Zealot
+Paladin `zealot-paladin-sc`; Sorceress: Blizzard Sorceress
+`blizzard-sorceress-sc`, Lightning Sorceress `lightning-sorceress-sc`, Meteorb
+Sorceress `meteorb-sorceress-sc` and Nova Sorceress `nova-sorceress-sc`;
+Warlock: Abyss Warlock `abyss-warlock-sc`, Blood Boil Warlock
+`blood-boil-warlock-sc`, Echoing Strike Warlock
 `echoing-strike-warlock-sc` and Summoner Warlock `summoner-warlock-sc`, all
-three in Reign of the Warlock only), plus the existing Hardcore Trap Assassin
-(`trapsin-hc`). D2R includes the 21 softcore builds available without the
-Warlocks and the Hardcore Trap Assassin (22 builds); D2R Reign of the Warlock
-adds the three Warlocks (25 builds). LoD and PD2 have no builds. It adds a Builds nav link and
+four in Reign of the Warlock only), plus the existing Hardcore Trap Assassin
+(`trapsin-hc`). D2R includes the 28 softcore builds available without the
+Warlocks and the Hardcore Trap Assassin (29 builds); D2R Reign of the Warlock
+adds the four Warlocks (33 builds). LoD and PD2 have no builds. It adds a Builds nav link and
 a Character Planner destination card only when
 `buildsForVersion(version).length > 0`. The builds overview at
 `#/<version>/builds` shows build cards with All, Softcore and Hardcore mode
@@ -305,17 +310,20 @@ from the same data and helpers the site renders. Every version id (`lod`, `d2r`,
 - `/data/<version>/bases.json`: item guides, base notes, item kinds, and the
   socket guide data for the version.
 - `/data/<version>/builds.json`: Character Planner build data for the version.
-  D2R includes the 21 softcore builds available without the Warlocks and the
-  Hardcore Trap Assassin (22 builds); D2R RotW includes all 25 builds, adding
-  the softcore Abyss Warlock, Echoing Strike Warlock and Summoner Warlock. The
-  24 softcore builds cover three per class: Charged Strike Javazon, Lightning
-  Fury Javazon, Physical Bowazon, Blade Assassin, Martial Arts Assassin, Trap
-  Assassin, Throw Barbarian, Warcry Singer Barbarian, Whirlwind Barbarian, Fire
-  Druid, Fury Druid, Wind Druid, Bone Necromancer, Poison Nova Necromancer,
-  Summon Necromancer, Fist of Heavens Paladin, Hammerdin Paladin, Zealot
-  Paladin, Blizzard Sorceress, Lightning Sorceress, Meteorb Sorceress, plus
-  Abyss Warlock, Echoing Strike Warlock and Summoner Warlock (all three Reign
-  of the Warlock only). LoD and PD2 return an empty builds list. Each
+  D2R includes the 28 softcore builds available without the Warlocks and the
+  Hardcore Trap Assassin (29 builds); D2R RotW includes all 33 builds, adding
+  the softcore Abyss Warlock, Blood Boil Warlock, Echoing Strike Warlock and
+  Summoner Warlock. The 32 softcore builds cover four per class: Charged Strike
+  Javazon, Elemental Bowazon, Lightning Fury Javazon, Physical Bowazon, Blade
+  Assassin, Kicksin Assassin, Martial Arts Assassin, Trap Assassin, Frenzy
+  Barbarian, Throw Barbarian, Warcry Singer Barbarian, Whirlwind Barbarian,
+  Fire Druid, Fury Druid, Summon Druid, Wind Druid, Bone Necromancer, Mage
+  Summon Necromancer, Poison Nova Necromancer, Summon Necromancer, Fist of
+  Heavens Paladin, Hammerdin Paladin, Smiter Paladin, Zealot Paladin, Blizzard
+  Sorceress, Lightning Sorceress, Meteorb Sorceress, Nova Sorceress, Abyss
+  Warlock, Blood Boil Warlock, Echoing Strike Warlock and Summoner Warlock
+  (all four Warlocks Reign of the Warlock only). LoD and PD2 return an empty
+  builds list. Each
   build carries metadata, playstyle tags, sources, resolved level pages 1 to 75
   and an endgame page, with per-level skill points, stat allocation and
   cumulative totals, gear, shop, farm and quest milestones, notes, resolved
@@ -369,19 +377,27 @@ src/
       abyss-warlock-sc/    softcore Abyss Warlock (Reign of the Warlock only)
       blade-assassin-sc/   softcore Blade Assassin
       blizzard-sorceress-sc/ softcore Blizzard Sorceress
+      blood-boil-warlock-sc/ softcore Blood Boil Warlock (Reign of the Warlock only)
       bone-necromancer-sc/ softcore Bone Necromancer
       bowazon-sc/          softcore Physical Bowazon
       charged-strike-javazon-sc/ softcore Charged Strike Javazon
       echoing-strike-warlock-sc/ softcore Echoing Strike Warlock (Reign of the Warlock only)
+      elemental-bowazon-sc/ softcore Elemental Bowazon
       fire-druid-sc/       softcore Fire Druid
       fist-of-heavens-paladin-sc/ softcore Fist of Heavens Paladin
+      frenzy-barbarian-sc/ softcore Frenzy Barbarian
       fury-druid-sc/       softcore Fury Druid
       hammerdin-paladin-sc/ softcore Hammerdin Paladin
       javazon-sc/          softcore Lightning Fury Javazon
+      kicksin-assassin-sc/ softcore Kicksin Assassin
       lightning-sorceress-sc/ softcore Lightning Sorceress
+      mage-summon-necromancer-sc/ softcore Mage Summon Necromancer
       martial-arts-assassin-sc/ softcore Martial Arts Assassin
       meteorb-sorceress-sc/ softcore Meteorb Sorceress
+      nova-sorceress-sc/   softcore Nova Sorceress
       poison-nova-necromancer-sc/ softcore Poison Nova Necromancer
+      smiter-paladin-sc/   softcore Smiter Paladin
+      summon-druid-sc/     softcore Summon Druid
       summon-necromancer-sc/ softcore Summon Necromancer
       summoner-warlock-sc/ softcore Summoner Warlock (Reign of the Warlock only)
       throw-barbarian-sc/  softcore Throw Barbarian

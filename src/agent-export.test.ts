@@ -183,7 +183,7 @@ describe('agent export files', () => {
     }
   })
 
-  it('is deterministic across repeated exportData calls', () => {
+  it('is deterministic across repeated exportData calls', { timeout: 20000 }, () => {
     const first = exportData()
     const second = exportData()
     expect(second).toEqual(first)

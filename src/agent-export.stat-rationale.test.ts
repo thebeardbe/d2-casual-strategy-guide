@@ -43,8 +43,8 @@ const files = exportData()
 const VERSIONS: VersionId[] = ['d2r', 'd2r-rotw']
 const EXPECTED_BUILD_COUNTS: Record<VersionId, number> = {
   lod: 0,
-  d2r: 22,
-  'd2r-rotw': 25,
+  d2r: 29,
+  'd2r-rotw': 33,
   pd2: 0,
 }
 

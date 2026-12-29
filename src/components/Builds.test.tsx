@@ -30,6 +30,25 @@ const EXPECTED_BUILDS: ExpectedBuild[] = [
     ],
   },
   {
+    id: 'elemental-bowazon-sc',
+    name: 'Elemental Bowazon',
+    classLabel: 'Amazon',
+    modeLabel: 'Softcore',
+    tags: [
+      'Cold and fire bow damage',
+      'Ranged',
+      'Freezing Arrow',
+      'Immolation Arrow',
+      'Bow skills',
+      'Attack speed',
+      'Pierce',
+      'Mana hungry',
+      'Glass cannon',
+      'Cheap runewords',
+      'Solo friendly',
+    ],
+  },
+  {
     id: 'javazon-sc',
     name: 'Lightning Fury Javazon',
     classLabel: 'Amazon',
@@ -78,6 +97,22 @@ const EXPECTED_BUILDS: ExpectedBuild[] = [
     ],
   },
   {
+    id: 'kicksin-assassin-sc',
+    name: 'Kicksin Assassin',
+    classLabel: 'Assassin',
+    modeLabel: 'Softcore',
+    tags: [
+      'Kicks',
+      'Physical damage',
+      'Melee',
+      'Crushing Blow',
+      'Crowd control',
+      'Softcore friendly',
+      'Boss killer',
+      'Solo friendly',
+    ],
+  },
+  {
     id: 'martial-arts-assassin-sc',
     name: 'Martial Arts Assassin',
     classLabel: 'Assassin',
@@ -121,6 +156,22 @@ const EXPECTED_BUILDS: ExpectedBuild[] = [
       'Safe',
       'Crowd control',
       'Hardcore friendly',
+      'Gear dependent',
+      'Solo friendly',
+    ],
+  },
+  {
+    id: 'frenzy-barbarian-sc',
+    name: 'Frenzy Barbarian',
+    classLabel: 'Barbarian',
+    modeLabel: 'Softcore',
+    tags: [
+      'Melee',
+      'Physical damage',
+      'Dual wield',
+      'Frenzy stacks',
+      'Weapon dependent',
+      'Party buffs',
       'Gear dependent',
       'Solo friendly',
     ],
@@ -206,6 +257,22 @@ const EXPECTED_BUILDS: ExpectedBuild[] = [
     ],
   },
   {
+    id: 'summon-druid-sc',
+    name: 'Summon Druid',
+    classLabel: 'Druid',
+    modeLabel: 'Softcore',
+    tags: [
+      'Summons',
+      'Physical damage',
+      'Pet army',
+      'Crowd control',
+      'Beginner friendly',
+      'Gear friendly',
+      'Hell farmer',
+      'Solo friendly',
+    ],
+  },
+  {
     id: 'wind-druid-sc',
     name: 'Wind Druid',
     classLabel: 'Druid',
@@ -235,6 +302,22 @@ const EXPECTED_BUILDS: ExpectedBuild[] = [
       'Gear dependent',
       'Hell farmer',
       'Softcore friendly',
+    ],
+  },
+  {
+    id: 'mage-summon-necromancer-sc',
+    name: 'Mage Summon Necromancer',
+    classLabel: 'Necromancer',
+    modeLabel: 'Softcore',
+    tags: [
+      'Summons',
+      'Elemental damage',
+      'Ranged army',
+      'Lower Resist',
+      'No respec needed',
+      'Gear friendly',
+      'Mercenary reliant',
+      'Solo friendly',
     ],
   },
   {
@@ -304,6 +387,23 @@ const EXPECTED_BUILDS: ExpectedBuild[] = [
     ],
   },
   {
+    id: 'smiter-paladin-sc',
+    name: 'Smiter Paladin',
+    classLabel: 'Paladin',
+    modeLabel: 'Softcore',
+    tags: [
+      'Melee',
+      'Physical damage',
+      'Single target',
+      'Boss killer',
+      'Uber killer',
+      'Tanky',
+      'Solo friendly',
+      'Gear friendly',
+      'Easy to learn',
+    ],
+  },
+  {
     id: 'zealot-paladin-sc',
     name: 'Zealot Paladin',
     classLabel: 'Paladin',
@@ -368,6 +468,22 @@ const EXPECTED_BUILDS: ExpectedBuild[] = [
     ],
   },
   {
+    id: 'nova-sorceress-sc',
+    name: 'Nova Sorceress',
+    classLabel: 'Sorceress',
+    modeLabel: 'Softcore',
+    tags: [
+      'Lightning caster',
+      'Close-range area damage',
+      'Teleport mobility',
+      'Static Field',
+      'Energy Shield endgame',
+      'Boss killer',
+      'Gear friendly',
+      'Solo friendly',
+    ],
+  },
+  {
     id: 'abyss-warlock-sc',
     name: 'Abyss Warlock',
     classLabel: 'Warlock',
@@ -379,6 +495,23 @@ const EXPECTED_BUILDS: ExpectedBuild[] = [
       'Area damage',
       'Boss killer',
       'Crowd control',
+      'Gear friendly',
+      'Softcore friendly',
+    ],
+  },
+  {
+    id: 'blood-boil-warlock-sc',
+    name: 'Blood Boil Warlock',
+    classLabel: 'Warlock',
+    modeLabel: 'Softcore',
+    tags: [
+      'Caster',
+      'Summoner hybrid',
+      'Fire damage',
+      'Physical damage',
+      'Area damage',
+      'Ranged',
+      'Demon army',
       'Gear friendly',
       'Softcore friendly',
     ],
@@ -420,6 +553,7 @@ const EXPECTED_BUILDS: ExpectedBuild[] = [
 
 const WARLOCK_BUILD_IDS = new Set([
   'abyss-warlock-sc',
+  'blood-boil-warlock-sc',
   'echoing-strike-warlock-sc',
   'summoner-warlock-sc',
 ])
@@ -526,8 +660,8 @@ describe('Builds overview', () => {
         .filter((build) => build.modeLabel === 'Softcore')
         .map((build) => build.id)
 
-      expect(count, `${version} total builds`).toBe(version === 'd2r' ? 22 : 25)
-      expect(softcoreIds, `${version} softcore builds`).toHaveLength(version === 'd2r' ? 21 : 24)
+      expect(count, `${version} total builds`).toBe(version === 'd2r' ? 29 : 33)
+      expect(softcoreIds, `${version} softcore builds`).toHaveLength(version === 'd2r' ? 28 : 32)
       expect(expectedBuilds.filter((build) => build.modeLabel === 'Hardcore')).toHaveLength(1)
 
       const all = screen.getByRole('button', { name: 'All' })
@@ -593,14 +727,14 @@ describe('Builds overview', () => {
 
   it('shows the class filter for all eight classes with per-class counts and filters every class', () => {
     const expectedClassCounts: Record<string, number> = {
-      Amazon: 3,
-      Assassin: 4,
-      Barbarian: 3,
-      Druid: 3,
-      Necromancer: 3,
-      Paladin: 3,
-      Sorceress: 3,
-      Warlock: 3,
+      Amazon: 4,
+      Assassin: 5,
+      Barbarian: 4,
+      Druid: 4,
+      Necromancer: 4,
+      Paladin: 4,
+      Sorceress: 4,
+      Warlock: 4,
     }
 
     for (const version of ['d2r', 'd2r-rotw'] as const) {
@@ -674,11 +808,12 @@ describe('Builds overview', () => {
       fireEvent.click(assassin)
       expect(assassin).toHaveAttribute('aria-pressed', 'true')
       expect(
-        screen.getByText(`Showing 4 of ${count} builds for ${versionLabel(version)}.`),
+        screen.getByText(`Showing 5 of ${count} builds for ${versionLabel(version)}.`),
       ).toBeInTheDocument()
-      expect(buildCardLinks()).toHaveLength(4)
+      expect(buildCardLinks()).toHaveLength(5)
       for (const id of [
         'blade-assassin-sc',
+        'kicksin-assassin-sc',
         'martial-arts-assassin-sc',
         'trapsin-sc',
         'trapsin-hc',
@@ -697,12 +832,13 @@ describe('Builds overview', () => {
       fireEvent.click(paladin)
       expect(paladin).toHaveAttribute('aria-pressed', 'true')
       expect(
-        screen.getByText(`Showing 3 of ${count} builds for ${versionLabel(version)}.`),
+        screen.getByText(`Showing 4 of ${count} builds for ${versionLabel(version)}.`),
       ).toBeInTheDocument()
-      expect(buildCardLinks()).toHaveLength(3)
+      expect(buildCardLinks()).toHaveLength(4)
       for (const id of [
         'fist-of-heavens-paladin-sc',
         'hammerdin-paladin-sc',
+        'smiter-paladin-sc',
         'zealot-paladin-sc',
       ]) {
         expect(
@@ -720,11 +856,12 @@ describe('Builds overview', () => {
         fireEvent.click(warlock)
         expect(warlock).toHaveAttribute('aria-pressed', 'true')
         expect(
-          screen.getByText('Showing 3 of 25 builds for D2R · Reign of the Warlock.'),
+          screen.getByText('Showing 4 of 33 builds for D2R · Reign of the Warlock.'),
         ).toBeInTheDocument()
-        expect(buildCardLinks()).toHaveLength(3)
+        expect(buildCardLinks()).toHaveLength(4)
         for (const id of [
           'abyss-warlock-sc',
+          'blood-boil-warlock-sc',
           'echoing-strike-warlock-sc',
           'summoner-warlock-sc',
         ]) {
@@ -740,6 +877,7 @@ describe('Builds overview', () => {
         ).not.toBeInTheDocument()
         for (const id of [
           'abyss-warlock-sc',
+          'blood-boil-warlock-sc',
           'echoing-strike-warlock-sc',
           'summoner-warlock-sc',
         ]) {
@@ -766,13 +904,13 @@ describe('Builds overview', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Paladin' }))
 
     expect(screen.getByText('No builds match these filters.')).toBeInTheDocument()
-    expect(screen.getByText(/Showing 0 of 25 builds/)).toBeInTheDocument()
+    expect(screen.getByText(/Showing 0 of 33 builds/)).toBeInTheDocument()
     expect(buildCardLinks()).toHaveLength(0)
     expect(screen.queryByRole('link', { name: 'Zealot Paladin' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Trap Assassin' })).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Assassin' }))
-    expect(screen.getByText(/Showing 1 of 25 builds/)).toBeInTheDocument()
+    expect(screen.getByText(/Showing 1 of 33 builds/)).toBeInTheDocument()
     expect(buildCardLinks()).toHaveLength(1)
     expect(
       document.querySelector('a[href="#/d2r-rotw/builds/trapsin-hc"]'),

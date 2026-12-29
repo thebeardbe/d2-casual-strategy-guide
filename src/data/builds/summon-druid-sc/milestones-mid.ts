@@ -1,0 +1,265 @@
+import type {
+  BuildMilestones,
+  FarmStop,
+  GearMilestone,
+  LevelNote,
+  QuestReminder,
+  ShopWindow,
+} from '../types'
+import { SOURCE, src, ts } from './sources'
+import { runewordRequirement } from '../itemRequirements'
+import { uniqueSetRequirement } from '../uniqueSetRequirements'
+
+const leveling = () => src(SOURCE.mrLeveling)
+const endgame = () => src(SOURCE.mrSummon)
+const guide = (minutes: number, seconds: number) => src(SOURCE.mlGuide, ts(minutes, seconds))
+const nightmare = (minutes: number, seconds: number) => src(SOURCE.mlNightmare, ts(minutes, seconds))
+const hell = (minutes: number, seconds: number) => src(SOURCE.mlHell, ts(minutes, seconds))
+const runeLevels = () => src(SOURCE.runeLevels)
+const d2data = () => src(SOURCE.d2data)
+
+const gear: GearMilestone[] = [
+  {
+    level: 39,
+    slot: 'merc-armor',
+    item: 'Hustle',
+    base: '3-socket body armor',
+    runewordId: 'hustle',
+    runes: 'Shael + Ko + Eld',
+    sockets: 3,
+    ...runewordRequirement('3-socket body armor', 'hustle', 3),
+    optional: true,
+    statCheck: 'Mercenary item: a 3-socket body armor base needs 30 to 55 Strength on the mercenary, and Hustle requires level 39, not on your Druid.',
+    note: '65% faster run/walk and 40% attack speed for the mercenary; the Nightmare video uses it as a cheap merc option.',
+    sources: [endgame(), nightmare(60, 57), runeLevels(), d2data()],
+  },
+  {
+    level: 42,
+    slot: 'helm',
+    item: "Jalal's Mane",
+    base: 'Totemic Mask',
+    requirement: 'Totemic Mask base: 65 Str / level 41; Jalal\'s Mane requires level 42',
+    requiredStrength: 65,
+    note: 'Needs 65 Strength, so move 17 points from Vitality when you equip it; +2 Druid skills, 30% FHR and 30 all resistances.',
+    sources: [endgame(), leveling(), d2data()],
+  },
+  {
+    level: 43,
+    slot: 'body',
+    item: 'Treachery',
+    base: '3-socket body armor',
+    runewordId: 'treachery',
+    runes: 'Shael + Thul + Lem',
+    sockets: 3,
+    ...runewordRequirement('3-socket body armor', 'treachery', 3),
+    optional: true,
+    note: 'Mercenary IAS and Fade; pre-buff Fade before Ubers.',
+    sources: [endgame(), d2data()],
+  },
+  {
+    level: 43,
+    slot: 'body',
+    item: 'Wealth',
+    base: '3-socket body armor',
+    runes: 'Lem + Ko + Tir',
+    sockets: 3,
+    requirement: '3-socket body armor base: Breast Plate 30, Ring Mail 36, Light Plate 41, Mage Plate 55 Str; Wealth requires level 43',
+    optional: true,
+    note: 'Magic find body armor option with no Strength requirement on the lowest bases.',
+    sources: [endgame(), runeLevels(), d2data()],
+  },
+  {
+    level: 45,
+    slot: 'gloves',
+    item: "Trang-Oul's Claws",
+    ...uniqueSetRequirement("Trang-Oul's Claws"),
+    note: '20% FCR and +25% poison skill damage; the FCR is the summon-relevant line, and 58 Strength costs 10 points from Vitality.',
+    sources: [endgame(), d2data()],
+  },
+  {
+    level: 49,
+    slot: 'body',
+    item: 'Rain',
+    base: '3-socket body armor',
+    runes: 'Ort + Mal + Ith',
+    sockets: 3,
+    requirement: '3-socket body armor base: Breast Plate 30, Ring Mail 36, Light Plate 41, Mage Plate 55 Str; Rain requires level 49',
+    derived: true,
+    note: '+2 Druid skills; the Nightmare video calls Rain one of the few armors worth making.',
+    sources: [nightmare(62, 20), endgame(), runeLevels(), d2data()],
+  },
+  {
+    level: 55,
+    slot: 'weapon',
+    item: 'Heart of the Oak',
+    base: 'Flail',
+    runewordId: 'heart-of-the-oak',
+    runes: 'Ko + Vex + Pul + Thul',
+    sockets: 4,
+    ...runewordRequirement('Flail', 'heart-of-the-oak', 4),
+    note: 'Flail needs 41 Str / 35 Dex, so base 20 Dexterity means 15 points from Vitality; +3 all skills and 40% FCR.',
+    sources: [endgame(), runeLevels(), d2data()],
+  },
+  {
+    level: 59,
+    slot: 'merc-armor',
+    item: 'Fortitude',
+    base: '4-socket body armor',
+    runewordId: 'fortitude',
+    runes: 'El + Sol + Dol + Lo',
+    sockets: 4,
+    ...runewordRequirement('4-socket body armor', 'fortitude', 4),
+    statCheck: 'Mercenary item: a 4-socket body armor base needs 77 to 111 Strength on the mercenary, and Fortitude requires level 59, not on your Druid.',
+    note: 'Mercenary best-in-slot body armor with 300% enhanced damage and resistances.',
+    sources: [endgame(), d2data()],
+  },
+  {
+    level: 62,
+    slot: 'helm',
+    item: 'Harlequin Crest',
+    ...uniqueSetRequirement('Harlequin Crest'),
+    optional: true,
+    note: '+2 all skills, 50% magic find and damage reduction; 50 Strength costs 2 points from Vitality.',
+    sources: [endgame(), d2data()],
+  },
+  {
+    level: 62,
+    slot: 'charms',
+    item: "Gheed's Fortune",
+    ...uniqueSetRequirement("Gheed's Fortune"),
+    optional: true,
+    note: 'Magic find, gold and vendor prices on one charm.',
+    sources: [endgame(), d2data()],
+  },
+]
+
+const shops: ShopWindow[] = [
+  {
+    id: 'mid-nightmare-resists',
+    fromLevel: 35,
+    toLevel: 50,
+    npc: 'Charsi or Gheed',
+    location: 'Act 1 Nightmare',
+    difficulty: 'nightmare',
+    what: 'Resistance gloves, belt and boots, with fire and lightning resistance first.',
+    note: 'You can find really good boots, gloves and belts just by looking around in these areas.',
+    derived: true,
+    sources: [leveling(), nightmare(59, 56)],
+  },
+  {
+    id: 'mid-elzix-boots',
+    fromLevel: 36,
+    toLevel: 75,
+    npc: 'Elzix',
+    location: 'Act 2 Nightmare',
+    difficulty: 'nightmare',
+    what: 'Boots, gloves and belts with 30-40% faster run/walk, life around 74 or more, and resistances.',
+    note: 'Leave town and come back to reroll his stock as long as you like.',
+    derived: true,
+    sources: [nightmare(108, 49)],
+  },
+  {
+    id: 'mid-normal-sockets',
+    fromLevel: 55,
+    toLevel: 75,
+    npc: 'Act 1 and Act 2 Normal vendors',
+    location: 'Act 1 or Act 2 Normal',
+    difficulty: 'normal',
+    what: "A non-magic 2-socket melee weapon for the mercenary's Strength runeword (25% Crushing Blow).",
+    note: 'Run back to Normal to shop this base; Strength needs Amn and Tir for level 25 on the mercenary.',
+    derived: true,
+    sources: [hell(140, 5), hell(204, 40), runeLevels()],
+  },
+]
+
+const farms: FarmStop[] = [
+  {
+    id: 'mid-countess-nightmare',
+    fromLevel: 35,
+    toLevel: 48,
+    name: 'The Countess (Forgotten Tower)',
+    difficulty: 'nightmare',
+    act: 1,
+    target: 'Tal, Thul, Ort, Amn and Sol for Spirit and Lore, plus extra Orts for teleport charges.',
+    why: 'The rune stop that finishes the starter equipment; use players 1 for her rune drops.',
+    players: 'players 1',
+    derived: true,
+    sources: [leveling()],
+  },
+  {
+    id: 'mid-act5-nightmare',
+    fromLevel: 40,
+    toLevel: 51,
+    name: 'Eldritch, Shenk and Pindleskin',
+    difficulty: 'nightmare',
+    act: 5,
+    target: 'Experience, gold and gear.',
+    why: 'Eldritch is a fast Act 5 Nightmare farm to top up levels before Hell and the starter areas work on players 1.',
+    players: 'players 1',
+    starter: true,
+    derived: true,
+    sources: [nightmare(177, 51), endgame()],
+  },
+  {
+    id: 'mid-eldritch-hell',
+    fromLevel: 52,
+    toLevel: 75,
+    name: 'Eldritch the Rectifier',
+    difficulty: 'hell',
+    act: 5,
+    target: 'Experience, gold and gear.',
+    why: 'Eldritch is always one of the best places to top up levels when Hell slows down.',
+    players: 'players 1 to 3',
+    starter: true,
+    derived: true,
+    sources: [hell(142, 6), endgame()],
+  },
+]
+
+const quests: QuestReminder[] = [
+  {
+    id: 'mid-nightmare-hellforge',
+    level: 49,
+    name: 'Nightmare Hellforge',
+    act: 4,
+    reward: 'Rune reward; a Mal opens Rain.',
+    action: 'Kill Hephasto in Act 4 Nightmare and smash the Soulstone for a rune; a Mal opens Rain.',
+    derived: true,
+    sources: [nightmare(62, 43), endgame(), runeLevels()],
+  },
+]
+
+const notes: LevelNote[] = [
+  {
+    level: 39,
+    title: 'Hustle for the mercenary',
+    text: 'Hustle (Shael Ko Eld, level 39) gives the mercenary 40% attack speed or 65% faster run/walk for very little.',
+    sources: [endgame(), runeLevels()],
+  },
+  {
+    level: 40,
+    title: "Reaper's Toll is the merc upgrade",
+    text: "The Reaper's Toll on a Thresher (level 75, 152 Str / 118 Dex, merc only) casts Decrepify for -50% enemy physical resistance and breaks some physical immunes.",
+    sources: [endgame(), guide(15, 29), d2data()],
+  },
+  {
+    level: 42,
+    title: "Jalal's Mane is the cheap endgame pelt",
+    text: "Level 42, 65 Strength, +2 Druid skills, 30% FHR and 30 all resistances.",
+    sources: [leveling(), d2data()],
+  },
+  {
+    level: 55,
+    title: 'Heart of the Oak wants 35 Dexterity',
+    text: 'A Flail needs 41 Str / 35 Dex; base Dexterity is 20, so Heart of the Oak costs 15 Dexterity points you otherwise never spend.',
+    sources: [d2data(), endgame()],
+  },
+]
+
+export const MID_MILESTONES: BuildMilestones = {
+  gear,
+  shops,
+  farms,
+  quests,
+  notes,
+}

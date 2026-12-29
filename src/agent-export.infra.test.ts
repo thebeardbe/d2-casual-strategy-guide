@@ -178,30 +178,54 @@ describe('public agent discovery files', () => {
       expect(llms, `llms.txt documents ${file}`).toContain(file)
     }
     expect(llms).toContain(`Last updated: ${LAST_UPDATED}`)
-    expect(llms, 'llms.txt documents the 25-build catalog').toContain(
-      'There are 25 builds total: 24 softcore builds',
+    expect(llms, 'llms.txt documents the 33-build catalog').toContain(
+      'There are 33 builds total: 32 softcore builds',
     )
     expect(llms, 'llms.txt documents the per-class catalog').toContain(
-      'three per class',
+      'four per class',
     )
+    for (const classLabel of [
+      'Amazon',
+      'Assassin',
+      'Barbarian',
+      'Druid',
+      'Necromancer',
+      'Paladin',
+      'Sorceress',
+      'Warlock',
+    ]) {
+      expect(llms, `llms.txt lists the ${classLabel} class`).toContain(`${classLabel}:`)
+    }
     for (const id of [
       'charged-strike-javazon-sc',
+      'elemental-bowazon-sc',
       'blade-assassin-sc',
+      'kicksin-assassin-sc',
       'throw-barbarian-sc',
+      'frenzy-barbarian-sc',
       'fury-druid-sc',
+      'summon-druid-sc',
       'bone-necromancer-sc',
+      'mage-summon-necromancer-sc',
       'fist-of-heavens-paladin-sc',
+      'hammerdin-paladin-sc',
+      'smiter-paladin-sc',
+      'zealot-paladin-sc',
       'meteorb-sorceress-sc',
+      'nova-sorceress-sc',
+      'abyss-warlock-sc',
+      'blood-boil-warlock-sc',
+      'echoing-strike-warlock-sc',
       'summoner-warlock-sc',
     ]) {
       expect(llms, `llms.txt lists ${id}`).toContain(id)
     }
-    expect(llms, 'llms.txt documents D2R build count').toContain('D2R includes 22 builds')
+    expect(llms, 'llms.txt documents D2R build count').toContain('D2R includes 29 builds')
     expect(llms, 'llms.txt documents D2R excludes the Warlocks').toContain(
-      'the 21 softcore builds without the Warlocks plus the Hardcore Trap Assassin',
+      'the 28 softcore builds without the Warlocks plus the Hardcore Trap Assassin',
     )
     expect(llms, 'llms.txt documents RotW build count').toContain(
-      'd2r-rotw includes all 25',
+      'd2r-rotw includes all 33',
     )
     expect(llms, 'llms.txt documents empty LoD and PD2 build lists').toContain(
       'lod and pd2 return an empty builds list',

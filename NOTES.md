@@ -127,7 +127,7 @@ stays on `river-of-flame-end` (the start area keeps `waypoint: undefined`).
   V as short reminders until that page exists.
 - **Builds pages**: runeword detail pages still carry a placeholder for "Builds
   that use this runeword". The Character Planner build overview and level pages
-  (25 builds) are wired on branch `feat/builds-planner` (not deployed);
+  (33 builds) are wired on branch `feat/builds-planner` (not deployed);
   cross-links from runewords and the Character Planner quiz are still deferred.
 - **Softcore and hardcore mode**: the vision calls for a second header switcher
   next to version, with mode-specific content rather than a filter over one text.
@@ -694,6 +694,36 @@ now render What makes gear good and Which scepters to keep sections.
   base slots such as `No Strength or Dexterity requirement`, `No single base
   is pinned; use the base you find.` and `Two-handed weapon: no off-hand
   slot.`; no `tooltip` placeholders remain.
+
+**Wave-4 softcore builds (2026-12-29, branch `feat/builds-planner`)**:
+- `src/data/builds/` adds eight softcore build folders: `elemental-bowazon-sc`
+  (Elemental Bowazon, Amazon), `kicksin-assassin-sc` (Kicksin Assassin,
+  Assassin), `frenzy-barbarian-sc` (Frenzy Barbarian, Barbarian),
+  `summon-druid-sc` (Summon Druid, Druid), `mage-summon-necromancer-sc` (Mage
+  Summon Necromancer, Necromancer), `smiter-paladin-sc` (Smiter Paladin,
+  Paladin), `nova-sorceress-sc` (Nova Sorceress, Sorceress) and
+  `blood-boil-warlock-sc` (Blood Boil Warlock, Warlock, `d2r-rotw` only).
+  `src/data/builds/index.ts` registers all eight in `BUILDS` alongside the
+  prior 25 builds, ordered alphabetically by class then build name.
+- `BUILDS` now exports 33 builds: 32 softcore builds (four per class, with the
+  four Warlocks in Reign of the Warlock only) plus the Hardcore Trap Assassin
+  (`trapsin-hc`). D2R `builds.json` lists 29 builds (the 28 softcore builds
+  without the Warlocks plus the Hardcore Trap Assassin), D2R RotW lists all 33,
+  and LoD and PD2 stay empty. README, NOTES and `public/llms.txt` describe the
+  thirty-three-build catalog.
+- Compile and runtime fixes only: uncurated Black, Beast and Sanctuary stay
+  plain text with no `runewordId` in the Kicksin Assassin entries. Coven is
+  RotW-only, so its `runewordId` was removed from the D2R-and-RotW Nova
+  Sorceress milestone and endgame entries, with the milestone marked optional
+  and both entries noting the RotW restriction; the endgame entry keeps its
+  explicit requirement text.
+- Validation of all 33 builds: levels 1 to 75 resolve; level 75 skill total is
+  78 with no skill above 20; level 75 allocated stat total is 375; phases are
+  contiguous 1 to 75; every source ref resolves; every runeword id exists in
+  each supported version; gear milestone requirement strings are concrete with
+  no `No single base is pinned` placeholder; new build data has no em-dashes.
+  Build output lists 29 builds in `d2r`, 33 in `d2r-rotw`, and empty lists in
+  `lod` and `pd2`.
 
 What is explicitly sourced vs derived:
 
