@@ -28,7 +28,7 @@ const gear: GearMilestone[] = [
     runewordId: 'oath',
     ...baseRequirement('melee weapon'),
     derived: true,
-    note: 'Oath or a better melee weapon for the start of Hell. Grief is the endgame target.',
+    note: 'Oath or a better melee weapon for a Hell-ready damage upgrade. Grief is the endgame target.',
     sources: [hell(20), hell(50), hell(10013), nightmare(821), maxrollZealot()],
   },
   {
@@ -39,7 +39,7 @@ const gear: GearMilestone[] = [
     runewordId: 'grief',
     ...baseRequirement('Phase Blade'),
     derived: true,
-    note: 'Endgame weapon target and the best weapon for the Zealot.',
+    note: 'Endgame weapon target and the best weapon for the Zealot, for its top damage.',
     sources: [guide(495), nightmare(821), hell(10728), maxrollZealot()],
   },
   {
@@ -51,7 +51,7 @@ const gear: GearMilestone[] = [
     sockets: 4,
     ...baseRequirement('body armor', 4),
     derived: true,
-    note: 'Endgame armor target and best in slot for the Zealot.',
+    note: 'Endgame armor target and best in slot for the Zealot, with 300% enhanced damage.',
     sources: [guide(570), maxrollZealot()],
   },
 ]

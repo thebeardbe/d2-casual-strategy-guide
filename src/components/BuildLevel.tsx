@@ -1,5 +1,6 @@
 import type { BuildLevelPage, SkillTree, StatAllocation } from '../data/builds/types'
 import { questPointStatement, skillPointSummary } from '../data/builds/levelActions'
+import { CLASS_LABELS } from '../data/runes/classes'
 import type { VersionId } from '../lib/version'
 import {
   BuildRunewordLink,
@@ -68,11 +69,9 @@ export function BuildLevel({ version, page, lastLevel }: BuildLevelProps) {
   const phase = page.phase
   const skillTotals = Object.entries(page.skillTotals)
   const skillLine = skillPointSummary(page)
-  const respecStatText = STAT_ENTRIES
-    .filter((entry) => page.statTotals[entry.key] > 0)
-    .map((entry) => `${entry.label} ${page.statTotals[entry.key]}`)
-    .join(', ')
-  const showStatRule = page.statRuleNote && [2, 3, 30].includes(page.level)
+  const respecStatText = STAT_ENTRIES.filter((entry) => page.statTotals[entry.key] > 0)
+    .map((entry) => `${entry.label} ${page.statTotals[entry.key]}`).join(', ')
+  const showStatRule = Boolean(page.statRuleNote) && (page.level === 2 || page.level === 3 || Boolean(page.statPoints.respec))
   const hasGearSection =
     page.gear.length > 0 || page.currentGear.length > 0 || page.nextGear.length > 0
   const hasStretchContent =
@@ -150,18 +149,19 @@ export function BuildLevel({ version, page, lastLevel }: BuildLevelProps) {
           </p>
         )}
         <div className="build-stat-boxes">
-          <StatBox
-            title="Points spent this level"
-            values={page.statPoints.allocation}
-            onlyNonZero
-            signed
-            emptyText={page.level === 1 ? 'No points to spend at level 1.' : 'No stat points this level.'}
-          />
+          {!page.statPoints.respec && (
+            <StatBox
+              title="Points spent this level"
+              values={page.statPoints.allocation}
+              onlyNonZero signed
+              emptyText={page.level === 1 ? 'No points to spend at level 1.' : 'No stat points this level.'}
+            />
+          )}
           <StatBox title="Points spent so far" values={page.statTotals} />
           <StatBox title="Character stats" values={page.characterStats} />
         </div>
         <p className="build-level__line">
-          Character stats are your Paladin base stats plus planned points spent so far.
+          Character stats are your {CLASS_LABELS[page.classId]} base stats plus planned points spent so far.
         </p>
         {showStatRule && <p className="build-note">{page.statRuleNote}</p>}
       </section>
@@ -220,8 +220,6 @@ export function BuildLevel({ version, page, lastLevel }: BuildLevelProps) {
           )}
         </section>
       )}
-
-      <GearGuide gearPriorities={page.gearPriorities} scepters={page.scepters} />
 
       {page.shops.length > 0 && (
         <section className="build-section">
@@ -315,6 +313,8 @@ export function BuildLevel({ version, page, lastLevel }: BuildLevelProps) {
           </ul>
         </section>
       )}
+
+      <GearGuide gearGuide={page.gearGuide} />
 
       {hasStretchContent && (
         <details className="build-details build-guide-fold">

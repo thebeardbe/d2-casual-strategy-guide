@@ -1,4 +1,6 @@
-import type { BuildLevelPage, GearMilestone, StatAllocation } from './types'
+import type { BuildLevelPage, BuildMode, GearMilestone, StatAllocation } from './types'
+import type { ClassId } from '../runes/types'
+import { CLASS_LABELS } from '../runes/classes'
 
 const STAT_LABELS: Record<keyof StatAllocation, string> = {
   strength: 'Strength',
@@ -181,16 +183,24 @@ function questActions(
     .map((quest) => `Complete ${quest.name} in Act ${quest.act}: ${quest.action}`)
 }
 
+const MODE_LABELS: Record<BuildMode, string> = {
+  softcore: 'Softcore',
+  hardcore: 'Hardcore',
+}
+
 export function buildActions(
   level: number,
   skill: { respec?: BuildLevelPage['respec']; skillSteps: BuildLevelPage['skillSteps'] },
   stat: { statPoints: BuildLevelPage['statPoints']; statTotals: StatAllocation },
   gear: GearMilestone[],
   quests: BuildLevelPage['quests'],
+  build: { classId: ClassId; mode: BuildMode } = { classId: 'paladin', mode: 'softcore' },
 ): string[] {
   const actions: string[] = []
   if (level === 1) {
-    actions.push('Create the Paladin on Softcore and Normal, start Act 1 and clear the Den of Evil.')
+    actions.push(
+      `Create the ${CLASS_LABELS[build.classId]} on ${MODE_LABELS[build.mode]} and Normal, start Act 1 and clear the Den of Evil.`,
+    )
   }
   actions.push(...skillActions(skill))
   actions.push(...statActions(stat))

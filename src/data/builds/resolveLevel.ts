@@ -282,7 +282,14 @@ export function resolveBuildLevel(build: CharacterBuild, level: number): BuildLe
   const baseStats = baseStatsFor(build.classId)
   const characterStats = { ...baseStats }
   addStats(characterStats, stat.statTotals)
-  const actions = buildActions(level, skill, stat, build.milestones.gear.filter((entry) => entry.level === level), quests)
+  const actions = buildActions(
+    level,
+    skill,
+    stat,
+    build.milestones.gear.filter((entry) => entry.level === level),
+    quests,
+    { classId: build.classId, mode: build.mode },
+  )
 
   const pageSources: ResolvedSourceRef[] = []
   const seen = new Set<string>()
@@ -298,8 +305,8 @@ export function resolveBuildLevel(build: CharacterBuild, level: number): BuildLe
   collectSources(pageSources, seen, farms.flatMap((item) => item.sources))
   collectSources(pageSources, seen, quests.flatMap((item) => item.sources))
   collectSources(pageSources, seen, notes.flatMap((item) => item.sources))
-  collectSources(pageSources, seen, gearGuide.gearPriorities.flatMap((item) => item.sources))
-  collectSources(pageSources, seen, gearGuide.scepterSources)
+  collectSources(pageSources, seen, gearGuide.gearGuide.priorities.flatMap((item) => item.sources))
+  collectSources(pageSources, seen, gearGuide.gearGuide.keepSources)
 
   return {
     buildId: build.id,
@@ -329,6 +336,7 @@ export function resolveBuildLevel(build: CharacterBuild, level: number): BuildLe
     farms,
     quests,
     notes,
+    gearGuide: gearGuide.gearGuide,
     gearPriorities: gearGuide.gearPriorities,
     scepters: gearGuide.scepters,
     scepterSources: gearGuide.scepterSources,

@@ -497,6 +497,23 @@ now render What makes gear good and Which scepters to keep sections.
   to compact JSON. Hoisting the shared sources catalog to the build root and
   referencing it by id remains a possible later step.
 
+**Template and copy tweaks (2026-12-28, branch `feat/builds-planner`)**:
+- The gear guide is now a build-configured `gearGuide`
+  (`title`, `hint`, `intro`, `priorities`, `keepTitle`, `keepIntro`, `keep`,
+  `keepSources`) on `CharacterBuild`, resolved level and endgame pages and the
+  builds.json root. It renders as a collapsed `details.build-details` fold:
+  the summary always shows the title and muted hint, then the intro, priorities
+  and keep list. On level pages it sits after Shop, Farm, Quests and Notes; on
+  the endgame page it sits after farming spots and notes, before sources. The
+  Paladin keeps its scepter guidance while future builds can supply their own
+  keep list (for example claws).
+- Paladin authored actions and gear, shop, farm and quest notes now carry a
+  short why clause where it was missing: Scepter (Holy Fire damage and skills),
+  Steel, Stealth, Nadir/Gemmed Cap, Ormus Teleport staff, Ancient's Pledge,
+  Lore, Rhyme, Smoke, Insight, Treachery, Spirit, Duress, Honor, Oath, Grief,
+  Fortitude, Den of Evil, Larzuk, Anya, Lam Esen, Charsi imbue and Akara respec.
+  Facts, numbers, sources and derived flags are unchanged.
+
 **Owner feedback fixes (2026-12-28, branch `feat/builds-planner`)**:
 - Quest skill steps now render as quest-point instructions (`Put the Den of
   Evil quest point into Resist Fire.`, `Put both Izual quest points into Resist
@@ -514,6 +531,39 @@ now render What makes gear good and Which scepters to keep sections.
 - The level stat requirement paragraph moved to `statRequirementReminder:
   string[]` and renders as short bullets under Stat requirements for gear in
   the How this plan works fold.
+
+**Trap Assassin Hardcore build (2026-12-29, branch `feat/builds-planner`)**:
+- `src/data/builds/trapsin-hc/` adds the second Character Planner build
+  (`trapsin-hc`, Assassin, hardcore, d2r and d2r-rotw, levels 1-75 plus
+  Endgame). It has `sources.ts`, `skills.ts`, `stats.ts`, `phases.ts`,
+  `milestones-early.ts`, `milestones-mid.ts`, `milestones-late.ts`,
+  `endgameGear.ts`, `endgame.ts`, `gearPriorities.ts` and `index.ts`, all under
+  400 lines. `BUILDS` now exports two builds, so `d2r` and `d2r-rotw`
+  `builds.json` list both and LoD and PD2 stay empty.
+- The level plan follows the reconciled Maxroll Season 16 leveling order: Fire
+  Blast and Wake of Fire to 38, Akara respec at 38 (41 points including the
+  derived Shock Web 1 and Fire Blast 1 prerequisites), then Lightning Sentry,
+  Charged Bolt Sentry, Shock Web and Fire Blast to 75 for 78 points. Stats use
+  the Assassin base 20/20/20/25, Maxroll allocations with 2 Energy level-ups
+  and a Hardcore Vitality alternative, 48 Strength for Broad Sword and Kite
+  Shield, and a 185-point level 38 respec (28 Strength, 157 Vitality).
+- `itemRequirements.ts` extends the shared d2data base table with claw bases,
+  Kite, Large, Bone, Grim, Dragon, Heater, Monarch and Aegis shields, circlet
+  bases, Shako, War Hat, boots, gloves, staves, wands and polearms, using the
+  exact `reqstr`, `reqdex`, `levelreq` and `gemsockets` values. The generic
+  `levelActions.ts` and `BuildLevel.tsx` class/mode wording now works for any
+  build; the Paladin output is unchanged.
+- The gear guide uses the new `gearGuide` shape (`title`, `hint`, `intro`,
+  `priorities`, `keepTitle`, `keepIntro`, `keep`, `keepSources`) with 13
+  Trap Assassin priorities and 14 claw, base and craft keep bullets. The
+  exported root also keeps the compatibility `gearPriorities`, `scepters` and
+  `scepterSources` fields.
+- Gaps: no Trap Assassin source mentions Lam Esen's Tome, so that quest and its
+  5 stat points are omitted to keep the reconciled level-up total and the 185
+  point level 38 respec clean. Crescent Moon, Sanctuary, Honor and other
+  uncurated runewords stay plain text with no `runewordId`. Maxroll source
+  conflicts (respec 36 vs 38, duplicate Radament listing, Battle Staff vs
+  Gnarled Staff) are noted in the endgame notes.
 
 What is explicitly sourced vs derived:
 

@@ -1,6 +1,7 @@
 import type { VersionId } from '../../lib/version'
 import type { CharacterBuild } from './types'
 import { zealotPaladinSc } from './zealot-paladin-sc'
+import { trapsinHc } from './trapsin-hc'
 
 export type {
   BuildEndgamePage,
@@ -16,7 +17,7 @@ export { resolveGearGuide } from './resolveShared'
 export { ITEM_REQUIREMENTS, D2DATA_SOURCE_URL } from './itemRequirements'
 export { CLASS_BASE_STATS } from './classBaseStats'
 
-export const BUILDS: CharacterBuild[] = [zealotPaladinSc]
+export const BUILDS: CharacterBuild[] = [zealotPaladinSc, trapsinHc]
 
 export function findBuildById(id: string): CharacterBuild | undefined {
   const lower = id.toLowerCase()

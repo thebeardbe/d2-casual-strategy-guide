@@ -1,4 +1,4 @@
-import type { GearPriority, SourceRef } from '../types'
+import type { GearGuide, GearPriority, SourceRef } from '../types'
 import { SOURCE, src } from './sources'
 
 const maxroll = () => src(SOURCE.maxrollZealot)
@@ -106,3 +106,14 @@ export const SCEPTER_SOURCES: SourceRef[] = [
     note: 'Specific +skills Scepter picks are inferred from generic Scepter advice.',
   }),
 ]
+
+export const GEAR_GUIDE: GearGuide = {
+  title: 'What makes gear good',
+  hint: 'The stats that matter on weapons, armour and jewellery, and which bases to keep.',
+  intro: 'Check new gear against these stats first, then keep the bases your runewords still need.',
+  priorities: GEAR_PRIORITIES,
+  keepTitle: 'Which scepters to keep',
+  keepIntro: 'Keep these scepters for Holy Fire leveling and later +skills.',
+  keep: SCEPTERS,
+  keepSources: SCEPTER_SOURCES,
+}

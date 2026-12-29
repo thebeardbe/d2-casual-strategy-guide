@@ -1,6 +1,7 @@
 import type {
   BuildSource,
   CharacterBuild,
+  ResolvedGearGuide,
   ResolvedGearPriority,
   ResolvedSourceRef,
   SourceRef,
@@ -55,18 +56,33 @@ export function collectSources(
 }
 
 export function resolveGearGuide(build: CharacterBuild): {
+  gearGuide: ResolvedGearGuide
   gearPriorities: ResolvedGearPriority[]
   scepters: string[]
   scepterSources: ResolvedSourceRef[]
 } {
   const sources = sourceMapFor(build)
+  const guide = build.gearGuide
+  const priorities = guide.priorities.map((item) => ({
+    ...item,
+    sources: resolveRefs(sources, item.sources),
+  }))
+  const keepSources = resolveRefs(sources, guide.keepSources)
+  const scepters = [...guide.keep]
   return {
-    gearPriorities: build.gearPriorities.map((item) => ({
-      ...item,
-      sources: resolveRefs(sources, item.sources),
-    })),
-    scepters: [...build.scepters],
-    scepterSources: resolveRefs(sources, build.scepterSources),
+    gearGuide: {
+      title: guide.title,
+      hint: guide.hint,
+      intro: guide.intro,
+      priorities,
+      keepTitle: guide.keepTitle,
+      keepIntro: guide.keepIntro,
+      keep: [...guide.keep],
+      keepSources,
+    },
+    gearPriorities: priorities,
+    scepters,
+    scepterSources: keepSources,
   }
 }
 

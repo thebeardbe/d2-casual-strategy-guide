@@ -1,4 +1,6 @@
 import type { SourceRef } from './types'
+import { findRunewordById } from '../runes/runewords'
+import { findRuneByName } from '../runes/runes'
 
 export const D2DATA_SOURCE_URL = 'https://github.com/blizzhackers/d2data'
 export const D2DATA_SOURCE_ID = 'd2data'
@@ -24,12 +26,41 @@ export const ITEM_REQUIREMENTS: Record<string, ItemRequirement> = {
   'Phase Blade': { reqstr: 25, reqdex: 136, levelreq: 54 },
   'Berserker Axe': { reqstr: 138, reqdex: 59, levelreq: 64 },
   Bill: { reqstr: 95, reqdex: 0, levelreq: 25 },
+  Partizan: { reqstr: 113, reqdex: 67, levelreq: 23 },
+  Thresher: { reqstr: 152, reqdex: 118, levelreq: 53 },
+  'Colossus Voulge': { reqstr: 210, reqdex: 55, levelreq: 48 },
+  'Cryptic Axe': { reqstr: 165, reqdex: 103, levelreq: 59 },
+  'Giant Thresher': { reqstr: 188, reqdex: 140, levelreq: 66 },
+  Mancatcher: { reqstr: 132, reqdex: 134, levelreq: 55 },
   Flail: { reqstr: 41, reqdex: 35, levelreq: 0 },
   'Battle Staff': { reqstr: 0, reqdex: 0, levelreq: 0 },
+  'Short Staff': { reqstr: 0, reqdex: 0, levelreq: 0 },
+  'Gnarled Staff': { reqstr: 0, reqdex: 0, levelreq: 0 },
+  'Bone Wand': { reqstr: 0, reqdex: 0, levelreq: 0 },
+  'Blade Talons': { reqstr: 50, reqdex: 50, levelreq: 0 },
+  Quhab: { reqstr: 57, reqdex: 57, levelreq: 21 },
+  'Wrist Spike': { reqstr: 66, reqdex: 66, levelreq: 24 },
+  'Hand Scythe': { reqstr: 73, reqdex: 73, levelreq: 30 },
+  'Greater Claws': { reqstr: 76, reqdex: 76, levelreq: 33 },
+  'Greater Talons': { reqstr: 79, reqdex: 79, levelreq: 37 },
+  'Scissors Quhab': { reqstr: 82, reqdex: 82, levelreq: 40 },
+  Suwayyah: { reqstr: 99, reqdex: 99, levelreq: 44 },
+  'Wrist Sword': { reqstr: 105, reqdex: 105, levelreq: 46 },
+  'War Fist': { reqstr: 108, reqdex: 108, levelreq: 51 },
+  'Battle Cestus': { reqstr: 110, reqdex: 110, levelreq: 54 },
+  'Feral Claws': { reqstr: 113, reqdex: 113, levelreq: 58 },
+  'Runic Talons': { reqstr: 115, reqdex: 115, levelreq: 60 },
+  'Scissors Suwayyah': { reqstr: 118, reqdex: 118, levelreq: 64 },
   'Quilted Armor': { reqstr: 12, reqdex: 0, levelreq: 0, gemsockets: 2 },
   'Leather Armor': { reqstr: 15, reqdex: 0, levelreq: 0, gemsockets: 2 },
   'Hard Leather Armor': { reqstr: 20, reqdex: 0, levelreq: 0, gemsockets: 2 },
   'Studded Leather': { reqstr: 27, reqdex: 0, levelreq: 0, gemsockets: 2 },
+  'Heavy Boots': { reqstr: 18, reqdex: 0, levelreq: 0, gemsockets: 0 },
+  'Scarabshell Boots': { reqstr: 91, reqdex: 0, levelreq: 49, gemsockets: 0 },
+  'Mesh Boots': { reqstr: 65, reqdex: 0, levelreq: 25, gemsockets: 0 },
+  'Boneweave Boots': { reqstr: 118, reqdex: 0, levelreq: 54, gemsockets: 0 },
+  'Heavy Gloves': { reqstr: 0, reqdex: 0, levelreq: 0, gemsockets: 0 },
+  'Demonhide Gloves': { reqstr: 20, reqdex: 0, levelreq: 21, gemsockets: 0 },
   'Ring Mail': { reqstr: 36, reqdex: 0, levelreq: 0, gemsockets: 3 },
   'Breast Plate': { reqstr: 30, reqdex: 0, levelreq: 0, gemsockets: 3 },
   'Light Plate': { reqstr: 41, reqdex: 0, levelreq: 0, gemsockets: 3 },
@@ -40,12 +71,26 @@ export const ITEM_REQUIREMENTS: Record<string, ItemRequirement> = {
   'Wire Fleece': { reqstr: 111, reqdex: 0, levelreq: 53, gemsockets: 4 },
   'Archon Plate': { reqstr: 103, reqdex: 0, levelreq: 63, gemsockets: 4 },
   Cap: { reqstr: 0, reqdex: 0, levelreq: 0, gemsockets: 2 },
+  'War Hat': { reqstr: 20, reqdex: 0, levelreq: 22, gemsockets: 2 },
+  Circlet: { reqstr: 0, reqdex: 0, levelreq: 16, gemsockets: 2 },
+  Coronet: { reqstr: 0, reqdex: 0, levelreq: 39, gemsockets: 2 },
+  Tiara: { reqstr: 0, reqdex: 0, levelreq: 52, gemsockets: 3 },
+  Diadem: { reqstr: 0, reqdex: 0, levelreq: 64, gemsockets: 3 },
+  Shako: { reqstr: 50, reqdex: 0, levelreq: 43, gemsockets: 2 },
   'Skull Cap': { reqstr: 15, reqdex: 0, levelreq: 0, gemsockets: 2 },
   Helm: { reqstr: 26, reqdex: 0, levelreq: 0, gemsockets: 2 },
   Mask: { reqstr: 23, reqdex: 0, levelreq: 0, gemsockets: 3 },
   'Full Helm': { reqstr: 41, reqdex: 0, levelreq: 0, gemsockets: 2 },
   'Great Helm': { reqstr: 63, reqdex: 0, levelreq: 0, gemsockets: 3 },
   'Bone Helm': { reqstr: 25, reqdex: 0, levelreq: 0, gemsockets: 2 },
+  'Bone Shield': { reqstr: 25, reqdex: 0, levelreq: 0, gemsockets: 2 },
+  'Large Shield': { reqstr: 34, reqdex: 0, levelreq: 0, gemsockets: 3 },
+  'Kite Shield': { reqstr: 47, reqdex: 0, levelreq: 0, gemsockets: 3 },
+  'Grim Shield': { reqstr: 58, reqdex: 0, levelreq: 25, gemsockets: 2 },
+  'Dragon Shield': { reqstr: 91, reqdex: 0, levelreq: 25, gemsockets: 3 },
+  Heater: { reqstr: 77, reqdex: 0, levelreq: 43, gemsockets: 2 },
+  Monarch: { reqstr: 156, reqdex: 0, levelreq: 54, gemsockets: 4 },
+  Aegis: { reqstr: 219, reqdex: 0, levelreq: 59, gemsockets: 4 },
   Crown: { reqstr: 55, reqdex: 0, levelreq: 0, gemsockets: 3 },
   'Winged Helm': { reqstr: 115, reqdex: 0, levelreq: 25, gemsockets: 3 },
   Casque: { reqstr: 59, reqdex: 0, levelreq: 25, gemsockets: 2 },
@@ -90,13 +135,31 @@ function shortName(name: string): string {
   return FIXED_SHORT_NAMES[name] ?? name
 }
 
-export function formatItemRequirement(name: string, includeLevel = true): string {
-  const item = getItemRequirement(name)
+export function formatRequirementValues(
+  reqstr: number,
+  reqdex: number,
+  levelreq: number,
+  includeLevel = true,
+): string {
   const parts: string[] = []
-  if (item.reqstr > 0) parts.push(`${item.reqstr} Str`)
-  if (item.reqdex > 0) parts.push(`${item.reqdex} Dex`)
-  if (includeLevel && item.levelreq > 0) parts.push(`level ${item.levelreq}`)
+  if (reqstr > 0) parts.push(`${reqstr} Str`)
+  if (reqdex > 0) parts.push(`${reqdex} Dex`)
+  if (includeLevel && levelreq > 0) parts.push(`level ${levelreq}`)
   return parts.length > 0 ? parts.join(' / ') : 'No Str or Dex requirement'
+}
+
+export function formatItemRequirement(
+  name: string,
+  includeLevel = true,
+  levelOverride?: number,
+): string {
+  const item = getItemRequirement(name)
+  return formatRequirementValues(
+    item.reqstr,
+    item.reqdex,
+    levelOverride ?? item.levelreq,
+    includeLevel,
+  )
 }
 
 function varies(names: string[]): string {
@@ -154,9 +217,10 @@ function helmRequirement(sockets: number): string {
   return `Base varies for ${sockets} sockets: ${parts.join(', ')} Str`
 }
 
-function paladinShieldRequirement(sockets?: number): string {
+function paladinShieldRequirement(sockets?: number, includeLevel = true): string {
   const socketText = sockets ? `${sockets}-socket Paladin shield` : 'Paladin shield'
-  return `${socketText} bases (all Paladin shields have 4 sockets and base level applies): ${variesWithLevels(SHIELD_BASES).replace('Base varies: ', '')}`
+  const baseList = includeLevel ? variesWithLevels(SHIELD_BASES) : varies(SHIELD_BASES)
+  return `${socketText} bases (all Paladin shields have 4 sockets and base level applies): ${baseList.replace('Base varies: ', '')}`
 }
 
 function socketCountFromBase(base: string): number | undefined {
@@ -189,12 +253,53 @@ export interface BaseRequirement {
   requiredDexterity?: number
 }
 
-export function baseRequirement(base: string, sockets?: number): BaseRequirement {
+export interface BaseRequirementOptions {
+  includeLevel?: boolean
+  levelOverride?: number
+}
+
+export function runewordLevelRequirement(runewordId: string): number {
+  const word = findRunewordById(runewordId)
+  if (!word) throw new Error(`Unknown runeword: ${runewordId}`)
+  const runeLevels = word.runes.map((runeName) => findRuneByName(runeName)?.levelRequirement ?? 0)
+  return Math.max(0, ...runeLevels)
+}
+
+export function runewordRequirement(
+  base: string | undefined,
+  runewordId: string,
+  sockets?: number,
+): BaseRequirement {
+  const word = findRunewordById(runewordId)
+  if (!word) throw new Error(`Unknown runeword: ${runewordId}`)
+  const level = runewordLevelRequirement(runewordId)
+  const name = word.name.replace(/\s*\([^)]*\)\s*$/, '').trim()
+  if (!base) return { requirement: `${name} requires level ${level}` }
+  const basePart = baseRequirement(base, sockets, { includeLevel: false })
+  const baseLabel = /^Base varies/i.test(basePart.requirement) ? base : `${base} base`
+  return {
+    requirement: `${baseLabel}: ${basePart.requirement}; ${name} requires level ${level}`,
+    ...(basePart.requiredStrength !== undefined
+      ? { requiredStrength: basePart.requiredStrength }
+      : {}),
+    ...(basePart.requiredDexterity !== undefined
+      ? { requiredDexterity: basePart.requiredDexterity }
+      : {}),
+  }
+}
+
+export function baseRequirement(
+  base: string,
+  sockets?: number,
+  options: BaseRequirementOptions = {},
+): BaseRequirement {
+  const includeLevel = options.includeLevel ?? true
+  const levelOverride = options.levelOverride
   const single = singleBaseName(base)
   if (single) {
     const item = getItemRequirement(single)
     return {
-      requirement: formatItemRequirement(single),
+      requirement: formatItemRequirement(single, includeLevel, levelOverride),
       requiredStrength: item.reqstr,
       requiredDexterity: item.reqdex,
     }
@@ -207,7 +312,7 @@ export function baseRequirement(base: string, sockets?: number): BaseRequirement
     return { requirement: helmRequirement(neededSockets ?? 2) }
   }
   if (/paladin shield/i.test(base)) {
-    return { requirement: paladinShieldRequirement(neededSockets) }
+    return { requirement: paladinShieldRequirement(neededSockets, includeLevel) }
   }
   if (/sword/i.test(base) && /polearm/i.test(base)) {
     return { requirement: SWORD_AXE_POLEARM_BASE_VARIES }

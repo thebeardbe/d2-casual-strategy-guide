@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { findBuildById, resolveBuildLevel } from './index'
+import {
+  findBuildById,
+  resolveBuildEndgame,
+  resolveBuildLevel,
+  resolveGearGuide,
+} from './index'
 import type { CharacterBuild } from './types'
 
 function requireBuild(): CharacterBuild {
@@ -170,5 +175,142 @@ describe('gear priorities and scepter guidance', () => {
     for (const value of strings) {
       expect(value, `em-dash in ${JSON.stringify(value)}`).not.toContain('\u2014')
     }
+  })
+})
+
+describe('Paladin gear guide configuration and why clauses', () => {
+  it('configures the gear guide and resolves it on level and endgame pages', () => {
+    const guide = build.gearGuide
+    expect(guide.title).toBe('What makes gear good')
+    expect(guide.hint.trim()).not.toBe('')
+    expect(guide.intro).toBe(
+      'Check new gear against these stats first, then keep the bases your runewords still need.',
+    )
+    expect(guide.keepTitle).toBe('Which scepters to keep')
+    expect(guide.keepIntro).toBe('Keep these scepters for Holy Fire leveling and later +skills.')
+    expect(guide.priorities.map((item) => item.name)).toEqual(
+      build.gearPriorities.map((item) => item.name),
+    )
+    expect(guide.keep).toEqual(build.scepters)
+    expect(guide.keepSources).toEqual(build.scepterSources)
+    expect(guide.priorities.length).toBeGreaterThan(0)
+    expect(guide.keep.length).toBeGreaterThan(0)
+    expect(guide.keepSources.length).toBeGreaterThan(0)
+    for (const priority of guide.priorities) {
+      expect(priority.name.trim()).not.toBe('')
+      expect(priority.why.trim()).not.toBe('')
+      expect(priority.sources.length).toBeGreaterThan(0)
+    }
+
+    const resolved = resolveGearGuide(build)
+    expect(resolved.gearGuide.title).toBe(guide.title)
+    expect(resolved.gearGuide.hint).toBe(guide.hint)
+    expect(resolved.gearGuide.intro).toBe(guide.intro)
+    expect(resolved.gearGuide.keepTitle).toBe(guide.keepTitle)
+    expect(resolved.gearGuide.keepIntro).toBe(guide.keepIntro)
+    expect(resolved.gearGuide.keep).toEqual(guide.keep)
+    expect(resolved.gearGuide.priorities.map((item) => item.name)).toEqual(
+      guide.priorities.map((item) => item.name),
+    )
+    for (const priority of resolved.gearGuide.priorities) {
+      for (const ref of priority.sources) {
+        expect(sourceIds.has(ref.sourceId), `${priority.name} source ${ref.sourceId}`).toBe(true)
+        expect(ref.url).toMatch(/^https?:\/\//)
+      }
+    }
+
+    const level3 = resolveBuildLevel(build, 3)
+    expect(level3.gearGuide.title).toBe(guide.title)
+    expect(level3.gearGuide.keepTitle).toBe(guide.keepTitle)
+    expect(level3.gearGuide.keep).toEqual(guide.keep)
+    expect(level3.gearGuide.priorities.map((item) => item.name)).toEqual(
+      guide.priorities.map((item) => item.name),
+    )
+    const endgame = resolveBuildEndgame(build)
+    expect(endgame.gearGuide.title).toBe(guide.title)
+    expect(endgame.gearGuide.keepTitle).toBe(guide.keepTitle)
+    expect(endgame.gearGuide.keep).toEqual(guide.keep)
+    const sourceKey = (ref: (typeof level3.sources)[number]) =>
+      `${ref.sourceId}|${ref.at ?? ''}|${ref.derived ? '1' : '0'}|${ref.note ?? ''}`
+    const pageKeys = new Set(level3.sources.map(sourceKey))
+    for (const ref of [
+      ...level3.gearGuide.priorities.flatMap((item) => item.sources),
+      ...level3.gearGuide.keepSources,
+    ]) {
+      expect(pageKeys.has(sourceKey(ref)), `level 3 page source ${sourceKey(ref)}`).toBe(true)
+    }
+  })
+
+  it('keeps the updated Paladin action and note why clauses', () => {
+    const gear = build.milestones.gear
+    const quests = build.milestones.quests
+    const gearByItem = (item: string) => gear.find((entry) => entry.item === item)
+    const questById = (id: string) => quests.find((entry) => entry.id === id)
+
+    expect(gearByItem('Scepter')?.action).toBe(
+      'Buy a plain Scepter from Akara after the Den of Evil and equip it for better Holy Fire damage and +skills.',
+    )
+    expect(gearByItem('Steel')?.note).toBe(
+      'Tir + El in a white 2-socket Scimitar for fast attacks and Open Wounds while Holy Fire carries the damage.',
+    )
+    expect(gearByItem('Nadir')?.note).toBe(
+      'Optional Nef + Tir helm for cheap early stats and Cloak of Shadows charges. Save a white 2-socket helm for Lore later.',
+    )
+    expect(gearByItem('Stealth')?.note).toBe(
+      'Tal + Eth in a 2-socket body armor for Faster Run/Walk and Faster Cast Rate.',
+    )
+    expect(gearByItem('Gemmed Cap (2 Ral runes)')?.action).toBe(
+      'Put 2 Ral runes in a 2-socket white helm and equip it for fire resistance.',
+    )
+    expect(gearByItem('Staff of Teleportation')?.action).toBe(
+      'Equip the Staff of Teleportation you bought from Ormus to get out of trouble and skip walls.',
+    )
+    expect(gearByItem("Ancient's Pledge")?.note).toBe(
+      'Ral + Ort + Tal in a Paladin shield for cheap extra resistances.',
+    )
+    expect(gearByItem('Lore')?.note).toBe('Ort + Sol in a 2-socket helm for cheap +skills.')
+    expect(gearByItem('Honor')?.note).toBe(
+      'Mid-tier melee weapon and a damage upgrade for entering Nightmare Act 1.',
+    )
+    expect(gearByItem('Rhyme')?.note).toBe(
+      'Shael + Eth in a 2-socket Paladin shield for Cannot Be Frozen and resistances.',
+    )
+    expect(gearByItem('Smoke')?.note).toBe(
+      'Nef + Lum for budget resistances until the Treachery runes are ready.',
+    )
+    expect(gearByItem('Treachery')?.note).toBe(
+      'Shael + Thul + Lem for Fade resistances, IAS and survivability.',
+    )
+    expect(gearByItem('Spirit')?.note).toBe(
+      'Tal + Thul + Ort + Amn in a 4-socket Paladin shield with the highest resistances for skills, FCR and mana.',
+    )
+    expect(gearByItem('Duress')?.note).toBe(
+      'Shael + Um + Thul. Optional if an Um drops, for Crushing Blow, Open Wounds and resists.',
+    )
+    expect(gearByItem('Oath or a better weapon')?.note).toBe(
+      'Oath or a better melee weapon for a Hell-ready damage upgrade. Grief is the endgame target.',
+    )
+    expect(gearByItem('Grief')?.note).toBe(
+      'Endgame weapon target and the best weapon for the Zealot, for its top damage.',
+    )
+    expect(gearByItem('Fortitude')?.note).toBe(
+      'Endgame armor target and best in slot for the Zealot, with 300% enhanced damage.',
+    )
+
+    expect(questById('early-den-of-evil')?.action).toBe(
+      "Clear the Den of Evil in Act 1 for the skill point and Akara's free respec.",
+    )
+    expect(questById('mid-larzuk-socket')?.action).toBe(
+      "Use the Normal socket reward to add sockets to a white Paladin shield base for Ancient's Pledge, or save it for a 4-socket Spirit shield later.",
+    )
+    expect(questById('mid-anya')?.action).toBe(
+      'Rescue Anya in the Frozen River in Act 5 Normal, then talk to her in Harrogath for +10% to all resistances.',
+    )
+    expect(questById('mid-akara-respec')?.action).toBe(
+      "Use Akara's free respec at level 30 to switch from Holy Fire to Fanaticism, Zeal and Sacrifice.",
+    )
+    expect(questById('mid-charsi-imbue')?.action).toBe(
+      'Save the Act 1 Normal imbue for a circlet in Nightmare to roll a rare circlet with useful Paladin stats.',
+    )
   })
 })

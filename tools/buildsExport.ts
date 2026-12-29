@@ -25,7 +25,7 @@ function pageUrl(version: VersionId, buildId: string, page: string): string {
   return `${SITE_URL}/#/${version}/builds/${buildId}/${page}`
 }
 
-const GUIDE_FIELDS = ['gearPriorities', 'scepters', 'scepterSources'] as const
+const GUIDE_FIELDS = ['gearGuide', 'gearPriorities', 'scepters', 'scepterSources'] as const
 type GuideField = (typeof GUIDE_FIELDS)[number]
 
 function withoutGearGuide<T extends object>(page: T): Omit<T, GuideField> {
@@ -86,6 +86,7 @@ function exportBuild(build: CharacterBuild, version: VersionId) {
     howToUse: [...build.howToUse],
     overview: resolveBuildOverview(build),
     phases: resolveBuildPhases(build),
+    gearGuide: gearGuide.gearGuide,
     gearPriorities: gearGuide.gearPriorities,
     scepters: gearGuide.scepters,
     scepterSources: gearGuide.scepterSources,

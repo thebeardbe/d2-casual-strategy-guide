@@ -50,6 +50,9 @@ describe('build data catalog', () => {
     expect(findBuildById('zealot-paladin-sc')?.id).toBe('zealot-paladin-sc')
     expect(findBuildById('ZEALOT-PALADIN-SC')?.id).toBe('zealot-paladin-sc')
     expect(findBuildById('Zealot-Paladin-Sc')?.id).toBe('zealot-paladin-sc')
+    expect(findBuildById('trapsin-hc')?.id).toBe('trapsin-hc')
+    expect(findBuildById('TRAPSIN-HC')?.id).toBe('trapsin-hc')
+    expect(findBuildById('Trapsin-Hc')?.id).toBe('trapsin-hc')
     expect(findBuildById('not-a-build')).toBeUndefined()
     expect(findBuildById('')).toBeUndefined()
   })
@@ -57,9 +60,13 @@ describe('build data catalog', () => {
   it('returns builds only for versions that include them', () => {
     expect(buildsForVersion('lod')).toEqual([])
     expect(buildsForVersion('pd2')).toEqual([])
-    expect(buildsForVersion('d2r').map((build) => build.id)).toEqual(['zealot-paladin-sc'])
+    expect(buildsForVersion('d2r').map((build) => build.id)).toEqual([
+      'zealot-paladin-sc',
+      'trapsin-hc',
+    ])
     expect(buildsForVersion('d2r-rotw').map((build) => build.id)).toEqual([
       'zealot-paladin-sc',
+      'trapsin-hc',
     ])
   })
 })

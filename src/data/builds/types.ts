@@ -1,5 +1,7 @@
 import type { VersionId } from '../../lib/version'
 import type { ClassId } from '../runes/types'
+import type { GearGuide, GearPriority, ResolvedGearGuide, ResolvedGearPriority } from './gearGuideTypes'
+export type { GearGuide, GearPriority, ResolvedGearGuide, ResolvedGearPriority } from './gearGuideTypes'
 
 export type BuildMode = 'softcore' | 'hardcore'
 
@@ -11,12 +13,6 @@ export interface BuildPhase {
   play: string[]
   wear: string[]
   lookFor: string[]
-  derived?: boolean
-  sources: SourceRef[]
-}
-export interface GearPriority {
-  name: string
-  why: string
   derived?: boolean
   sources: SourceRef[]
 }
@@ -269,6 +265,7 @@ export interface CharacterBuild {
   overview: BuildOverview
   howToUse: string[]
   phases: BuildPhase[]
+  gearGuide: GearGuide
   gearPriorities: GearPriority[]
   scepters: string[]
   scepterSources: SourceRef[]
@@ -307,9 +304,6 @@ export interface ResolvedBuildPhase extends Omit<BuildPhase, 'sources'> {
   sources: ResolvedSourceRef[]
 }
 
-export interface ResolvedGearPriority extends Omit<GearPriority, 'sources'> {
-  sources: ResolvedSourceRef[]
-}
 
 export interface ResolvedBuildOverview extends Omit<BuildOverview, 'sources'> {
   sources: ResolvedSourceRef[]
@@ -362,6 +356,7 @@ export interface BuildLevelPage {
   farms: ResolvedFarmStop[]
   quests: ResolvedQuestReminder[]
   notes: ResolvedLevelNote[]
+  gearGuide: ResolvedGearGuide
   gearPriorities: ResolvedGearPriority[]
   scepters: string[]
   scepterSources: ResolvedSourceRef[]
@@ -391,6 +386,7 @@ export interface BuildEndgamePage {
   mode: BuildMode
   howToUse: string[]
   endgame: ResolvedBuildEndgame
+  gearGuide: ResolvedGearGuide
   gearPriorities: ResolvedGearPriority[]
   scepters: string[]
   scepterSources: ResolvedSourceRef[]

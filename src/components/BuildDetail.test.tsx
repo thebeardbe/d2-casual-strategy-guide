@@ -143,35 +143,37 @@ describe('BuildDetail compact level pages', () => {
       within(gearSection).getByText('Level 13: Nadir in a 2-socket helm'),
     ).toBeInTheDocument()
 
+    const gearGuide = page.gearGuide
     const gearGuideHeading = screen.getByRole('heading', {
       level: 2,
-      name: 'What makes gear good',
+      name: gearGuide.title,
     })
-    expect(gearGuideHeading).toBeVisible()
-    expect(gearGuideHeading.closest('details')).toBeNull()
-    const gearGuideSection = gearGuideHeading.closest('section')
-    if (!gearGuideSection) throw new Error('Missing gear priorities section')
-    const priorityTitles = within(gearGuideSection)
+    const gearGuideFold = gearGuideHeading.closest('details')
+    if (!gearGuideFold) throw new Error('Missing gear guide details fold')
+    expect(gearGuideFold).toHaveClass('build-gear-guide')
+    expect(gearGuideFold).not.toHaveAttribute('open')
+    expect((gearGuideFold as HTMLDetailsElement).open).toBe(false)
+    const gearGuideSummary = gearGuideHeading.closest('summary')
+    if (!gearGuideSummary) throw new Error('Missing gear guide summary')
+    expect(within(gearGuideSummary).getByText(gearGuide.hint)).toBeInTheDocument()
+    expect(within(gearGuideFold).getByText(gearGuide.intro)).toBeInTheDocument()
+    const priorityTitles = within(gearGuideFold)
       .getAllByRole('heading', { level: 3 })
       .map((heading) => heading.textContent ?? '')
-    for (const priority of page.gearPriorities) {
+    for (const priority of gearGuide.priorities) {
       expect(
         priorityTitles.some((title) => title.startsWith(priority.name)),
         `gear priority ${priority.name}`,
       ).toBe(true)
-      expect(within(gearGuideSection).getByText(priority.why)).toBeInTheDocument()
+      expect(within(gearGuideFold).getByText(priority.why)).toBeInTheDocument()
     }
 
-    const scepterHeading = screen.getByRole('heading', {
-      level: 2,
-      name: 'Which scepters to keep',
-    })
-    expect(scepterHeading).toBeVisible()
-    expect(scepterHeading.closest('details')).toBeNull()
-    const scepterSection = scepterHeading.closest('section')
-    if (!scepterSection) throw new Error('Missing scepters section')
-    for (const line of page.scepters) {
-      expect(within(scepterSection).getByText(line)).toBeInTheDocument()
+    expect(
+      within(gearGuideFold).getByRole('heading', { level: 3, name: gearGuide.keepTitle }),
+    ).toBeInTheDocument()
+    expect(within(gearGuideFold).getByText(gearGuide.keepIntro)).toBeInTheDocument()
+    for (const line of gearGuide.keep) {
+      expect(within(gearGuideFold).getByText(line)).toBeInTheDocument()
     }
 
     const stretchHeading = screen.getByRole('heading', {
@@ -267,14 +269,14 @@ describe('BuildDetail compact level pages', () => {
     const actions = screen.getByRole('region', { name: 'Do this at level 3' })
     expect(
       within(actions).getByText(
-        'Buy a plain Scepter from Akara after the Den of Evil and equip it.',
+        'Buy a plain Scepter from Akara after the Den of Evil and equip it for better Holy Fire damage and +skills.',
       ),
     ).toBeInTheDocument()
     expect(within(actions).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
       'Put 1 skill point into Sacrifice.',
       'Put the Den of Evil quest point into Resist Fire.',
       'Put all 5 stat points into Vitality.',
-      'Buy a plain Scepter from Akara after the Den of Evil and equip it.',
+      'Buy a plain Scepter from Akara after the Den of Evil and equip it for better Holy Fire damage and +skills.',
     ])
     expect(
       within(actions).queryByText('Put 1 skill point into Resist Fire.'),
@@ -293,7 +295,9 @@ describe('BuildDetail compact level pages', () => {
       .getByRole('heading', { level: 3, name: /^Den of Evil/ })
       .closest('li')
     if (!denOfEvilCard) throw new Error('Missing Den of Evil quest card')
-    expect(denOfEvilCard).toHaveTextContent('Clear the Den of Evil in Act 1.')
+    expect(denOfEvilCard).toHaveTextContent(
+      "Clear the Den of Evil in Act 1 for the skill point and Akara's free respec.",
+    )
     expect(denOfEvilCard).toHaveTextContent("+1 skill point and unlocks Akara's free respec.")
 
     const gearSection = screen
@@ -377,8 +381,41 @@ describe('BuildDetail compact level pages', () => {
     expect(
       screen.getByText('Respec stat plan: 150 points total (Dexterity 58, Vitality 92).'),
     ).toBeInTheDocument()
+    const statsSection = screen
+      .getByRole('heading', { level: 2, name: 'Stats' })
+      .closest('section')
+    if (!statsSection) throw new Error('Missing stats section at level 30')
+    expect(
+      within(statsSection).queryByRole('heading', { level: 3, name: 'Points spent this level' }),
+    ).not.toBeInTheDocument()
+    expect(within(statsSection).queryByText(/Vitality \+3/)).not.toBeInTheDocument()
+    expect(within(statsSection).queryByText(/Dexterity \+2/)).not.toBeInTheDocument()
+    const spentSoFar = within(statsSection)
+      .getByRole('heading', { level: 3, name: 'Points spent so far' })
+      .closest<HTMLElement>('.build-stat-box')
+    if (!spentSoFar) throw new Error('Missing Points spent so far box at level 30')
+    expect(within(spentSoFar).getByText('Dexterity 58')).toBeInTheDocument()
+    expect(within(spentSoFar).getByText('Vitality 92')).toBeInTheDocument()
+    const charStats = within(statsSection)
+      .getByRole('heading', { level: 3, name: 'Character stats' })
+      .closest<HTMLElement>('.build-stat-box')
+    if (!charStats) throw new Error('Missing Character stats box at level 30')
+    expect(within(charStats).getByText('Strength 25')).toBeInTheDocument()
+    expect(within(charStats).getByText('Dexterity 78')).toBeInTheDocument()
+    expect(within(charStats).getByText('Vitality 117')).toBeInTheDocument()
+    expect(within(charStats).getByText('Energy 15')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: 'Level 30' })).toBeInTheDocument()
     expect(screen.queryByText(/Skill points this level:/)).not.toBeInTheDocument()
+  })
+
+  it('keeps the per-level stat allocation box on non-respec levels', () => {
+    renderDetail(29)
+
+    const allocationBox = screen
+      .getByRole('heading', { level: 3, name: 'Points spent this level' })
+      .closest<HTMLElement>('.build-stat-box')
+    if (!allocationBox) throw new Error('Missing Points spent this level box at level 29')
+    expect(within(allocationBox).getByText('Vitality +5')).toBeInTheDocument()
   })
 
   it('renders the Radament quest point action at level 19 without a plain duplicate', () => {
@@ -458,12 +495,11 @@ describe('BuildDetail level page layout order', () => {
       ...(page.gear.length > 0 || page.currentGear.length > 0 || page.nextGear.length > 0
         ? ['Gear at this level']
         : []),
-      ...(page.gearPriorities.length > 0 ? ['What makes gear good'] : []),
-      ...(page.scepters.length > 0 ? ['Which scepters to keep'] : []),
       ...(page.shops.length > 0 ? ['Shop'] : []),
       ...(page.farms.length > 0 ? ['Farm'] : []),
       ...(page.quests.length > 0 ? ['Quests'] : []),
       ...(page.notes.length > 0 ? ['Notes'] : []),
+      page.gearGuide.title,
       `This stretch: ${page.phase.title} (levels ${page.phase.fromLevel}-${page.phase.toLevel})`,
       'How this plan works',
       ...(page.sources.length > 0 ? [`Sources for level ${level}`] : []),
@@ -480,6 +516,7 @@ describe('BuildDetail level page layout order', () => {
     }
     for (const foldName of names.filter(
       (name) =>
+        name === page.gearGuide.title ||
         name.startsWith('This stretch: ') ||
         name === 'How this plan works' ||
         name.startsWith('Sources for level '),
@@ -488,6 +525,17 @@ describe('BuildDetail level page layout order', () => {
       expect(fold, `level ${level}: ${foldName} is a details fold`).not.toBeNull()
       expect(fold, `level ${level}: ${foldName} starts closed`).not.toHaveAttribute('open')
     }
+    const gearGuideFold = screen
+      .getByRole('heading', { level: 2, name: page.gearGuide.title })
+      .closest('details')
+    if (!gearGuideFold) throw new Error(`level ${level}: missing gear guide fold`)
+    expect(
+      within(gearGuideFold).getByRole('heading', {
+        level: 3,
+        name: page.gearGuide.keepTitle,
+      }),
+      `level ${level}: gear guide keep list title`,
+    ).toBeInTheDocument()
     unmount()
   }
 

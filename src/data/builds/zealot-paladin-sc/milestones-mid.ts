@@ -20,7 +20,7 @@ const gear: GearMilestone[] = [
     runes: 'Ral + Ort + Tal',
     ...baseRequirement('3-socket Paladin shield'),
     derived: true,
-    note: 'Ral + Ort + Tal in a Paladin shield for extra resistances.',
+    note: 'Ral + Ort + Tal in a Paladin shield for cheap extra resistances.',
     sources: [paladinLeveling(447), normal(6739), normal(6747), guide(855)],
   },
   {
@@ -32,7 +32,7 @@ const gear: GearMilestone[] = [
     runes: 'Ort + Sol',
     ...baseRequirement('2-socket helm'),
     derived: true,
-    note: 'Ort + Sol in a 2-socket helm.',
+    note: 'Ort + Sol in a 2-socket helm for cheap +skills.',
     sources: [maxrollLeveling(), nightmare(3947)],
   },
   {
@@ -43,7 +43,7 @@ const gear: GearMilestone[] = [
     ...baseRequirement('melee weapon'),
     action: 'Make Honor in a melee weapon and equip it.',
     derived: true,
-    note: 'Mid-tier melee weapon for entering Nightmare Act 1.',
+    note: 'Mid-tier melee weapon and a damage upgrade for entering Nightmare Act 1.',
     sources: [guide(681), nightmare(1065)],
   },
   {
@@ -55,7 +55,7 @@ const gear: GearMilestone[] = [
     runes: 'Shael + Eth',
     ...baseRequirement('2-socket Paladin shield with resistances'),
     derived: true,
-    note: 'Shael + Eth in a 2-socket Paladin shield. Cannot Be Frozen.',
+    note: 'Shael + Eth in a 2-socket Paladin shield for Cannot Be Frozen and resistances.',
     sources: [guide(855), normal(6659), normal(9373), nightmare(1289), nightmare(1494), nightmare(3226)],
   },
   {
@@ -68,7 +68,7 @@ const gear: GearMilestone[] = [
     ...baseRequirement('2-socket body armor'),
     optional: true,
     derived: true,
-    note: 'Nef + Lum. Budget resistance armor until the Treachery runes are ready.',
+    note: 'Nef + Lum for budget resistances until the Treachery runes are ready.',
     sources: [paladinLeveling(620), nightmare(1305), nightmare(8877)],
   },
   {
@@ -92,7 +92,7 @@ const gear: GearMilestone[] = [
     runes: 'Shael + Thul + Lem',
     ...baseRequirement('3-socket body armor'),
     derived: true,
-    note: 'Shael + Thul + Lem. Fade, attack speed and survivability make it great.',
+    note: 'Shael + Thul + Lem for Fade resistances, IAS and survivability.',
     sources: [guide(755), nightmare(9532), nightmare(9841), nightmare(9854), maxrollZealot()],
   },
   {
@@ -104,7 +104,7 @@ const gear: GearMilestone[] = [
     runes: 'Tal + Thul + Ort + Amn',
     ...baseRequirement('4-socket Paladin shield with the highest resistances'),
     derived: true,
-    note: 'Tal + Thul + Ort + Amn in a 4-socket Paladin shield with the highest resistances.',
+    note: 'Tal + Thul + Ort + Amn in a 4-socket Paladin shield with the highest resistances for skills, FCR and mana.',
     sources: [maxrollLeveling(), normal(73), nightmare(1212), nightmare(6648), maxrollZealot()],
   },
   {
@@ -117,7 +117,7 @@ const gear: GearMilestone[] = [
     ...baseRequirement('3-socket body armor'),
     optional: true,
     derived: true,
-    note: 'Shael + Um + Thul. Optional if an Um drops.',
+    note: 'Shael + Um + Thul. Optional if an Um drops, for Crushing Blow, Open Wounds and resists.',
     sources: [guide(753), maxrollZealot()],
   },
 ]
@@ -216,7 +216,7 @@ const quests: QuestReminder[] = [
     name: 'Larzuk socket reward (Act 5 Quest 1)',
     act: 5,
     reward: 'Adds sockets to one white item, one reward per difficulty.',
-    action: "Use the Normal socket reward on a white Paladin shield base for Ancient's Pledge, or save it for a 4-socket Spirit shield later.",
+    action: "Use the Normal socket reward to add sockets to a white Paladin shield base for Ancient's Pledge, or save it for a 4-socket Spirit shield later.",
     derived: true,
     sources: [maxrollLeveling(), nightmare(6648), hell(7142), hell(7161)],
   },
@@ -226,7 +226,7 @@ const quests: QuestReminder[] = [
     name: 'Anya (Act 5)',
     act: 5,
     reward: '+10% to all resistances and lets you personalise your character name.',
-    action: 'Rescue Anya in the Frozen River in Act 5 Normal, then talk to her in Harrogath for the resistance reward.',
+    action: 'Rescue Anya in the Frozen River in Act 5 Normal, then talk to her in Harrogath for +10% to all resistances.',
     derived: true,
     sources: [normal(8795), nightmare(12009)],
   },
@@ -236,7 +236,7 @@ const quests: QuestReminder[] = [
     name: 'Akara respec',
     act: 1,
     reward: 'Free respec unlocked by Den of Evil, one per difficulty.',
-    action: "Use Akara's free respec at level 30.",
+    action: "Use Akara's free respec at level 30 to switch from Holy Fire to Fanaticism, Zeal and Sacrifice.",
     sources: [guide(204), normal(691), maxrollLeveling()],
   },
   {
@@ -245,7 +245,7 @@ const quests: QuestReminder[] = [
     name: 'Charsi imbue (Act 1 Quest 3)',
     act: 1,
     reward: 'Imbues one normal item into a rare item, one reward per difficulty.',
-    action: 'Save the Act 1 Normal imbue for a circlet in Nightmare to roll useful Paladin stats.',
+    action: 'Save the Act 1 Normal imbue for a circlet in Nightmare to roll a rare circlet with useful Paladin stats.',
     derived: true,
     sources: [nightmare(748), nightmare(7787)],
   },

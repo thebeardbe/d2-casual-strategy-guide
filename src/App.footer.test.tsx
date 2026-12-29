@@ -4,7 +4,7 @@ import { App } from './App'
 import { CHECKED_VERSIONS, formatLastUpdated } from './data/siteMeta'
 
 const EXPECTED_FOOTER_TEXT =
-  'Last updated 28 December 2026 · Checked against LoD 1.14d, D2R 3.3 (Reign of the Warlock, Season 16) and PD2 Season 14.'
+  'Last updated 29 December 2026 · Checked against LoD 1.14d, D2R 3.3 (Reign of the Warlock, Season 16) and PD2 Season 14.'
 
 function resetHash() {
   window.history.replaceState(null, '', '/')

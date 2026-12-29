@@ -210,10 +210,11 @@ stored version.
 
 ### Character Planner
 
-The Character Planner pilot is available in D2R and D2R Reign of the Warlock,
-the versions that have builds. It adds a Builds nav link and a Character
-Planner destination card only when `buildsForVersion(version).length > 0`. The
-builds overview at `#/<version>/builds` shows build cards with All, Softcore and
+The Character Planner is available in D2R and D2R Reign of the Warlock, the
+versions that have builds: the Zealot Paladin (softcore) and the Trap Assassin
+(hardcore, `trapsin-hc`). It adds a Builds nav link and a Character Planner
+destination card only when `buildsForVersion(version).length > 0`. The builds
+overview at `#/<version>/builds` shows build cards with All, Softcore and
 Hardcore mode chips, plus class chips once more than one class exists. Versions
 without builds show a short empty state.
 
@@ -230,19 +231,22 @@ mode, version, phase title and level progress.
 Each level page starts with the Do this at level N checklist, followed by Skills
 (including Skills so far), Stats with points-spent, cumulative and character-stat
 base boxes, Gear at this level with requirement numbers, stat checks, Wearing now
-and Coming up entries, What makes gear good, Which scepters to keep, the active
-Shop, Farm, Quest and Notes cards, then a collapsed `This stretch: <title>
-(levels X-Y)` fold containing How to play, Wear and Look out for, a collapsed
-How this plan works fold (how-to-use bullets, a Stat requirements for gear
-bullet list and the arrow-key hint) and a collapsed Sources for level N fold. The stretch
-block is collapsed and is no longer repeated at the top of the page. The gear
-guide is built from resolved `gearPriorities` and `scepters` with
-`scepterSources` on level and endgame pages. Secondary sections use collapsible
-details elements. Endgame pages render the summary, skill plan, stat targets,
-per-slot gear grouped by budget, mid and best tiers, mercenary plan and gear,
-breakpoints, farming spots, notes and sources. Responsive styles live in `src/styles/builds.css` and reuse
-the existing dark surface, gold accents, underlined headings and details
-styling. The stat plan accounts for Lam Esen's Tome 5 stat points from level 25
+and Coming up entries, the active Shop, Farm, Quest and Notes cards, then a
+collapsed What makes gear good fold whose summary shows the title and a short
+muted hint, with an intro paragraph, the gear priorities list and the keep list
+inside, then a collapsed `This stretch: <title> (levels X-Y)` fold containing
+How to play, Wear and Look out for, a collapsed How this plan works fold
+(how-to-use bullets, a Stat requirements for gear bullet list and the arrow-key
+hint) and a collapsed Sources for level N fold. The stretch block is collapsed
+and is no longer repeated at the top of the page. The gear guide is build
+configured through resolved `gearGuide` (`title`, `hint`, `intro`, `priorities`,
+`keepTitle`, `keepIntro`, `keep` and `keepSources`) on level and endgame pages.
+Secondary sections use collapsible details elements. Endgame pages render the
+summary, skill plan, stat targets, per-slot gear grouped by budget, mid and best
+tiers, mercenary plan and gear, breakpoints, farming spots, notes, a collapsed
+gear guide, the How this plan works fold and sources. Responsive styles live in
+`src/styles/builds.css` and reuse the existing dark surface, gold accents,
+underlined headings and details styling. The stat plan accounts for Lam Esen's Tome 5 stat points from level 25
 onward, so the level 30 respec has 150 points (58 Dexterity and 92 Vitality)
 and level 75 has 148 Dexterity and 227 Vitality. At the level 30 respec the
 skill line and callout report 33 skill points and 150 stat points. Quest skill
@@ -252,7 +256,10 @@ point into Resist Fire, and the Skills line states that mix. Normal quest skill
 points are placed on the level where each quest usually happens (Den of Evil +1,
 Radament +1, Izual +2); Nightmare and Hell add 4 quest skill points per
 difficulty (8 across both), covered on the endgame page. The endgame status
-reads `Endgame · Level 75+`.
+reads `Endgame · Level 75+`. Level 1 action text and the character-stat label
+use the build's class and mode, and the stat rule note shows on the respec
+level as well as levels 2 and 3. The Trap Assassin build uses the same page
+shape with its own claw and gear keep guide.
 
 ## Agent access and machine-readable data
 
@@ -277,16 +284,19 @@ from the same data and helpers the site renders. Every version id (`lod`, `d2r`,
 - `/data/<version>/bases.json`: item guides, base notes, item kinds, and the
   socket guide data for the version.
 - `/data/<version>/builds.json`: Character Planner build data for the version.
-  D2R and D2R RotW include the Zealot Paladin softcore pilot build; LoD and PD2
-  return an empty builds list. Each build carries metadata, playstyle tags,
+  D2R and D2R RotW include the Zealot Paladin softcore and Trap Assassin
+  hardcore (`trapsin-hc`) builds; LoD and PD2 return an empty builds list. Each build carries metadata, playstyle tags,
   sources, resolved level pages 1 to 75 and an endgame page, with per-level
   skill points, stat allocation and cumulative totals, gear, shop, farm and
   quest milestones, notes, resolved source links and page URLs. Level and
   endgame pages carry `howToUse` bullets, and each level page also carries
-  `statRequirementReminder` gear requirement bullets. The shared resolved `gearPriorities`,
-  `scepters` and `scepterSources` for the gear guide sections live once at the
-  build root rather than being repeated on every level and endgame page, and the
-  builds.json file is emitted as compact single-line JSON with a trailing newline.
+  `statRequirementReminder` gear requirement bullets. The shared resolved `gearGuide`
+  (with compatibility `gearPriorities`, `scepters` and `scepterSources`) lives
+  once at the build root rather than being repeated on every level and endgame
+  page, and the builds.json file is emitted as compact single-line JSON with a
+  trailing newline. `itemRequirements.ts` now also holds d2data requirements
+  for claw bases, shields, circlet and helmet bases, gloves, boots and polearm
+  bases used by the Trap Assassin.
 
 Human pages stay hash based, so exported page links look like
 `https://diablo2.strategy-guide.net/#/<version>/runewords/<id>`,

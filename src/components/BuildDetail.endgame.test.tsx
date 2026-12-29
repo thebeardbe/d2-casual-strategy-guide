@@ -42,7 +42,6 @@ describe('BuildDetail endgame page', () => {
       'Stat targets',
       'Gear',
       'What makes gear good',
-      'Which scepters to keep',
       'Mercenary',
       'Breakpoints',
       'Farming spots',
@@ -86,50 +85,65 @@ describe('BuildDetail endgame page', () => {
     expect(screen.queryByText(/Check the item tooltip/i)).not.toBeInTheDocument()
   })
 
-  it('renders the gear guide sections with priorities and scepter bullets', () => {
+  it('renders the collapsed gear guide fold with priorities and keep bullets after farming spots and notes', () => {
     const page = resolveBuildEndgame(requireBuild())
+    const gearGuide = page.gearGuide
     renderEndgame()
 
-    const prioritiesHeading = screen.getByRole('heading', {
+    const gearGuideHeading = screen.getByRole('heading', {
       level: 2,
-      name: 'What makes gear good',
+      name: gearGuide.title,
     })
-    expect(prioritiesHeading).toBeVisible()
-    expect(prioritiesHeading.closest('details')).toBeNull()
-    const prioritiesSection = prioritiesHeading.closest('section')
-    if (!prioritiesSection) throw new Error('Missing gear priorities section')
-    const priorityTitles = within(prioritiesSection)
+    const gearGuideFold = gearGuideHeading.closest('details')
+    if (!gearGuideFold) throw new Error('Missing endgame gear guide fold')
+    expect(gearGuideFold).toHaveClass('build-gear-guide')
+    expect(gearGuideFold).not.toHaveAttribute('open')
+    expect((gearGuideFold as HTMLDetailsElement).open).toBe(false)
+    const gearGuideSummary = gearGuideHeading.closest('summary')
+    if (!gearGuideSummary) throw new Error('Missing endgame gear guide summary')
+    expect(within(gearGuideSummary).getByText(gearGuide.hint)).toBeInTheDocument()
+    expect(within(gearGuideFold).getByText(gearGuide.intro)).toBeInTheDocument()
+    const priorityTitles = within(gearGuideFold)
       .getAllByRole('heading', { level: 3 })
       .map((heading) => heading.textContent ?? '')
-    for (const priority of page.gearPriorities) {
+    for (const priority of gearGuide.priorities) {
       expect(
         priorityTitles.some((title) => title.startsWith(priority.name)),
         `endgame gear priority ${priority.name}`,
       ).toBe(true)
-      expect(within(prioritiesSection).getByText(priority.why)).toBeInTheDocument()
+      expect(within(gearGuideFold).getByText(priority.why)).toBeInTheDocument()
     }
 
-    const scepterHeading = screen.getByRole('heading', {
-      level: 2,
-      name: 'Which scepters to keep',
-    })
-    expect(scepterHeading).toBeVisible()
-    expect(scepterHeading.closest('details')).toBeNull()
-    const scepterSection = scepterHeading.closest('section')
-    if (!scepterSection) throw new Error('Missing endgame scepters section')
-    for (const line of page.scepters) {
-      expect(within(scepterSection).getByText(line)).toBeInTheDocument()
+    expect(
+      within(gearGuideFold).getByRole('heading', { level: 3, name: gearGuide.keepTitle }),
+    ).toBeInTheDocument()
+    expect(within(gearGuideFold).getByText(gearGuide.keepIntro)).toBeInTheDocument()
+    for (const line of gearGuide.keep) {
+      expect(within(gearGuideFold).getByText(line)).toBeInTheDocument()
     }
 
     const gearHeading = screen.getByRole('heading', { level: 2, name: 'Gear' })
     const mercenaryHeading = screen.getByRole('heading', { level: 2, name: 'Mercenary' })
+    const farmingHeading = screen.getByRole('heading', { level: 2, name: 'Farming spots' })
+    const notesHeading = screen.getByRole('heading', { level: 2, name: 'Notes' })
+    const howHeading = screen.getByRole('heading', { level: 2, name: 'How this plan works' })
     expect(
-      gearHeading.compareDocumentPosition(prioritiesHeading) &
+      gearHeading.compareDocumentPosition(mercenaryHeading) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
     expect(
-      scepterHeading.compareDocumentPosition(mercenaryHeading) &
+      farmingHeading.compareDocumentPosition(notesHeading) &
         Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(
+      notesHeading.compareDocumentPosition(gearGuideHeading) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      'gear guide comes after Notes',
+    ).toBeTruthy()
+    expect(
+      gearGuideHeading.compareDocumentPosition(howHeading) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      'gear guide comes before How this plan works',
     ).toBeTruthy()
   })
 

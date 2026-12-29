@@ -4,6 +4,8 @@ import {
   baseRequirement,
   formatItemRequirement,
   getItemRequirement,
+  runewordLevelRequirement,
+  runewordRequirement,
 } from './itemRequirements'
 
 describe('exported item requirements', () => {
@@ -76,6 +78,43 @@ describe('exported item requirements', () => {
     expect(crescentMoon.requirement).toContain('Crystal Sword 43')
     expect(crescentMoon.requirement).toContain('Broad Sword 48')
     expect(crescentMoon.requirement).not.toBe('Base varies: Bill 95 Str / level 25')
+  })
+
+  it('uses the base Str/Dex and runeword level for runeword requirements', () => {
+    expect(runewordLevelRequirement('enigma')).toBe(65)
+    expect(runewordLevelRequirement('infinity')).toBe(63)
+    expect(runewordLevelRequirement('plague')).toBe(67)
+
+    expect(runewordRequirement('Mage Plate', 'enigma')).toEqual({
+      requirement: 'Mage Plate base: 55 Str; Enigma requires level 65',
+      requiredStrength: 55,
+      requiredDexterity: 0,
+    })
+    expect(runewordRequirement('4-socket Thresher', 'infinity')).toEqual({
+      requirement: '4-socket Thresher base: 152 Str / 118 Dex; Infinity requires level 63',
+      requiredStrength: 152,
+      requiredDexterity: 118,
+    })
+    expect(runewordRequirement('Greater Talons', 'plague')).toEqual({
+      requirement: 'Greater Talons base: 79 Str / 79 Dex; Plague requires level 67',
+      requiredStrength: 79,
+      requiredDexterity: 79,
+    })
+  })
+
+  it('shows only the runeword level when no base is fixed', () => {
+    expect(runewordRequirement(undefined, 'enigma')).toEqual({
+      requirement: 'Enigma requires level 65',
+    })
+  })
+
+  it('throws for unknown runewords', () => {
+    expect(() => runewordLevelRequirement('not-a-runeword')).toThrow(
+      'Unknown runeword: not-a-runeword',
+    )
+    expect(() => runewordRequirement('Mage Plate', 'not-a-runeword')).toThrow(
+      'Unknown runeword: not-a-runeword',
+    )
   })
 
   it('throws for an unknown base item name', () => {

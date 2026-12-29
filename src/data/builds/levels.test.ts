@@ -295,7 +295,7 @@ describe('resolveBuildLevel milestones by level', () => {
     expect(page.gear.some((item) => item.item === 'Scepter')).toBe(true)
     expect(page.gear.find((item) => item.item === 'Scepter')?.base).toBeUndefined()
     expect(page.actions).toContain(
-      'Buy a plain Scepter from Akara after the Den of Evil and equip it.',
+      'Buy a plain Scepter from Akara after the Den of Evil and equip it for better Holy Fire damage and +skills.',
     )
   })
 
@@ -370,7 +370,7 @@ describe('resolveBuildLevel phases and actions', () => {
 
     const level3 = resolveBuildLevel(build, 3)
     expect(level3.actions).toContain(
-      'Buy a plain Scepter from Akara after the Den of Evil and equip it.',
+      'Buy a plain Scepter from Akara after the Den of Evil and equip it for better Holy Fire damage and +skills.',
     )
 
     const level10 = resolveBuildLevel(build, 10)
@@ -438,7 +438,7 @@ describe('resolveBuildLevel action wording and quest cleanup', () => {
       'Put 1 skill point into Sacrifice.',
       'Put the Den of Evil quest point into Resist Fire.',
       'Put all 5 stat points into Vitality.',
-      'Buy a plain Scepter from Akara after the Den of Evil and equip it.',
+      'Buy a plain Scepter from Akara after the Den of Evil and equip it for better Holy Fire damage and +skills.',
     ])
     expect(page.actions).not.toContain('Put 1 skill point into Resist Fire.')
     expect(page.actions.some((action) => /^Complete Den of Evil\b/.test(action))).toBe(false)
@@ -485,19 +485,19 @@ describe('resolveBuildLevel action wording and quest cleanup', () => {
         level: 28,
         questId: 'mid-larzuk-socket',
         action:
-          "Complete Larzuk socket reward (Act 5 Quest 1) in Act 5: Use the Normal socket reward on a white Paladin shield base for Ancient's Pledge, or save it for a 4-socket Spirit shield later.",
+          "Complete Larzuk socket reward (Act 5 Quest 1) in Act 5: Use the Normal socket reward to add sockets to a white Paladin shield base for Ancient's Pledge, or save it for a 4-socket Spirit shield later.",
       },
       {
         level: 29,
         questId: 'mid-anya',
         action:
-          'Complete Anya (Act 5) in Act 5: Rescue Anya in the Frozen River in Act 5 Normal, then talk to her in Harrogath for the resistance reward.',
+          'Complete Anya (Act 5) in Act 5: Rescue Anya in the Frozen River in Act 5 Normal, then talk to her in Harrogath for +10% to all resistances.',
       },
       {
         level: 35,
         questId: 'mid-charsi-imbue',
         action:
-          'Complete Charsi imbue (Act 1 Quest 3) in Act 1: Save the Act 1 Normal imbue for a circlet in Nightmare to roll useful Paladin stats.',
+          'Complete Charsi imbue (Act 1 Quest 3) in Act 1: Save the Act 1 Normal imbue for a circlet in Nightmare to roll a rare circlet with useful Paladin stats.',
       },
       {
         level: 60,

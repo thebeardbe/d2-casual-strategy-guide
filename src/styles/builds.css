@@ -299,16 +299,22 @@
 
 /* Gear guide */
 
-.build-gear-guide {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 0 28px; max-width: 112ch; align-items: start;
+.build-gear-guide { max-width: 82ch; }
+.build-gear-guide__summary { padding: 10px 0; }
+.build-details__summary > .build-gear-guide__hint {
+  display: block; margin-top: 4px; padding-bottom: 0; font-family: var(--sans);
+  font-size: 13px; font-weight: 400; letter-spacing: 0.02em; line-height: 1.45; color: var(--muted);
 }
-.build-gear-guide .build-section { max-width: none; margin-top: 28px; }
+.build-gear-guide__intro { margin: 14px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink-soft); }
+.build-gear-guide__columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 28px; align-items: start; }
+.build-gear-guide__section { max-width: none; margin-top: 20px; }
+.build-gear-guide__section .build-list { margin-top: 0; }
+.build-gear-guide__keep-title { font-size: 17px; }
+.build-gear-guide__keep-intro { margin: 0 0 8px; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
 .build-gear-guide .build-entry { padding: 10px 12px; }
 .build-gear-guide .build-entry__title { margin-bottom: 4px; font-size: 15px; }
 .build-gear-guide .build-entry__text { font-size: 14.5px; }
 .build-gear-guide .build-bullets { margin-top: 0; }
-.build-gear-guide .build-section__heading { font-size: 17px; }
 
 /* Gear cards */
 
@@ -387,6 +393,6 @@
   .build-nav__picker select { flex: 1; }
   .build-facts > div { grid-template-columns: 1fr; gap: 1px; }
   .build-wear-grid { grid-template-columns: 1fr; }
-  .build-gear-guide { grid-template-columns: 1fr; gap: 0; }
+  .build-gear-guide__columns { grid-template-columns: 1fr; gap: 0; }
   .build-stat-boxes { grid-template-columns: 1fr; }
 }

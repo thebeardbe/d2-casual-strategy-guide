@@ -88,8 +88,8 @@ export function resolveBuildEndgame(build: CharacterBuild): BuildEndgamePage {
   collectSources(pageSources, seen, resolved.breakpoints.flatMap((item) => item.sources))
   collectSources(pageSources, seen, resolved.farmingSpots.flatMap((item) => item.sources))
   collectSources(pageSources, seen, resolved.notes.flatMap((item) => item.sources))
-  collectSources(pageSources, seen, gearGuide.gearPriorities.flatMap((item) => item.sources))
-  collectSources(pageSources, seen, gearGuide.scepterSources)
+  collectSources(pageSources, seen, gearGuide.gearGuide.priorities.flatMap((item) => item.sources))
+  collectSources(pageSources, seen, gearGuide.gearGuide.keepSources)
 
   return {
     buildId: build.id,
@@ -98,6 +98,7 @@ export function resolveBuildEndgame(build: CharacterBuild): BuildEndgamePage {
     mode: build.mode,
     howToUse: [...build.howToUse],
     endgame: resolved,
+    gearGuide: gearGuide.gearGuide,
     gearPriorities: gearGuide.gearPriorities,
     scepters: gearGuide.scepters,
     scepterSources: gearGuide.scepterSources,

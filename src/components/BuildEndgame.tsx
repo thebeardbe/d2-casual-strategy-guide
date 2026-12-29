@@ -151,8 +151,6 @@ export function BuildEndgame({ version, page }: BuildEndgameProps) {
         <GearSlots version={version} slots={endgame.gear} openFirst />
       </section>
 
-      <GearGuide gearPriorities={page.gearPriorities} scepters={page.scepters} />
-
       <section className="build-section">
         <h2 className="build-section__heading">Mercenary</h2>
         <p className="build-entry__lead">{endgame.mercenary.choice}</p>
@@ -202,6 +200,8 @@ export function BuildEndgame({ version, page }: BuildEndgameProps) {
           ))}
         </ul>
       </details>
+
+      <GearGuide gearGuide={page.gearGuide} />
 
       <details className="build-details build-guide-fold">
         <summary className="build-details__summary">

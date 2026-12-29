@@ -16,11 +16,11 @@ import {
 const SITE_URL = 'https://diablo2.strategy-guide.net'
 const EXPECTED_BUILD_COUNTS: Record<VersionId, number> = {
   lod: 0,
-  d2r: 1,
-  'd2r-rotw': 1,
+  d2r: 2,
+  'd2r-rotw': 2,
   pd2: 0,
 }
-const GUIDE_FIELDS = ['gearPriorities', 'scepters', 'scepterSources'] as const
+const GUIDE_FIELDS = ['gearGuide', 'gearPriorities', 'scepters', 'scepterSources'] as const
 
 interface ExportedBuild {
   id: string
@@ -33,6 +33,7 @@ interface ExportedBuild {
   howToUse: string[]
   overview: BuildLevelPage['overview']
   phases: BuildLevelPage['phase'][]
+  gearGuide: BuildLevelPage['gearGuide']
   gearPriorities: BuildLevelPage['gearPriorities']
   scepters: BuildLevelPage['scepters']
   scepterSources: BuildLevelPage['scepterSources']
@@ -102,6 +103,15 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
       for (const field of GUIDE_FIELDS) {
         expect(build, `${version} build ${build.id} has ${field}`).toHaveProperty(field)
       }
+      const gearGuide = build.gearGuide
+      expect(gearGuide.title.trim(), `${version} ${build.id} gearGuide title`).not.toBe('')
+      expect(gearGuide.hint.trim(), `${version} ${build.id} gearGuide hint`).not.toBe('')
+      expect(gearGuide.intro.trim(), `${version} ${build.id} gearGuide intro`).not.toBe('')
+      expect(gearGuide.priorities.length, `${version} ${build.id} gearGuide priorities`).toBeGreaterThan(0)
+      expect(gearGuide.keepTitle.trim(), `${version} ${build.id} gearGuide keepTitle`).not.toBe('')
+      expect(gearGuide.keepIntro.trim(), `${version} ${build.id} gearGuide keepIntro`).not.toBe('')
+      expect(gearGuide.keep.length, `${version} ${build.id} gearGuide keep`).toBeGreaterThan(0)
+      expect(gearGuide.keepSources.length, `${version} ${build.id} gearGuide keepSources`).toBeGreaterThan(0)
       for (const page of build.levels) {
         for (const field of GUIDE_FIELDS) {
           expect(page, `${version} level ${page.level} omits ${field}`).not.toHaveProperty(field)
@@ -113,15 +123,20 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
     }
   })
 
-  it('keeps builds.json under 3 MB raw', () => {
+  it('keeps builds.json under 6 MB raw', () => {
     const byteLength = new TextEncoder().encode(raw).length
-    expect(byteLength, `${version} builds.json raw bytes`).toBeLessThan(3 * 1024 * 1024)
+    expect(byteLength, `${version} builds.json raw bytes`).toBeLessThan(6 * 1024 * 1024)
   })
 
   if (EXPECTED_BUILD_COUNTS[version] > 0) {
     it('exports the zealot build metadata, level pages and endgame url', () => {
-      expect(data.builds).toHaveLength(1)
-      const build = data.builds[0]
+      expect(data.builds).toHaveLength(2)
+      expect(data.builds.map((entry) => entry.id)).toEqual([
+        'zealot-paladin-sc',
+        'trapsin-hc',
+      ])
+      const build = data.builds.find((entry) => entry.id === 'zealot-paladin-sc')
+      if (!build) throw new Error('Missing zealot-paladin-sc export')
       expect(build.id).toBe('zealot-paladin-sc')
       expect(build.name).toBe('Zealot Paladin')
       expect(build.classId).toBe('paladin')
@@ -214,8 +229,64 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
       expectValidSources(build.endgame.sources, `${version} endgame`)
     })
 
+    it('exports the trapsin-hc build metadata, level pages and endgame url', () => {
+      const trapsin = data.builds.find((entry) => entry.id === 'trapsin-hc')
+      if (!trapsin) throw new Error('Missing trapsin-hc export')
+      expect(trapsin.name).toBe('Trap Assassin')
+      expect(trapsin.classId).toBe('assassin')
+      expect(trapsin.mode).toBe('hardcore')
+      expect(trapsin.versions).toEqual(['d2r', 'd2r-rotw'])
+      expect(trapsin.lastLevel).toBe(75)
+      expect(trapsin.url).toBe(`${SITE_URL}/#/${version}/builds/trapsin-hc`)
+      expect(new URL(trapsin.url).hash).toBe(
+        routeToHash({ kind: 'build', version, buildId: 'trapsin-hc' }),
+      )
+      expectValidSources(trapsin.sources, `${version} trapsin-hc`)
+      expect(trapsin).not.toHaveProperty('questPointScope')
+      expect(trapsin.howToUse).toHaveLength(5)
+      for (const line of trapsin.howToUse) {
+        expect(line.trim(), `${version} trapsin-hc howToUse line`).not.toBe('')
+        expect(line.length, `${version} trapsin-hc howToUse line length`).toBeLessThanOrEqual(200)
+      }
+      expect(trapsin.levels).toHaveLength(75)
+      const seenUrls = new Set<string>()
+      for (let level = 1; level <= 75; level += 1) {
+        const page = trapsin.levels[level - 1]
+        expect(page.level, `${version} trapsin-hc level ${level}`).toBe(level)
+        expect(page.buildId).toBe('trapsin-hc')
+        expect(page.buildName).toBe('Trap Assassin')
+        expect(page.url).toBe(`${SITE_URL}/#/${version}/builds/trapsin-hc/${level}`)
+        expect(new URL(page.url).hash).toBe(
+          routeToHash({ kind: 'build', version, buildId: 'trapsin-hc', level }),
+        )
+        expect(seenUrls.has(page.url)).toBe(false)
+        seenUrls.add(page.url)
+        expectValidSources(page.sources, `${version} trapsin-hc level ${level}`)
+        expect(page.statRequirementReminder.length).toBeGreaterThan(0)
+        expect(page.statRequirementReminder.join('\n')).toMatch(/Assassin base stats/)
+        expect(page.actions.length).toBeGreaterThan(0)
+        expect(page).not.toHaveProperty('gearGuide')
+        expect(page).not.toHaveProperty('gearPriorities')
+        expect(page).not.toHaveProperty('scepters')
+        expect(page).not.toHaveProperty('scepterSources')
+      }
+      expect(trapsin.endgame.url).toBe(
+        `${SITE_URL}/#/${version}/builds/trapsin-hc/endgame`,
+      )
+      expect(new URL(trapsin.endgame.url).hash).toBe(
+        routeToHash({ kind: 'build', version, buildId: 'trapsin-hc', level: 'endgame' }),
+      )
+      expect(seenUrls.has(trapsin.endgame.url)).toBe(false)
+      expect(trapsin.endgame).not.toHaveProperty('questPointScope')
+      expect(trapsin.endgame.howToUse).toEqual(trapsin.howToUse)
+      expect(trapsin.endgame.endgame.summary.trim()).not.toBe('')
+      expectValidSources(trapsin.endgame.sources, `${version} trapsin-hc endgame`)
+      expect(trapsin.gearGuide.keepTitle).toBe('Which claws and gear to keep')
+    })
+
     it('exports phases, actions, guide fields, character stats and resolved gear metadata', () => {
-      const build = data.builds[0]
+      const build = data.builds.find((entry) => entry.id === 'zealot-paladin-sc')
+      if (!build) throw new Error('Missing zealot-paladin-sc export')
       expect(Object.keys(build)).toEqual(
         expect.arrayContaining([
           'howToUse',
@@ -359,6 +430,72 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
       )
       expect(grief?.requiredStrength, `${version} endgame Grief Strength`).toBe(25)
       expect(grief?.requiredDexterity, `${version} endgame Grief Dexterity`).toBe(136)
+    })
+
+    it('exports trapsin-hc phases, actions, Assassin character stats and claw requirements', () => {
+      const build = data.builds.find((entry) => entry.id === 'trapsin-hc')
+      if (!build) throw new Error('Missing trapsin-hc export')
+      expect(build.howToUse).toHaveLength(5)
+      expect(build.gearPriorities.length).toBeGreaterThan(0)
+      expect(build.gearGuide.keepTitle).toBe('Which claws and gear to keep')
+      expect(build.gearGuide.keep.length).toBeGreaterThan(0)
+      expect(build.gearGuide.priorities.length).toBeGreaterThan(0)
+      expect(build.gearGuide.keepSources.length).toBeGreaterThan(0)
+      expect(build.phases.length).toBeGreaterThan(0)
+      expect(build.phases[0].fromLevel).toBe(1)
+      expect(build.phases[build.phases.length - 1].toLevel).toBe(75)
+      for (let index = 0; index < build.phases.length; index += 1) {
+        const phase = build.phases[index]
+        expect(phase.title.trim(), `${version} trapsin phase ${phase.id} title`).not.toBe('')
+        expect(phase.play.length, `${version} trapsin phase ${phase.id} play`).toBeGreaterThan(0)
+        expect(phase.wear.length, `${version} trapsin phase ${phase.id} wear`).toBeGreaterThan(0)
+        expect(phase.lookFor.length, `${version} trapsin phase ${phase.id} lookFor`).toBeGreaterThan(0)
+        expectValidSources(phase.sources, `${version} trapsin phase ${phase.id}`)
+        if (index > 0) expect(phase.fromLevel).toBe(build.phases[index - 1].toLevel + 1)
+      }
+
+      const assassinBase = { strength: 20, dexterity: 20, vitality: 20, energy: 25 }
+      for (const page of build.levels) {
+        for (const field of GUIDE_FIELDS) {
+          expect(page, `${version} trapsin level ${page.level} omits ${field}`).not.toHaveProperty(field)
+        }
+        expect(page.baseStats, `${version} trapsin level ${page.level} baseStats`).toEqual(
+          assassinBase,
+        )
+        expect(page.characterStats, `${version} trapsin level ${page.level} characterStats`).toEqual({
+          strength: page.baseStats.strength + page.statTotals.strength,
+          dexterity: page.baseStats.dexterity + page.statTotals.dexterity,
+          vitality: page.baseStats.vitality + page.statTotals.vitality,
+          energy: page.baseStats.energy + page.statTotals.energy,
+        })
+        for (const item of page.gear) {
+          expect(item.requirement.trim(), `${version} trapsin level ${page.level} ${item.item} req`).not.toBe('')
+          expect(item.requirement, `${version} trapsin level ${page.level} ${item.item} placeholder`).not.toMatch(/check the item tooltip/i)
+          expect(item.statCheck?.trim(), `${version} trapsin level ${page.level} ${item.item} statCheck`).not.toBe('')
+        }
+      }
+      for (const field of GUIDE_FIELDS) {
+        expect(build.endgame, `${version} trapsin endgame omits ${field}`).not.toHaveProperty(field)
+      }
+      const options = [
+        ...build.endgame.endgame.gear,
+        ...build.endgame.endgame.mercenary.gear,
+      ].flatMap((slot) => slot.options)
+      expect(options.length).toBeGreaterThan(0)
+      for (const option of options) {
+        expect(option.requirement.trim(), `${version} trapsin ${option.item} req`).not.toBe('')
+        expect(option.requirement, `${version} trapsin ${option.item} placeholder`).not.toMatch(
+          /check the item tooltip/i,
+        )
+      }
+      const greaterTalons = build.endgame.endgame.gear
+        .find((slot) => slot.slot === 'weapon')
+        ?.options.find((option) => option.item === 'Cunning Greater Talons of Quickness')
+      expect(greaterTalons?.requirement).toBe('79 Str / 79 Dex / level 37')
+      expect(greaterTalons?.requiredStrength).toBe(79)
+      expect(greaterTalons?.requiredDexterity).toBe(79)
+      expect(build.levels[37].respec?.totalPoints).toBe(41)
+      expect(build.levels[37].statPoints.respecTotal).toBe(185)
     })
   }
 })
