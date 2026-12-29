@@ -299,6 +299,9 @@ describe('trapsin-hc endgame completeness', () => {
     expect(endgame.skillPlan.finalTarget).toMatch(/optional Shadow Master/)
     expect(endgame.skillPlan.remaining).toContain('8 Nightmare and Hell quest points')
     expect(endgame.skillPlan.remaining).toContain('Shock Web is already maxed at 75')
+    expect(endgame.skillPlan.remaining).toContain(
+      'The 10 Nightmare and Hell Lam Esen stat points (5 in each difficulty) go into Vitality.',
+    )
     expect(endgame.skillPlan.differenceNote).toMatch(
       /adds the one-point Claw Mastery, Psychic Hammer, Shock Web and Fire Blast prerequisites at the level 38 respec/,
     )
@@ -489,6 +492,12 @@ describe('trapsin-hc endgame completeness', () => {
       requiredStrength: 79,
       requiredDexterity: 79,
     })
+    expect(endgameOption('belt', 'Shopped life and resistance belt')?.requirement).toBe(
+      'Belt base: 25 Str / level 0',
+    )
+    expect(endgameOption('boots', 'Shopped resistance boots')?.requirement).toBe(
+      'Heavy Boots base: 18 Str / level 0',
+    )
   })
 
   it('uses the updated Plague and Magefist why text', () => {

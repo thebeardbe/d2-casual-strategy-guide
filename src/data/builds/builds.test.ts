@@ -10,22 +10,75 @@ import type { CharacterBuild } from './types'
 import { runewordsForVersion } from '../runes/runewords'
 
 const EXPECTED_BUILD_IDS = [
+  'charged-strike-javazon-sc',
   'javazon-sc',
+  'bowazon-sc',
+  'blade-assassin-sc',
+  'martial-arts-assassin-sc',
   'trapsin-sc',
   'trapsin-hc',
+  'throw-barbarian-sc',
   'warcry-barbarian-sc',
+  'whirlwind-barbarian-sc',
+  'fire-druid-sc',
+  'fury-druid-sc',
   'wind-druid-sc',
+  'bone-necromancer-sc',
+  'poison-nova-necromancer-sc',
   'summon-necromancer-sc',
+  'fist-of-heavens-paladin-sc',
+  'hammerdin-paladin-sc',
   'zealot-paladin-sc',
   'blizzard-sorceress-sc',
+  'lightning-sorceress-sc',
+  'meteorb-sorceress-sc',
   'abyss-warlock-sc',
+  'echoing-strike-warlock-sc',
+  'summoner-warlock-sc',
 ] as const
 
+const D2R_EXCLUDED_BUILD_IDS = [
+  'abyss-warlock-sc',
+  'echoing-strike-warlock-sc',
+  'summoner-warlock-sc',
+] as const
+const D2R_BUILD_IDS = EXPECTED_BUILD_IDS.filter(
+  (id) => !(D2R_EXCLUDED_BUILD_IDS as readonly string[]).includes(id),
+)
+
 const EXPECTED_BUILD_METADATA = [
+  {
+    id: 'charged-strike-javazon-sc',
+    name: 'Charged Strike Javazon',
+    classId: 'amazon',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
   {
     id: 'javazon-sc',
     name: 'Lightning Fury Javazon',
     classId: 'amazon',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'bowazon-sc',
+    name: 'Physical Bowazon',
+    classId: 'amazon',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'blade-assassin-sc',
+    name: 'Blade Assassin',
+    classId: 'assassin',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'martial-arts-assassin-sc',
+    name: 'Martial Arts Assassin',
+    classId: 'assassin',
     mode: 'softcore',
     versions: ['d2r', 'd2r-rotw'],
   },
@@ -44,9 +97,37 @@ const EXPECTED_BUILD_METADATA = [
     versions: ['d2r', 'd2r-rotw'],
   },
   {
+    id: 'throw-barbarian-sc',
+    name: 'Throw Barbarian',
+    classId: 'barbarian',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
     id: 'warcry-barbarian-sc',
     name: 'Warcry Singer Barbarian',
     classId: 'barbarian',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'whirlwind-barbarian-sc',
+    name: 'Whirlwind Barbarian',
+    classId: 'barbarian',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'fire-druid-sc',
+    name: 'Fire Druid',
+    classId: 'druid',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'fury-druid-sc',
+    name: 'Fury Druid',
+    classId: 'druid',
     mode: 'softcore',
     versions: ['d2r', 'd2r-rotw'],
   },
@@ -58,9 +139,37 @@ const EXPECTED_BUILD_METADATA = [
     versions: ['d2r', 'd2r-rotw'],
   },
   {
+    id: 'bone-necromancer-sc',
+    name: 'Bone Necromancer',
+    classId: 'necromancer',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'poison-nova-necromancer-sc',
+    name: 'Poison Nova Necromancer',
+    classId: 'necromancer',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
     id: 'summon-necromancer-sc',
     name: 'Summon Necromancer',
     classId: 'necromancer',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'fist-of-heavens-paladin-sc',
+    name: 'Fist of Heavens Paladin',
+    classId: 'paladin',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'hammerdin-paladin-sc',
+    name: 'Hammerdin Paladin',
+    classId: 'paladin',
     mode: 'softcore',
     versions: ['d2r', 'd2r-rotw'],
   },
@@ -79,8 +188,36 @@ const EXPECTED_BUILD_METADATA = [
     versions: ['d2r', 'd2r-rotw'],
   },
   {
+    id: 'lightning-sorceress-sc',
+    name: 'Lightning Sorceress',
+    classId: 'sorceress',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
+    id: 'meteorb-sorceress-sc',
+    name: 'Meteorb Sorceress',
+    classId: 'sorceress',
+    mode: 'softcore',
+    versions: ['d2r', 'd2r-rotw'],
+  },
+  {
     id: 'abyss-warlock-sc',
     name: 'Abyss Warlock',
+    classId: 'warlock',
+    mode: 'softcore',
+    versions: ['d2r-rotw'],
+  },
+  {
+    id: 'echoing-strike-warlock-sc',
+    name: 'Echoing Strike Warlock',
+    classId: 'warlock',
+    mode: 'softcore',
+    versions: ['d2r-rotw'],
+  },
+  {
+    id: 'summoner-warlock-sc',
+    name: 'Summoner Warlock',
     classId: 'warlock',
     mode: 'softcore',
     versions: ['d2r-rotw'],
@@ -124,10 +261,10 @@ describe('build data catalog', () => {
     expect(build?.lastLevel).toBe(75)
   })
 
-  it('registers all nine builds in catalog order with their metadata', () => {
+  it('registers all 25 builds in catalog order with their metadata', () => {
     expect(BUILDS.map((build) => build.id)).toEqual([...EXPECTED_BUILD_IDS])
-    expect(BUILDS).toHaveLength(9)
-    expect(BUILDS.map((build) => build.mode).filter((mode) => mode === 'softcore')).toHaveLength(8)
+    expect(BUILDS).toHaveLength(25)
+    expect(BUILDS.map((build) => build.mode).filter((mode) => mode === 'softcore')).toHaveLength(24)
     expect(BUILDS.map((build) => build.mode).filter((mode) => mode === 'hardcore')).toHaveLength(1)
     for (const expected of EXPECTED_BUILD_METADATA) {
       const build = BUILDS.find((entry) => entry.id === expected.id)
@@ -158,23 +295,16 @@ describe('build data catalog', () => {
   it('returns builds only for versions that include them', () => {
     expect(buildsForVersion('lod')).toEqual([])
     expect(buildsForVersion('pd2')).toEqual([])
-    expect(buildsForVersion('d2r').map((build) => build.id)).toEqual([
-      'javazon-sc',
-      'trapsin-sc',
-      'trapsin-hc',
-      'warcry-barbarian-sc',
-      'wind-druid-sc',
-      'summon-necromancer-sc',
-      'zealot-paladin-sc',
-      'blizzard-sorceress-sc',
-    ])
+    expect(buildsForVersion('d2r').map((build) => build.id)).toEqual(D2R_BUILD_IDS)
     expect(buildsForVersion('d2r-rotw').map((build) => build.id)).toEqual([
       ...EXPECTED_BUILD_IDS,
     ])
-    expect(buildsForVersion('d2r')).toHaveLength(8)
-    expect(buildsForVersion('d2r-rotw')).toHaveLength(9)
-    expect(buildsForVersion('d2r').some((build) => build.id === 'abyss-warlock-sc')).toBe(false)
-    expect(buildsForVersion('d2r-rotw').some((build) => build.id === 'abyss-warlock-sc')).toBe(true)
+    expect(buildsForVersion('d2r')).toHaveLength(22)
+    expect(buildsForVersion('d2r-rotw')).toHaveLength(25)
+    for (const id of D2R_EXCLUDED_BUILD_IDS) {
+      expect(buildsForVersion('d2r').some((build) => build.id === id), `${id} excluded from d2r`).toBe(false)
+      expect(buildsForVersion('d2r-rotw').some((build) => build.id === id), `${id} included in d2r-rotw`).toBe(true)
+    }
   })
 })
 
@@ -199,6 +329,9 @@ describe('build data integrity', () => {
     expect(gearRunewordIds(warlock as CharacterBuild)).toContain('void')
     expect(rotwIds.has('void')).toBe(true)
     expect(d2rIds.has('void')).toBe(false)
+    const echoing = BUILDS.find((build) => build.id === 'echoing-strike-warlock-sc')
+    expect(echoing?.versions).toEqual(['d2r-rotw'])
+    expect(echoing?.milestones.gear.some((entry) => entry.item === 'Void')).toBe(true)
   })
 
   it('does not use em-dashes in any build content string', () => {

@@ -107,7 +107,7 @@ const gloves = slot('gloves', 'Gloves', [
 ])
 
 const belt = slot('belt', 'Belt', [
-  opt('budget', 'Shopped life and resistance belt', 'Vendor belts with life and resistances are cheap upgrades; a 3-row belt carries mana and rejuvenation potions.', [nightmare(9135), normal(2692)], { requirement: 'Shopped belt: check its Strength requirement in game.' }),
+  opt('budget', 'Shopped life and resistance belt', 'Vendor belts with life and resistances are cheap upgrades; a 3-row belt carries mana and rejuvenation potions.', [nightmare(9135), normal(2692)], { requirement: 'Belt base: 25 Str / level 0' }),
   opt('budget', 'Goldwrap', 'IAS and magic find; cheap damage and magic find belt.', [guide(705), maxroll()], { unique: 'Goldwrap' }),
   opt('mid', "String of Ears", 'Damage reduction, life leech and FHR for Hardcore.', [guide(705), maxroll()], { unique: 'String of Ears' }),
   opt('best', "Verdungo's Hearty Cord", 'Life, vitality, FHR and damage reduction; strong Hardcore belt.', [guide(900), maxroll()], { unique: "Verdungo's Hearty Cord" }),
@@ -115,7 +115,7 @@ const belt = slot('belt', 'Belt', [
 ])
 
 const boots = slot('boots', 'Boots', [
-  opt('budget', 'Shopped resistance boots', 'Boots are resistance carriers in the Hardcore runs; chase cold, fire and lightning resistance with life or faster run/walk.', [hell(136), hell(3723), maxroll()], { requirement: 'Shopped boots: check their Strength requirement in game.' }),
+  opt('budget', 'Shopped resistance boots', 'Boots are resistance carriers in the Hardcore runs; chase cold, fire and lightning resistance with life or faster run/walk.', [hell(136), hell(3723), maxroll()], { requirement: 'Heavy Boots base: 18 Str / level 0' }),
   opt('budget', "Hsarus' Iron Heel", 'Faster run/walk and resistances; worn through Normal and Nightmare in the Hardcore run.', [normal(7635), nightmare(9135), guide(872)], { base: 'Chain Boots', unique: "Hsarus' Iron Heel" }),
   opt('mid', 'Waterwalk', 'Faster run/walk, life, fire resistance and cold absorb; solid mid boot.', [guide(872), maxroll()], { unique: 'Waterwalk' }),
   opt('mid', "Natalya's Soul", 'Faster run/walk with cold and lightning resistance.', [maxroll()], { base: 'Mesh Boots', unique: "Natalya's Soul" }),

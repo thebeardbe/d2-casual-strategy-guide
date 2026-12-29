@@ -211,15 +211,26 @@ stored version.
 ### Character Planner
 
 The Character Planner is available in D2R and D2R Reign of the Warlock, the
-versions that have builds. There are nine builds total: eight softcore builds,
-one per class (Lightning Fury Javazon `javazon-sc`, Trap Assassin `trapsin-sc`,
-Warcry Singer Barbarian `warcry-barbarian-sc`, Wind Druid `wind-druid-sc`,
-Summon Necromancer `summon-necromancer-sc`, Zealot Paladin `zealot-paladin-sc`,
-Blizzard Sorceress `blizzard-sorceress-sc` and the Abyss Warlock
-`abyss-warlock-sc` in Reign of the Warlock only), plus the existing Hardcore
-Trap Assassin (`trapsin-hc`). D2R includes the seven softcore builds available
-without the Warlock and the Hardcore Trap Assassin (eight builds); D2R Reign of
-the Warlock adds the Abyss Warlock (nine builds). It adds a Builds nav link and
+versions that have builds. There are 25 builds total: 24 softcore builds, three
+per class (Amazon: Charged Strike Javazon `charged-strike-javazon-sc`,
+Lightning Fury Javazon `javazon-sc` and Physical Bowazon `bowazon-sc`;
+Assassin: Blade Assassin `blade-assassin-sc`, Martial Arts Assassin
+`martial-arts-assassin-sc` and Trap Assassin `trapsin-sc`; Barbarian: Throw
+Barbarian `throw-barbarian-sc`, Warcry Singer Barbarian `warcry-barbarian-sc`
+and Whirlwind Barbarian `whirlwind-barbarian-sc`; Druid: Fire Druid
+`fire-druid-sc`, Fury Druid `fury-druid-sc` and Wind Druid `wind-druid-sc`;
+Necromancer: Bone Necromancer `bone-necromancer-sc`, Poison Nova Necromancer
+`poison-nova-necromancer-sc` and Summon Necromancer `summon-necromancer-sc`;
+Paladin: Fist of Heavens Paladin `fist-of-heavens-paladin-sc`, Hammerdin
+Paladin `hammerdin-paladin-sc` and Zealot Paladin `zealot-paladin-sc`;
+Sorceress: Blizzard Sorceress `blizzard-sorceress-sc`, Lightning Sorceress
+`lightning-sorceress-sc` and Meteorb Sorceress `meteorb-sorceress-sc`; Warlock:
+Abyss Warlock `abyss-warlock-sc`, Echoing Strike Warlock
+`echoing-strike-warlock-sc` and Summoner Warlock `summoner-warlock-sc`, all
+three in Reign of the Warlock only), plus the existing Hardcore Trap Assassin
+(`trapsin-hc`). D2R includes the 21 softcore builds available without the
+Warlocks and the Hardcore Trap Assassin (22 builds); D2R Reign of the Warlock
+adds the three Warlocks (25 builds). LoD and PD2 have no builds. It adds a Builds nav link and
 a Character Planner destination card only when
 `buildsForVersion(version).length > 0`. The builds overview at
 `#/<version>/builds` shows build cards with All, Softcore and Hardcore mode
@@ -255,10 +266,11 @@ summary, skill plan, stat targets, per-slot gear grouped by budget, mid and best
 tiers, mercenary plan and gear, breakpoints, farming spots, notes, a collapsed
 gear guide, the How this plan works fold and sources. Responsive styles live in
 `src/styles/builds.css` and reuse the existing dark surface, gold accents,
-underlined headings and details styling. The stat plan accounts for Lam Esen's Tome 5 stat points from level 25
-onward, so the level 30 respec has 150 points (58 Dexterity and 92 Vitality)
-and level 75 has 148 Dexterity and 227 Vitality. At the level 30 respec the
-skill line and callout report 33 skill points and 150 stat points. Quest skill
+underlined headings and details styling. For the Zealot Paladin example, the stat plan accounts for Lam Esen's Tome 5
+stat points from level 25 onward, so its level 30 respec has 150 points (58
+Dexterity and 92 Vitality) and its level 75 total has 148 Dexterity and 227
+Vitality. At the level 30 respec the skill line and callout report 33 skill
+points and 150 stat points for that build. Quest skill
 steps render as quest-point instructions, separate from level-up points: for
 example level 3 has 1 level-up point into Sacrifice and the Den of Evil quest
 point into Resist Fire, and the Skills line states that mix. Normal quest skill
@@ -293,12 +305,17 @@ from the same data and helpers the site renders. Every version id (`lod`, `d2r`,
 - `/data/<version>/bases.json`: item guides, base notes, item kinds, and the
   socket guide data for the version.
 - `/data/<version>/builds.json`: Character Planner build data for the version.
-  D2R includes the seven softcore builds available without the Warlock and the
-  Hardcore Trap Assassin (eight builds); D2R RotW adds the softcore Abyss
-  Warlock (nine builds). The eight softcore builds cover one class each:
-  Lightning Fury Javazon, Trap Assassin, Warcry Singer Barbarian, Wind Druid,
-  Summon Necromancer, Zealot Paladin, Blizzard Sorceress and Abyss Warlock
-  (Reign of the Warlock only). LoD and PD2 return an empty builds list. Each
+  D2R includes the 21 softcore builds available without the Warlocks and the
+  Hardcore Trap Assassin (22 builds); D2R RotW includes all 25 builds, adding
+  the softcore Abyss Warlock, Echoing Strike Warlock and Summoner Warlock. The
+  24 softcore builds cover three per class: Charged Strike Javazon, Lightning
+  Fury Javazon, Physical Bowazon, Blade Assassin, Martial Arts Assassin, Trap
+  Assassin, Throw Barbarian, Warcry Singer Barbarian, Whirlwind Barbarian, Fire
+  Druid, Fury Druid, Wind Druid, Bone Necromancer, Poison Nova Necromancer,
+  Summon Necromancer, Fist of Heavens Paladin, Hammerdin Paladin, Zealot
+  Paladin, Blizzard Sorceress, Lightning Sorceress, Meteorb Sorceress, plus
+  Abyss Warlock, Echoing Strike Warlock and Summoner Warlock (all three Reign
+  of the Warlock only). LoD and PD2 return an empty builds list. Each
   build carries metadata, playstyle tags, sources, resolved level pages 1 to 75
   and an endgame page, with per-level skill points, stat allocation and
   cumulative totals, gear, shop, farm and quest milestones, notes, resolved
@@ -350,12 +367,28 @@ src/
       types.ts           Character Planner build, source, milestone, level page and endgame types
       index.ts           BUILDS, lookups, version filter, level and endgame resolvers
       abyss-warlock-sc/    softcore Abyss Warlock (Reign of the Warlock only)
+      blade-assassin-sc/   softcore Blade Assassin
       blizzard-sorceress-sc/ softcore Blizzard Sorceress
+      bone-necromancer-sc/ softcore Bone Necromancer
+      bowazon-sc/          softcore Physical Bowazon
+      charged-strike-javazon-sc/ softcore Charged Strike Javazon
+      echoing-strike-warlock-sc/ softcore Echoing Strike Warlock (Reign of the Warlock only)
+      fire-druid-sc/       softcore Fire Druid
+      fist-of-heavens-paladin-sc/ softcore Fist of Heavens Paladin
+      fury-druid-sc/       softcore Fury Druid
+      hammerdin-paladin-sc/ softcore Hammerdin Paladin
       javazon-sc/          softcore Lightning Fury Javazon
+      lightning-sorceress-sc/ softcore Lightning Sorceress
+      martial-arts-assassin-sc/ softcore Martial Arts Assassin
+      meteorb-sorceress-sc/ softcore Meteorb Sorceress
+      poison-nova-necromancer-sc/ softcore Poison Nova Necromancer
       summon-necromancer-sc/ softcore Summon Necromancer
+      summoner-warlock-sc/ softcore Summoner Warlock (Reign of the Warlock only)
+      throw-barbarian-sc/  softcore Throw Barbarian
       trapsin-sc/          softcore Trap Assassin
       trapsin-hc/          hardcore Trap Assassin
       warcry-barbarian-sc/ softcore Warcry Singer Barbarian
+      whirlwind-barbarian-sc/ softcore Whirlwind Barbarian
       wind-druid-sc/       softcore Wind Druid
       zealot-paladin-sc/   softcore Zealot Paladin
       (each build folder splits its data into sources, skills, stats, phases, gear priorities, milestones and endgame)

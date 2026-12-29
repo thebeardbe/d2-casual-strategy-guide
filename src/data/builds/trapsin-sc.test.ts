@@ -171,12 +171,36 @@ describe('trapsin-sc metadata and overview', () => {
     expect(hardcoreLevel40.skillTotals['Charged Bolt Sentry']).toBe(8)
     expect(hardcoreLevel40.skillTotals['Lightning Sentry']).toBe(17)
     expect(pages[37].statPoints.respecTotal).toBe(190)
-    expect(resolveBuildLevel(hardcore, 38).statPoints.respecTotal).toBe(185)
+    expect(resolveBuildLevel(hardcore, 38).statPoints.respecTotal).toBe(190)
+    expect(resolveBuildLevel(hardcore, 38).statTotals).toEqual({
+      strength: 28,
+      dexterity: 0,
+      vitality: 162,
+      energy: 0,
+    })
+    expect(resolveBuildLevel(hardcore, 38).characterStats).toEqual({
+      strength: 48,
+      dexterity: 20,
+      vitality: 182,
+      energy: 25,
+    })
 
     const softcoreLevel75 = pages[74]
     const hardcoreLevel75 = resolveBuildLevel(hardcore, 75)
     expect(allocationTotal(softcoreLevel75.statTotals)).toBe(375)
-    expect(allocationTotal(hardcoreLevel75.statTotals)).toBe(370)
+    expect(allocationTotal(hardcoreLevel75.statTotals)).toBe(375)
+    expect(hardcoreLevel75.statTotals).toEqual({
+      strength: 28,
+      dexterity: 0,
+      vitality: 347,
+      energy: 0,
+    })
+    expect(hardcoreLevel75.characterStats).toEqual({
+      strength: 48,
+      dexterity: 20,
+      vitality: 367,
+      energy: 25,
+    })
   })
 })
 

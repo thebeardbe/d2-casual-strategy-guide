@@ -62,7 +62,7 @@ export const ENDGAME: BuildEndgame = {
     finalTarget:
       'Maxroll endgame maxes Lightning Sentry, Shock Web, Charged Bolt Sentry, Death Sentry and Fire Blast, with one point each in Claw Mastery, Psychic Hammer, Burst of Speed, Fade, Cloak of Shadows, Mind Blast and Weapon Block, plus an optional Shadow Master.',
     remaining:
-      'The 8 Nightmare and Hell quest points from Den of Evil, Radament and Izual (4 each) are not on the level pages. Put those and later level-up points into Death Sentry and Fire Blast, plus one point each in Fade and Weapon Block; Shock Web is already maxed at 75, and leftover points go to Weapon Block, Wake of Fire or an optional Shadow Master.',
+      'The 8 Nightmare and Hell quest points from Den of Evil, Radament and Izual (4 each) are not on the level pages. Put those and later level-up points into Death Sentry and Fire Blast, plus one point each in Fade and Weapon Block; Shock Web is already maxed at 75, and leftover points go to Weapon Block, Wake of Fire or an optional Shadow Master. The 10 Nightmare and Hell Lam Esen stat points (5 in each difficulty) go into Vitality.',
     differenceNote:
       'Maxroll endgame maxes Lightning Sentry, Shock Web, Charged Bolt Sentry, Death Sentry and Fire Blast, while this leveling plan follows the Maxroll leveling order Lightning Sentry, Charged Bolt Sentry, Shock Web and Fire Blast and adds the one-point Claw Mastery, Psychic Hammer, Shock Web and Fire Blast prerequisites at the level 38 respec. Shock Web is done by 75, and Fire Blast and Death Sentry finish with the Nightmare and Hell quest points and later levels.',
     sources: [maxroll(), leveling(), src(SOURCE.trapGuide, 226)],
@@ -83,7 +83,7 @@ export const ENDGAME: BuildEndgame = {
     {
       stat: 'Vitality',
       target: 'All remaining points.',
-      note: 'Vitality gives 3 life per point and is your main Hardcore defence with ranged traps and Mind Blast and Cloak of Shadows. Take Strength or Dexterity points out of Vitality only when a gear base needs them; the Hell run ended around 1,400 life at about level 72.',
+      note: 'Vitality gives 3 life per point and is your main Hardcore defence with ranged traps and Mind Blast and Cloak of Shadows. Take Strength or Dexterity points out of Vitality only when a gear base needs them; the Hell run ended around 1,400 life at about level 72. The 10 Nightmare and Hell Lam Esen stat points (5 in each difficulty) go into Vitality.',
       sources: [normal(42), hell(6884), maxroll(), leveling()],
     },
     {

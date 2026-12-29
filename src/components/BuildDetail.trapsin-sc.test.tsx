@@ -497,9 +497,13 @@ describe('BuildDetail softcore trap assassin pages', () => {
     expect(screen.getByText('Hardcore')).toBeInTheDocument()
     expect(screen.queryByText('Softcore')).not.toBeInTheDocument()
     const hardcoreCallout = screen.getByRole('note', { name: 'Respec callout' })
-    expect(hardcoreCallout).toHaveTextContent('41 skill points and 185 stat points.')
-    expect(hardcoreCallout).not.toHaveTextContent('190 stat points')
-    expect(screen.getByText('Respec stat plan: 185 points total (Strength 28, Vitality 157).')).toBeInTheDocument()
+    expect(hardcoreCallout).toHaveTextContent('41 skill points and 190 stat points.')
+    expect(screen.getByText('Respec stat plan: 190 points total (Strength 28, Vitality 162).')).toBeInTheDocument()
+    const hardcoreCharStats = screen
+      .getByRole('heading', { level: 3, name: 'Character stats' })
+      .closest<HTMLElement>('.build-stat-box')
+    if (!hardcoreCharStats) throw new Error('Missing hardcore Character stats box')
+    expect(within(hardcoreCharStats).getByText('Vitality 182')).toBeInTheDocument()
   })
 })
 

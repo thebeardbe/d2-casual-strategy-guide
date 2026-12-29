@@ -55,6 +55,10 @@ function allocationTotal(allocation: {
   return allocation.strength + allocation.dexterity + allocation.vitality + allocation.energy
 }
 
+function expectedStatTotal(level: number): number {
+  return (level - 1) * 5 + (level >= 25 ? 5 : 0)
+}
+
 function refKey(ref: ResolvedRefLike & { derived?: boolean; note?: string }): string {
   return `${ref.sourceId}|${ref.at ?? ''}|${ref.derived ? '1' : '0'}|${ref.note ?? ''}`
 }
@@ -415,7 +419,7 @@ describe('trapsin-hc skill accounting', () => {
 describe('trapsin-hc stats', () => {
   const assassinBase = { strength: 20, dexterity: 20, vitality: 20, energy: 25 }
 
-  it('uses Assassin base stats and gives 5 stat points per level from 2 to 75', () => {
+  it('uses Assassin base stats and gives 5 stat points per level plus 5 Lam Esen points at level 25', () => {
     expect(CLASS_BASE_STATS.assassin).toEqual(assassinBase)
     for (const page of pages) {
       expect(page.baseStats, `level ${page.level} base`).toEqual(assassinBase)
@@ -426,19 +430,33 @@ describe('trapsin-hc stats', () => {
         energy: page.baseStats.energy + page.statTotals.energy,
       })
       expect(allocationTotal(page.statTotals), `level ${page.level} statTotals total`).toBe(
-        (page.level - 1) * 5,
+        expectedStatTotal(page.level),
       )
       expect(page.statPoints.total, `level ${page.level} statPoints total`).toBe(
         allocationTotal(page.statPoints.allocation),
       )
       if (page.level === 1) {
         expect(allocationTotal(page.statPoints.allocation)).toBe(0)
+      } else if (page.level === 25) {
+        expect(allocationTotal(page.statPoints.allocation), 'level 25 Lam Esen points').toBe(10)
+        expect(page.statPoints.allocation).toEqual({
+          strength: 3,
+          dexterity: 0,
+          vitality: 7,
+          energy: 0,
+        })
       } else {
         expect(allocationTotal(page.statPoints.allocation), `level ${page.level} allocation`).toBe(
           5,
         )
       }
     }
+    expect(pages[24].statTotals).toEqual({
+      strength: 23,
+      dexterity: 0,
+      vitality: 92,
+      energy: 10,
+    })
   })
 
   it('matches the level 38 respec and level 75 character stats', () => {
@@ -446,19 +464,19 @@ describe('trapsin-hc stats', () => {
     expect(level38.statTotals).toEqual({
       strength: 28,
       dexterity: 0,
-      vitality: 157,
+      vitality: 162,
       energy: 0,
     })
-    expect(allocationTotal(level38.statTotals)).toBe(185)
+    expect(allocationTotal(level38.statTotals)).toBe(190)
     expect(level38.statPoints.respec).toBe(true)
-    expect(level38.statPoints.respecTotal).toBe(185)
+    expect(level38.statPoints.respecTotal).toBe(190)
     expect(level38.actions).toContain(
-      'Use the free respec to reallocate 185 stat points: 157 points into Vitality and 28 into Strength.',
+      'Use the free respec to reallocate 190 stat points: 162 points into Vitality and 28 into Strength.',
     )
     expect(level38.characterStats).toEqual({
       strength: 48,
       dexterity: 20,
-      vitality: 177,
+      vitality: 182,
       energy: 25,
     })
 
@@ -466,14 +484,14 @@ describe('trapsin-hc stats', () => {
     expect(level75.statTotals).toEqual({
       strength: 28,
       dexterity: 0,
-      vitality: 342,
+      vitality: 347,
       energy: 0,
     })
-    expect(allocationTotal(level75.statTotals)).toBe(370)
+    expect(allocationTotal(level75.statTotals)).toBe(375)
     expect(level75.characterStats).toEqual({
       strength: 48,
       dexterity: 20,
-      vitality: 362,
+      vitality: 367,
       energy: 25,
     })
   })
@@ -484,13 +502,16 @@ describe('trapsin-hc stats', () => {
     expect(plan.respecAllocation).toEqual({
       strength: 28,
       dexterity: 0,
-      vitality: 157,
+      vitality: 162,
       energy: 0,
     })
-    expect(plan.respecNote).toMatch(/185 stat points/)
+    expect(plan.respecNote).toMatch(/190 stat points/)
     expect(plan.respecNote).toMatch(/28 Strength/)
     expect(plan.respecNote).toMatch(/48 total/)
     expect(plan.respecNote).toMatch(/Kite Shield/)
+    expect(plan.respecNote).toMatch(/162 into Vitality for 182 Vitality total/)
+    expect(plan.respecNote).toMatch(/10 Nightmare and Hell Lam Esen points \(5 per difficulty\)/)
+    expect(plan.respecNote).toMatch(/belong on the Endgame page and go into Vitality/)
 
     for (const rule of [...plan.early, ...plan.late]) {
       expect(rule.allocation, `${rule.id} allocation`).toBeDefined()
@@ -501,6 +522,18 @@ describe('trapsin-hc stats', () => {
         expect(sourceById.has(ref.sourceId), `${rule.id} source ${ref.sourceId}`).toBe(true)
       }
     }
+    const lamEsenRule = plan.early.find((rule) => rule.id === 'early-lam-esen-vitality')
+    expect(lamEsenRule, 'early Lam Esen rule').toBeDefined()
+    expect(lamEsenRule?.fromLevel).toBe(25)
+    expect(lamEsenRule?.toLevel).toBe(25)
+    expect(lamEsenRule?.allocation).toEqual({
+      strength: 0,
+      dexterity: 0,
+      vitality: 5,
+      energy: 0,
+    })
+    expect(lamEsenRule?.description).toMatch(/Lam Esen's Tome in Act 3 Normal gives 5 stat points/)
+    expect(lamEsenRule?.description).toMatch(/carry into the level 38 respec/)
     for (let level = 2; level <= 37; level += 1) {
       expect(
         plan.early.some((rule) => level >= rule.fromLevel && level <= rule.toLevel),
@@ -539,10 +572,12 @@ describe('trapsin-hc stats', () => {
     expect(longSwordReminder).toMatch(/lays traps slightly faster/i)
     const lamEsenReminder = plan.requirementReminder.find((line) => /Lam Esen's Tome/.test(line))
     expect(lamEsenReminder, 'Lam Esen requirement reminder').toBeDefined()
-    expect(lamEsenReminder).toMatch(/5 extra stat points in each difficulty/)
-    expect(lamEsenReminder).toMatch(/not counted in (?:the )?level totals/)
-    expect(lamEsenReminder).toMatch(/put them into Vitality/)
+    expect(lamEsenReminder).toMatch(/Lam Esen's Tome in Act 3 Normal gives 5 stat points/)
+    expect(lamEsenReminder).toMatch(/They are included at level 25 and carried into the level 38 respec/)
+    expect(lamEsenReminder).toMatch(/10 Nightmare and Hell Lam Esen points \(5 per difficulty\)/)
+    expect(lamEsenReminder).toMatch(/Endgame page and go into Vitality/)
     expect(lamEsenReminder).toMatch(/game quest reward/i)
+    expect(lamEsenReminder).not.toMatch(/5 extra stat points in each difficulty|not counted in (?:the )?level totals/)
     for (const page of pages) {
       expect(page.statRequirementReminder).toEqual(plan.requirementReminder)
     }

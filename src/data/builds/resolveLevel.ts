@@ -116,7 +116,12 @@ function resolveSkills(build: CharacterBuild, level: number): {
   const newSteps = plan.postRespec.filter((step) => step.level === level)
   const skillTotals = skillTotalsFrom(earnedSteps)
   const skillTotal = Object.values(skillTotals).reduce((sum, value) => sum + value, 0)
-  const questTotal = questPoints(plan.preRespec)
+  const preQuestSteps = plan.preRespec.filter((step) => step.quest)
+  const preQuestIds = new Set(preQuestSteps.map((step) => step.quest))
+  const postQuestSteps = earnedSteps.filter(
+    (step) => step.quest && !preQuestIds.has(step.quest),
+  )
+  const questTotal = questPoints(preQuestSteps) + questPoints(postQuestSteps)
   const levelUp = level >= 2 ? 1 : 0
   const quest = questPoints(newSteps)
   return {

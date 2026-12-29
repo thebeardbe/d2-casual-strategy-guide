@@ -14,29 +14,42 @@ import {
 } from './lib/version'
 
 const SITE_URL = 'https://diablo2.strategy-guide.net'
+const ALL_BUILD_IDS = [
+  'charged-strike-javazon-sc',
+  'javazon-sc',
+  'bowazon-sc',
+  'blade-assassin-sc',
+  'martial-arts-assassin-sc',
+  'trapsin-sc',
+  'trapsin-hc',
+  'throw-barbarian-sc',
+  'warcry-barbarian-sc',
+  'whirlwind-barbarian-sc',
+  'fire-druid-sc',
+  'fury-druid-sc',
+  'wind-druid-sc',
+  'bone-necromancer-sc',
+  'poison-nova-necromancer-sc',
+  'summon-necromancer-sc',
+  'fist-of-heavens-paladin-sc',
+  'hammerdin-paladin-sc',
+  'zealot-paladin-sc',
+  'blizzard-sorceress-sc',
+  'lightning-sorceress-sc',
+  'meteorb-sorceress-sc',
+  'abyss-warlock-sc',
+  'echoing-strike-warlock-sc',
+  'summoner-warlock-sc',
+]
+const D2R_EXCLUDED_BUILD_IDS = new Set([
+  'abyss-warlock-sc',
+  'echoing-strike-warlock-sc',
+  'summoner-warlock-sc',
+])
 const EXPECTED_BUILD_IDS: Record<VersionId, string[]> = {
   lod: [],
-  d2r: [
-    'javazon-sc',
-    'trapsin-sc',
-    'trapsin-hc',
-    'warcry-barbarian-sc',
-    'wind-druid-sc',
-    'summon-necromancer-sc',
-    'zealot-paladin-sc',
-    'blizzard-sorceress-sc',
-  ],
-  'd2r-rotw': [
-    'javazon-sc',
-    'trapsin-sc',
-    'trapsin-hc',
-    'warcry-barbarian-sc',
-    'wind-druid-sc',
-    'summon-necromancer-sc',
-    'zealot-paladin-sc',
-    'blizzard-sorceress-sc',
-    'abyss-warlock-sc',
-  ],
+  d2r: ALL_BUILD_IDS.filter((id) => !D2R_EXCLUDED_BUILD_IDS.has(id)),
+  'd2r-rotw': [...ALL_BUILD_IDS],
   pd2: [],
 }
 const EXPECTED_BUILD_COUNTS: Record<VersionId, number> = {
@@ -153,11 +166,11 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
     }
   })
 
-  it('keeps builds.json below a 24 MB raw sanity bound', () => {
+  it('keeps builds.json within the 40-80 MB raw sanity bounds', () => {
     const byteLength = new TextEncoder().encode(raw).length
-    expect(byteLength, `${version} builds.json raw bytes upper bound`).toBeLessThan(24_000_000)
+    expect(byteLength, `${version} builds.json raw bytes upper bound`).toBeLessThan(80_000_000)
     if (EXPECTED_BUILD_COUNTS[version] > 0) {
-      expect(byteLength, `${version} builds.json raw bytes lower bound`).toBeGreaterThan(10_000_000)
+      expect(byteLength, `${version} builds.json raw bytes lower bound`).toBeGreaterThan(40_000_000)
     }
   })
 
@@ -575,7 +588,25 @@ describe.each(VERSION_IDS)('agent export builds for %s', (version) => {
       expect(greaterTalons?.requiredStrength).toBe(79)
       expect(greaterTalons?.requiredDexterity).toBe(79)
       expect(build.levels[37].respec?.totalPoints).toBe(41)
-      expect(build.levels[37].statPoints.respecTotal).toBe(185)
+      expect(build.levels[37].statPoints.respecTotal).toBe(190)
+      expect(build.levels[37].statTotals).toEqual({
+        strength: 28,
+        dexterity: 0,
+        vitality: 162,
+        energy: 0,
+      })
+      expect(build.levels[74].statTotals).toEqual({
+        strength: 28,
+        dexterity: 0,
+        vitality: 347,
+        energy: 0,
+      })
+      expect(build.levels[74].characterStats).toEqual({
+        strength: 48,
+        dexterity: 20,
+        vitality: 367,
+        energy: 25,
+      })
     })
   }
 })

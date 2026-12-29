@@ -127,7 +127,7 @@ stays on `river-of-flame-end` (the start area keeps `waypoint: undefined`).
   V as short reminders until that page exists.
 - **Builds pages**: runeword detail pages still carry a placeholder for "Builds
   that use this runeword". The Character Planner build overview and level pages
-  (nine builds) are wired on branch `feat/builds-planner` (not deployed);
+  (25 builds) are wired on branch `feat/builds-planner` (not deployed);
   cross-links from runewords and the Character Planner quiz are still deferred.
 - **Softcore and hardcore mode**: the vision calls for a second header switcher
   next to version, with mode-specific content rather than a filter over one text.
@@ -599,6 +599,101 @@ now render What makes gear good and Which scepters to keep sections.
   non-numeric requirement strings such as `No Strength or Dexterity requirement`
   or `No single base is pinned; use the base you find.` (all zero-requirement
   gear or generic base slots; no `tooltip` placeholders).
+
+**Wave-2 softcore builds (2026-12-29, branch `feat/builds-planner`)**:
+- `src/data/builds/` adds eight softcore build folders: `bowazon-sc`
+  (Physical Bowazon, Amazon), `martial-arts-assassin-sc` (Martial Arts
+  Assassin, Assassin), `whirlwind-barbarian-sc` (Whirlwind Barbarian,
+  Barbarian), `fire-druid-sc` (Fire Druid, Druid),
+  `poison-nova-necromancer-sc` (Poison Nova Necromancer, Necromancer),
+  `hammerdin-paladin-sc` (Hammerdin Paladin, Paladin),
+  `lightning-sorceress-sc` (Lightning Sorceress, Sorceress) and
+  `echoing-strike-warlock-sc` (Echoing Strike Warlock, Warlock, `d2r-rotw`
+  only). `src/data/builds/index.ts` registers all eight alongside the prior
+  nine builds, ordered alphabetically by class then build name (Assassin
+  softcore before the Hardcore Trap Assassin).
+- `BUILDS` now exports 17 builds: 16 softcore builds (two per class, including
+  both Warlocks in Reign of the Warlock only) plus the Hardcore Trap Assassin
+  (`trapsin-hc`). D2R `builds.json` lists 15 builds (the 14 softcore builds
+  without the Warlocks plus the Hardcore Trap Assassin), D2R RotW lists all 17,
+  and LoD and PD2 stay empty. README and `public/llms.txt` describe the
+  seventeen-build catalog.
+- `src/data/builds/resolveLevel.ts` fixes `resolveSkills` for levels at or after
+  respec: `questTotal` now counts Normal quest points from `preRespec` plus
+  `postRespec` quest steps at or before the current level, excluding any quest
+  id already counted in `preRespec`. This fixes Hammerdin's Izual points at
+  level 25 after the level 19 respec (level 25 `totalAvailable` 28 and level 75
+  `totalAvailable` 78 instead of 76). All 17 builds resolve levels 1 to 75 with
+  `totalAvailable` equal to `level - 1 + questTotal`.
+- The new folders typecheck with `npx tsc --noEmit -p tsconfig.app.json` after
+  registration; no compile errors remained from the concurrent authoring pass.
+  The initial `npm run build` exposed Hammerdin level milestones above 75
+  (`Wisp Projector` 76, `Arachnid Mesh` 80, `Crown of Ages` 82, `Andariel's
+  Visage` 83) that cannot resolve on level pages; they were removed from
+  `hammerdin-paladin-sc/milestones-late.ts` and stay covered by that build's
+  endgame gear. `Coven` is RotW-only, so its `runewordId` was removed from the
+  D2R-and-RotW Whirlwind and Lightning Sorceress entries while the item text
+  and RotW notes stay.
+- Validation of all 17 builds: levels 1 to 75 resolve; level 75 skill total is
+  78 with no skill above 20; `characterStats` equals base plus allocated at
+  every level; phases are contiguous 1 to 75; every source ref resolves;
+  every runeword id exists in each supported version; no `tooltip`
+  placeholders; skill and stat respec totals are legal (skill respec equals
+  `totalAvailable`, stat respec equals 5 per level plus Normal Lam Esen where
+  included). Build output has 15 builds in `d2r`, 17 in `d2r-rotw`, and empty
+  lists in `lod` and `pd2`.
+- Anomalies left for reviewer/test-writer (not changed here): `trapsin-hc`
+  still has 370 allocated stat points at level 75 because it intentionally
+  omits Normal Lam Esen's 5 stat points, and its endgame shopped belt and boots
+  requirements stay non-numeric text (`check their Strength requirement in
+  game`) rather than a number or explicit zero-requirement phrase.
+
+**Wave-3 softcore builds (2026-12-29, branch `feat/builds-planner`)**:
+- `src/data/builds/` adds eight softcore build folders:
+  `charged-strike-javazon-sc` (Charged Strike Javazon, Amazon),
+  `blade-assassin-sc` (Blade Assassin, Assassin),
+  `throw-barbarian-sc` (Throw Barbarian, Barbarian),
+  `fury-druid-sc` (Fury Druid, Druid),
+  `bone-necromancer-sc` (Bone Necromancer, Necromancer),
+  `fist-of-heavens-paladin-sc` (Fist of Heavens Paladin, Paladin),
+  `meteorb-sorceress-sc` (Meteorb Sorceress, Sorceress) and
+  `summoner-warlock-sc` (Summoner Warlock, Warlock, `d2r-rotw` only).
+  `src/data/builds/index.ts` registers all eight in `BUILDS`, ordered
+  alphabetically by class then build name.
+- `BUILDS` now exports 25 builds: 24 softcore builds (three per class, with the
+  three Warlocks in Reign of the Warlock only) plus the Hardcore Trap Assassin
+  (`trapsin-hc`). D2R `builds.json` lists 22 builds (the 21 softcore builds
+  without the Warlocks plus the Hardcore Trap Assassin), D2R RotW lists all 25,
+  and LoD and PD2 stay empty. README, NOTES and `public/llms.txt` describe the
+  twenty-five-build catalog.
+- Compile and runtime fixes only: `npx tsc --noEmit -p tsconfig.app.json`
+  passes. `uniqueSetRequirements.ts` adds the d2data entries for Laying of
+  Hands (Bramble Mitts, 50 Str, level 63) and Sandstorm Trek (Scarabshell
+  Boots, 91 Str, level 64) used by the new milestones. RotW-only Coven loses
+  its `runewordId` on the D2R-and-RotW entries in Throw Barbarian, Bone
+  Necromancer and Meteorb Sorceress, and uncurated Peace, Myth, Lionheart,
+  Harmony and Faith in Throw Barbarian stay plain text with no `runewordId`.
+- Validation of all 25 builds: levels 1 to 75 resolve; level 75 skill total is
+  78 with no skill above 20; level 75 allocated stat total is 375;
+  `characterStats` equals base plus allocated at every level; phases are
+  contiguous 1 to 75; every source ref resolves; every runeword id exists in
+  each supported version; no `tooltip` placeholders. Skill respec totals equal
+  the available points at level 38 Charged Strike Javazon, level 75 Blade
+  Assassin and Fury Druid, level 50 Fist of Heavens Paladin, level 27 Bone
+  Necromancer, level 41 Martial Arts Assassin and the other respec builds;
+  stat respecs allocate 5 per level plus Normal Lam Esen where included (for
+  example 190 at level 38 and 375 at level 75).
+- Anomalies left for reviewer/test-writer (not changed here): `trapsin-hc` now
+  includes Normal Lam Esen's 5 stat points, so its level 75 total is 375 and
+  its level 38 stat respec is 190 (superseding the earlier 370 and 185 notes),
+  and its endgame shopped belt and boots requirements are numeric. The optional
+  level 75 respecs on Blade Assassin, Fury Druid and Summoner Warlock report the
+  full 375-point reallocation in `statTotals` while the level 75 `statPoints`
+  allocation still shows the late per-level rule; all respec skill totals are
+  78. Requirement strings without digits are zero-requirement gear or generic
+  base slots such as `No Strength or Dexterity requirement`, `No single base
+  is pinned; use the base you find.` and `Two-handed weapon: no off-hand
+  slot.`; no `tooltip` placeholders remain.
 
 What is explicitly sourced vs derived:
 

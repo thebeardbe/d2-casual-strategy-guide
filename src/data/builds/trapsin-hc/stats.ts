@@ -1,5 +1,5 @@
 import type { StatPlan } from '../types'
-import { SOURCE, src } from './sources'
+import { SOURCE, lamEsenSource, src } from './sources'
 
 const leveling = () => src(SOURCE.maxrollLeveling)
 const maxroll = () => src(SOURCE.maxrollSentry)
@@ -100,6 +100,16 @@ export const STAT_PLAN: StatPlan = {
       sources: [leveling(), normal(1121)],
     },
     {
+      id: 'early-lam-esen-vitality',
+      fromLevel: 25,
+      toLevel: 25,
+      allocation: { strength: 0, dexterity: 0, vitality: 5, energy: 0 },
+      description:
+        "Level 25: Lam Esen's Tome in Act 3 Normal gives 5 stat points (game quest reward). Put them into Vitality with your level 25 points; they carry into the level 38 respec.",
+      derived: true,
+      sources: [lamEsenSource()],
+    },
+    {
       id: 'early-strength-gear-two',
       fromLevel: 26,
       toLevel: 26,
@@ -120,9 +130,9 @@ export const STAT_PLAN: StatPlan = {
     },
   ],
   respecLevel: 38,
-  respecAllocation: { strength: 28, dexterity: 0, vitality: 157, energy: 0 },
+  respecAllocation: { strength: 28, dexterity: 0, vitality: 162, energy: 0 },
   respecNote:
-    "The level 38 respec gives 185 stat points to reallocate: 28 Strength for 48 total, enough for a Broad Sword Spirit base and a 47 Strength Kite Shield, and all remaining points into Vitality for 3 life per point. The RotW Hardcore runs put nothing beyond gear into Dexterity and skip block, while Maxroll Hardcore adds Dexterity for 75% block with Stormshield (156 Strength, level 73). Lam Esen's Tome in Act 3 gives 5 extra stat points in each difficulty; they are not counted in the level totals, put them into Vitality. Energy gets no points after the respec; carry mana potions.",
+    "The level 38 respec gives 190 stat points to reallocate: 28 Strength for 48 total, enough for a Broad Sword Spirit base and a 47 Strength Kite Shield, and all remaining 162 into Vitality for 182 Vitality total and 3 life per point. The RotW Hardcore runs put nothing beyond gear into Dexterity and skip block, while Maxroll Hardcore adds Dexterity for 75% block with Stormshield (156 Strength, level 73). Lam Esen's Tome in Act 3 Normal gives 5 stat points at level 25 and they are included in the level totals before the respec; the 10 Nightmare and Hell Lam Esen points (5 per difficulty) belong on the Endgame page and go into Vitality. Energy gets no points after the respec; carry mana potions.",
   respecSources: [
     leveling(),
     maxroll(),
@@ -145,7 +155,7 @@ export const STAT_PLAN: StatPlan = {
   requirementReminder: [
     'Assassin base stats: 20 Strength, 20 Dexterity, 20 Vitality and 25 Energy.',
     'Planned points are added on top of those base stats.',
-    "Lam Esen's Tome in Act 3 gives 5 extra stat points in each difficulty; they are not counted in the level totals, put them into Vitality. It is a game quest reward.",
+    "Lam Esen's Tome in Act 3 Normal gives 5 stat points (game quest reward). They are included at level 25 and carried into the level 38 respec; the 10 Nightmare and Hell Lam Esen points (5 per difficulty) belong on the Endgame page and go into Vitality.",
     'Strength and Dexterity do not increase trap or Fire Blast damage; they only unlock gear, and Dexterity also raises block chance when you use Stormshield.',
     'Baseline Spirit sword and shield route: 43 to 48 Strength for a Crystal or Broad Sword Spirit base and 47 Strength for a Kite Shield; the base 20 Dexterity covers those bases.',
     'Long Sword Spirit needs 55 Strength and 39 Dexterity: 39 Dexterity costs 19 points over the base 20, and 55 Strength costs 7 more than the 48 Strength Broad Sword baseline, about 26 points total out of Vitality; the HC video frames it as roughly 20+ stat points. It lays traps slightly faster than Crystal or Broad Sword.',

@@ -91,3 +91,9 @@ export function src(
     ...(extra ?? {}),
   }
 }
+
+export const lamEsenSource = (): SourceRef =>
+  src(SOURCE.maxrollLeveling, undefined, {
+    derived: true,
+    note: "Lam Esen's Tome in Act 3 Normal gives 5 stat points (game quest reward).",
+  })

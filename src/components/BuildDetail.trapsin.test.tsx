@@ -95,14 +95,14 @@ describe('BuildDetail trap assassin pages', () => {
     expect(screen.getAllByRole('option')).toHaveLength(76)
   })
 
-  it('renders the level 38 respec with 41 skill points and 185 stat points', () => {
+  it('renders the level 38 respec with 41 skill points and 190 stat points', () => {
     const page = resolveBuildLevel(requireTrapsin(), 38)
     renderDetail(38)
 
     expect(screen.getByText(`Level 38 of 75 · ${page.phase.title}`)).toBeInTheDocument()
     const callout = screen.getByRole('note', { name: 'Respec callout' })
     expect(callout).toHaveTextContent('Respec at level 38')
-    expect(callout).toHaveTextContent('Use Akara\'s free respec: 41 skill points and 185 stat points.')
+    expect(callout).toHaveTextContent('Use Akara\'s free respec: 41 skill points and 190 stat points.')
     expect(callout).toHaveTextContent('37 level-up points')
     expect(callout).toHaveTextContent('four Normal quest points')
     expect(callout).toHaveTextContent(
@@ -119,7 +119,7 @@ describe('BuildDetail trap assassin pages', () => {
     ).toBeInTheDocument()
     expect(
       within(actions).getByText(
-        'Use the free respec to reallocate 185 stat points: 157 points into Vitality and 28 into Strength.',
+        'Use the free respec to reallocate 190 stat points: 162 points into Vitality and 28 into Strength.',
       ),
     ).toBeInTheDocument()
     expect(
@@ -130,7 +130,7 @@ describe('BuildDetail trap assassin pages', () => {
       screen.getByText('41 skill points at the level 38 respec, 41 spent so far.'),
     ).toBeInTheDocument()
     expect(
-      screen.getByText('Respec stat plan: 185 points total (Strength 28, Vitality 157).'),
+      screen.getByText('Respec stat plan: 190 points total (Strength 28, Vitality 162).'),
     ).toBeInTheDocument()
     const statsSection = screen
       .getByRole('heading', { level: 2, name: 'Stats' })
@@ -145,7 +145,7 @@ describe('BuildDetail trap assassin pages', () => {
       .closest<HTMLElement>('.build-stat-box')
     if (!spentSoFar) throw new Error('Missing Points spent so far box at level 38')
     expect(within(spentSoFar).getByText('Strength 28')).toBeInTheDocument()
-    expect(within(spentSoFar).getByText('Vitality 157')).toBeInTheDocument()
+    expect(within(spentSoFar).getByText('Vitality 162')).toBeInTheDocument()
 
     const charStats = within(statsSection)
       .getByRole('heading', { level: 3, name: 'Character stats' })
@@ -153,7 +153,7 @@ describe('BuildDetail trap assassin pages', () => {
     if (!charStats) throw new Error('Missing Character stats box')
     expect(within(charStats).getByText('Strength 48')).toBeInTheDocument()
     expect(within(charStats).getByText('Dexterity 20')).toBeInTheDocument()
-    expect(within(charStats).getByText('Vitality 177')).toBeInTheDocument()
+    expect(within(charStats).getByText('Vitality 182')).toBeInTheDocument()
     expect(within(charStats).getByText('Energy 25')).toBeInTheDocument()
 
     const gearGuide = screen
@@ -171,6 +171,25 @@ describe('BuildDetail trap assassin pages', () => {
       .closest<HTMLElement>('.build-stat-box')
     if (!allocationBox) throw new Error('Missing Points spent this level box at level 37')
     expect(within(allocationBox).getByText('Vitality +5')).toBeInTheDocument()
+  })
+
+  it('renders the level 25 Normal Lam Esen stat points with the level allocation', () => {
+    const page = resolveBuildLevel(requireTrapsin(), 25)
+    renderDetail(25)
+
+    const actions = screen.getByRole('region', { name: 'Do this at level 25' })
+    expect(within(actions).getAllByRole('listitem').map((item) => item.textContent)).toEqual(
+      page.actions,
+    )
+    expect(
+      within(actions).getByText('Put 7 points into Vitality and 3 into Strength.'),
+    ).toBeInTheDocument()
+    const allocationBox = screen
+      .getByRole('heading', { level: 3, name: 'Points spent this level' })
+      .closest<HTMLElement>('.build-stat-box')
+    if (!allocationBox) throw new Error('Missing Points spent this level box at level 25')
+    expect(within(allocationBox).getByText('Strength +3')).toBeInTheDocument()
+    expect(within(allocationBox).getByText('Vitality +7')).toBeInTheDocument()
   })
 
   it('renders level 75 with maxed trap totals, final character stats and Endgame navigation', () => {
@@ -196,13 +215,23 @@ describe('BuildDetail trap assassin pages', () => {
     expect(screen.getByText('Claw Mastery 1')).toBeInTheDocument()
     expect(screen.getByText('Psychic Hammer 1')).toBeInTheDocument()
 
+    const statsSection = screen
+      .getByRole('heading', { level: 2, name: 'Stats' })
+      .closest('section')
+    if (!statsSection) throw new Error('Missing stats section at level 75')
+    const spentSoFar = within(statsSection)
+      .getByRole('heading', { level: 3, name: 'Points spent so far' })
+      .closest<HTMLElement>('.build-stat-box')
+    if (!spentSoFar) throw new Error('Missing Points spent so far box at level 75')
+    expect(within(spentSoFar).getByText('Strength 28')).toBeInTheDocument()
+    expect(within(spentSoFar).getByText('Vitality 347')).toBeInTheDocument()
     const charStats = screen
       .getByRole('heading', { level: 3, name: 'Character stats' })
       .closest<HTMLElement>('.build-stat-box')
     if (!charStats) throw new Error('Missing Character stats box')
     expect(within(charStats).getByText('Strength 48')).toBeInTheDocument()
     expect(within(charStats).getByText('Dexterity 20')).toBeInTheDocument()
-    expect(within(charStats).getByText('Vitality 362')).toBeInTheDocument()
+    expect(within(charStats).getByText('Vitality 367')).toBeInTheDocument()
     expect(within(charStats).getByText('Energy 25')).toBeInTheDocument()
 
     const gearGuide = screen
