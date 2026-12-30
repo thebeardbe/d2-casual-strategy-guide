@@ -68,6 +68,18 @@ function questPoints(steps: SkillStep[]): number {
     .reduce((sum, step) => sum + (step.count ?? 1), 0)
 }
 
+function questBreakdownFrom(steps: SkillStep[]): Array<{ quest: string; count: number }> {
+  const grouped: Array<{ quest: string; count: number }> = []
+  for (const step of steps) {
+    if (!step.quest) continue
+    const count = step.count ?? 1
+    const existing = grouped.find((entry) => entry.quest === step.quest)
+    if (existing) existing.count += count
+    else grouped.push({ quest: step.quest, count })
+  }
+  return grouped
+}
+
 function skillTotalsFrom(steps: SkillStep[]): Record<string, number> {
   const totals: Record<string, number> = {}
   for (const step of steps) {
@@ -93,6 +105,7 @@ function resolveSkills(build: CharacterBuild, level: number): {
     const skillTotals = skillTotalsFrom(earnedSteps)
     const skillTotal = Object.values(skillTotals).reduce((sum, value) => sum + value, 0)
     const questTotal = questPoints(earnedSteps)
+    const questBreakdown = questBreakdownFrom(earnedSteps)
     const levelUp = level >= 2 ? 1 : 0
     const quest = questPoints(newSteps)
     return {
@@ -102,6 +115,7 @@ function resolveSkills(build: CharacterBuild, level: number): {
         newTotal: levelUp + quest,
         questTotal,
         totalAvailable: level - 1 + questTotal,
+        questBreakdown,
       },
       skillSteps: newSteps.map((step) => ({
         ...step,
@@ -122,6 +136,7 @@ function resolveSkills(build: CharacterBuild, level: number): {
     (step) => step.quest && !preQuestIds.has(step.quest),
   )
   const questTotal = questPoints(preQuestSteps) + questPoints(postQuestSteps)
+  const questBreakdown = questBreakdownFrom([...preQuestSteps, ...postQuestSteps])
   const levelUp = level >= 2 ? 1 : 0
   const quest = questPoints(newSteps)
   return {
@@ -131,6 +146,7 @@ function resolveSkills(build: CharacterBuild, level: number): {
       newTotal: levelUp + quest,
       questTotal,
       totalAvailable: level - 1 + questTotal,
+      questBreakdown,
       ...(respec ? { respec: true, respecTotal: stepsTotal(newSteps) } : {}),
     },
     skillSteps: newSteps.map((step) => ({

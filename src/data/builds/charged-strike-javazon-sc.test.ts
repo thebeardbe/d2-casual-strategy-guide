@@ -282,6 +282,7 @@ describe('charged-strike-javazon-sc skill accounting', () => {
       newTotal: 0,
       questTotal: 0,
       totalAvailable: 0,
+      questBreakdown: [],
     })
 
     const level2 = pages[1]
@@ -509,6 +510,11 @@ describe('charged-strike-javazon-sc skill accounting', () => {
       newTotal: 1,
       questTotal: 4,
       totalAvailable: 78,
+      questBreakdown: [
+        { quest: 'den-of-evil', count: 1 },
+        { quest: 'radament', count: 1 },
+        { quest: 'izual', count: 2 },
+      ],
     })
   })
 

@@ -319,6 +319,7 @@ export interface LevelSkillPoints {
   newTotal: number
   questTotal: number
   totalAvailable: number
+  questBreakdown: Array<{ quest: string; count: number }>
   respec?: boolean
   respecTotal?: number
 }

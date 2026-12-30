@@ -1,5 +1,5 @@
 import type { BuildLevelPage, SkillTree, StatAllocation } from '../data/builds/types'
-import { questPointStatement, skillPointSummary } from '../data/builds/levelActions'
+import { questLabel, questPointStatement, skillPointSummary } from '../data/builds/levelActions'
 import { CLASS_LABELS } from '../data/runes/classes'
 import type { VersionId } from '../lib/version'
 import { BuildRunewordLink, DifficultyLabel, GearSlotLabel, SourceRefList } from './BuildShared'
@@ -54,6 +54,15 @@ export function BuildLevel({ version, page, lastLevel }: BuildLevelProps) {
   const phase = page.phase
   const skillTotals = Object.entries(page.skillTotals)
   const skillLine = skillPointSummary(page)
+  const questPointsTotal = page.skillPoints.questBreakdown.reduce(
+    (sum, entry) => sum + entry.count,
+    0,
+  )
+  const questLine = page.skillPoints.questBreakdown.length > 0
+    ? `Quest points included so far: ${page.skillPoints.questBreakdown
+        .map((entry) => `${entry.count} from ${questLabel(entry.quest)}`)
+        .join(', ')}. ${questPointsTotal === 1 ? 'This assumes you have finished that quest. If you have not, for example because you farmed Countess, you have 1 fewer point to spend until you complete it.' : 'These assume you have finished those quests. If you have not finished one yet, such as Radament because you farmed Countess, subtract its points from your total until you complete it.'}`
+    : null
   const respecStatText = STAT_ENTRIES.filter((entry) => page.statTotals[entry.key] > 0)
     .map((entry) => `${entry.label} ${page.statTotals[entry.key]}`).join(', ')
   const showStatRule = Boolean(page.statRuleNote) && (page.level === 2 || page.level === 3 || Boolean(page.statPoints.respec))
@@ -94,6 +103,7 @@ export function BuildLevel({ version, page, lastLevel }: BuildLevelProps) {
       <section className="build-section">
         <h2 className="build-section__heading">Skills</h2>
         <p className="build-level__line">{skillLine}</p>
+        {questLine && <p className="build-level__line">{questLine}</p>}
         {page.skillSteps.length === 0 ? (
           <p className="build-level__line">No skill points to spend this level.</p>
         ) : (

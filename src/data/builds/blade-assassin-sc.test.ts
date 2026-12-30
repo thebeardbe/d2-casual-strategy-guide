@@ -345,6 +345,7 @@ describe('blade-assassin-sc skill accounting and Blade Fury prerequisites', () =
       newTotal: 0,
       questTotal: 0,
       totalAvailable: 0,
+      questBreakdown: [],
     })
 
     const level2 = pages[1]
